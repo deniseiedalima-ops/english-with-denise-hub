@@ -623,6 +623,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
 </style>
 <style id="ewd-cert">.cert-preview{position:relative;width:100%;aspect-ratio:297/210;border-radius:14px;overflow:hidden;background:#2a211c}.cert-preview iframe{position:absolute;left:0;top:0;width:1123px;height:794px;border:0;transform-origin:0 0}.cert-form label{margin-top:8px}</style>
 <style id="ewd-next">.ag-next{margin-top:4px;font-size:13px}.ag-next .lib-link{width:24px;height:24px;font-size:12px;border-radius:7px;vertical-align:middle}</style>
+<style id="ewd-lista">.sortable{cursor:pointer;user-select:none}.sortable:hover,.sortable.on{color:var(--or-d)}.lista-table tr.inactive td{opacity:.6}.lista-table td{vertical-align:middle}</style>
 </head>
 <body>
 <div class="app">
@@ -640,6 +641,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
     </div>
     <div class="navgroup" data-g="ped"><div class="navhead" onclick="toggleNavGroup('ped')">Pedagógico <span class="chev">⌄</span></div>
       <button data-view="students">👥 Alunos e turmas</button>
+      <button data-view="lista">📋 Lista de alunos</button>
       <button data-view="cronogramas">🗂️ Cronogramas</button>
       <button data-view="meeting">📄 Aulas & Feedback</button>
       <button data-view="assessment">📝 Notas & Avaliações</button>
@@ -675,6 +677,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
 
   <section id="today" class="section active"></section>
   <section id="students" class="section"></section>
+  <section id="lista" class="section"></section>
   <section id="lessons" class="section"></section>
   <section id="warmups" class="section"></section>
   <section id="planning" class="section"></section>
@@ -830,7 +833,7 @@ function go(view){
   document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
   document.getElementById(view).classList.add("active");
   document.querySelector(`#nav button[data-view="${view==="ficha"?"students":view}"]`)?.classList.add("active");
-  const titles={certificados:"Certificados",cronogramas:"Cronogramas",wrapped:"Wrappeds",ficha:"Ficha do aluno",avisos:"Avisos",pendencias:"Pendências",contratos:"Contratos",finance:"Financeiro",leads:"Leads",today:"Início",students:"Alunos e turmas",lessons:"Lições",warmups:"Warm-ups",planning:"Sugestão de Aulas da Semana",meeting:"Aulas & Feedback",ideas:"Posts & Ideias",projects:"Projetos 2027",site:"Página de links",assessment:"Notas & Avaliações",makeups:"Reposições",history:"Histórico",admin:"Administração"};
+  const titles={lista:"Lista de alunos",certificados:"Certificados",cronogramas:"Cronogramas",wrapped:"Wrappeds",ficha:"Ficha do aluno",avisos:"Avisos",pendencias:"Pendências",contratos:"Contratos",finance:"Financeiro",leads:"Leads",today:"Início",students:"Alunos e turmas",lessons:"Lições",warmups:"Warm-ups",planning:"Sugestão de Aulas da Semana",meeting:"Aulas & Feedback",ideas:"Posts & Ideias",projects:"Projetos 2027",site:"Página de links",assessment:"Notas & Avaliações",makeups:"Reposições",history:"Histórico",admin:"Administração"};
   pageTitle.textContent=titles[view];
   renderAll();
   window.scrollTo(0,0);
@@ -841,7 +844,7 @@ try{ const st=JSON.parse(localStorage.getItem("ewd_nav")||"{}"); Object.entries(
 todayLabel.textContent = new Intl.DateTimeFormat("pt-BR",{dateStyle:"full"}).format(new Date());
 
 function renderAll(){
-  renderToday(); renderStudents(); renderLessons(); renderCronogramas(); renderWarmups(); renderPlanning(); renderMeetingNotes(); renderIdeas(); renderProjects(); renderSite(); renderAvisos(); renderPendencias(); renderContratos(); renderFinance(); renderLeads(); renderFicha(); renderWrapped(); renderCertificados(); renderAssessment(); renderMakeups(); renderHistory(); renderAdmin();
+  renderToday(); renderStudents(); renderLessons(); renderCronogramas(); renderWarmups(); renderPlanning(); renderMeetingNotes(); renderIdeas(); renderProjects(); renderSite(); renderAvisos(); renderPendencias(); renderContratos(); renderFinance(); renderLeads(); renderFicha(); renderWrapped(); renderCertificados(); renderLista(); renderAssessment(); renderMakeups(); renderHistory(); renderAdmin();
 }
 
 function homeworkKey(name){
@@ -3894,6 +3897,62 @@ function renderCertificados(){
       </tbody></table></div>
   </div>`;
   certPreview();
+}
+
+/* ---------- 📋 Lista de alunos (visão rápida, tudo sincronizado com as fichas) ---------- */
+var LISTA={q:"",level:"",day:"",view:"ativos",sort:"name"};
+function listaRows(){
+  const m=monthISO(), rows=[];
+  const add=(s,act)=>groupMembers(s).filter(n=>!/^a adicionar$/i.test(n)).forEach(n=>{
+    const mi=(s.memberInfo||{})[n]||{}, fee=memberFee(s,n), b=memberField(s,n,"birthday","");
+    const st=act?payStatus(s,n,m):null, nx=act?nextPlanned(s):null;
+    const ct=(DB.contracts||[]).find(c=>c.year==="2027"&&c.name===n);
+    rows.push({n,s,act,key:act?studentKey(s):"",turma:s.name,group:s.group||(groupMembers(s).length>1?"Turma":"Individual"),level:s.level||"",day:s.day||"",time:s.time||"",phone:mi.phone||s.phone||"",email:mi.email||s.email||"",bday:b,fee,due:act?memberDue(s,n):"",pay:st,next:nx?nx.title:"",contract:ct?ct.status:(act?"⏳ A renovar":""),last:(studentHistory(s.name)[0]||{}).date||""});
+  });
+  DB.students.forEach(s=>add(s,true)); (DB.inactiveStudents||[]).forEach(s=>add(s,false));
+  return rows;
+}
+const DAY_ORDER=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
+function renderLista(){
+  const box=document.getElementById("lista"); if(!box||!box.classList.contains("active")) return;
+  const all=listaRows(), q=normName(LISTA.q);
+  let rows=all.filter(r=>(LISTA.view==="todos"||(LISTA.view==="ativos")===r.act)&&(!LISTA.level||r.level===LISTA.level)&&(!LISTA.day||r.day===LISTA.day)&&(!q||normName([r.n,r.turma,r.phone,r.email,r.level].join(" ")).includes(q)));
+  const k=LISTA.sort;
+  rows.sort((a,b)=>k==="day"?(DAY_ORDER.indexOf(a.day)-DAY_ORDER.indexOf(b.day)||String(a.time).localeCompare(String(b.time))):k==="level"?(a.level.localeCompare(b.level)||a.n.localeCompare(b.n)):k==="bday"?((a.bday||"9999").slice(5).localeCompare((b.bday||"9999").slice(5))):k==="fee"?((b.fee||0)-(a.fee||0)):a.n.localeCompare(b.n));
+  const act=all.filter(r=>r.act), lv=[...new Set(all.map(r=>r.level).filter(Boolean))].sort();
+  const sum=act.reduce((t,r)=>t+(r.fee||0),0);
+  const th=(key,label)=>`<th class="sortable ${LISTA.sort===key?"on":""}" onclick="LISTA.sort='${key}';renderLista()">${label}${LISTA.sort===key?" ↓":""}</th>`;
+  const wa=p=>p?`<a href="https://wa.me/55${String(p).replace(/\D/g,"").replace(/^55/,"")}" target="_blank" rel="noopener">${esc(p)}</a>`:'<span class="muted">—</span>';
+  box.innerHTML=`
+  <div class="kpis">
+    <div class="kpic hl"><div class="k">Alunos ativos</div><div class="v">${act.length}</div><div class="d">${DB.students.length} turma(s)/horário(s)</div></div>
+    <div class="kpic"><div class="k">Mensalidades / mês</div><div class="v money" style="font-size:24px">${fmtBRL(sum)}</div><div class="d">soma dos ativos</div></div>
+    <div class="kpic"><div class="k">Por nível</div><div class="v" style="font-size:18px">${lv.map(l=>`${l} ${act.filter(r=>r.level===l).length}`).join(" · ")||"—"}</div><div class="d">alunos ativos</div></div>
+    <div class="kpic"><div class="k">Inativos</div><div class="v">${all.filter(r=>!r.act).length}</div><div class="d">histórico guardado</div></div>
+  </div>
+  <div class="toolbar" style="margin:4px 0 12px">
+    <input placeholder="Buscar por nome, turma, WhatsApp, e-mail…" value="${esc(LISTA.q)}" oninput="LISTA.q=this.value;clearTimeout(window.__lsq);window.__lsq=setTimeout(()=>{renderLista();const i=document.querySelector('#lista input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" style="max-width:340px">
+    <select onchange="LISTA.level=this.value;renderLista()" style="width:auto"><option value="">Todos os níveis</option>${lv.map(l=>`<option ${LISTA.level===l?"selected":""}>${l}</option>`).join("")}</select>
+    <select onchange="LISTA.day=this.value;renderLista()" style="width:auto"><option value="">Todos os dias</option>${DAY_ORDER.map(d=>`<option ${LISTA.day===d?"selected":""}>${d}</option>`).join("")}</select>
+    <div class="pills"><button class="pill ${LISTA.view==="ativos"?"on":""}" onclick="LISTA.view='ativos';renderLista()">🟢 Ativos</button><button class="pill ${LISTA.view==="inativos"?"on":""}" onclick="LISTA.view='inativos';renderLista()">⏸️ Inativos</button><button class="pill ${LISTA.view==="todos"?"on":""}" onclick="LISTA.view='todos';renderLista()">Todos</button></div>
+    <button class="btn" onclick="exportStudentsCSV()">⬇️ CSV</button>
+  </div>
+  <div class="card tablewrap"><table class="table lista-table"><thead><tr>
+    ${th("name","Aluno")}${th("level","Nível")}${th("day","Dia e horário")}<th>WhatsApp</th>${th("bday","Aniversário")}${th("fee","Mensalidade")}<th>Pagamento (${esc(monthLabel(monthISO()).split(" de ")[0].toLowerCase())})</th><th>Próxima aula</th><th>Contrato 2027</th><th></th></tr></thead><tbody>
+    ${rows.map(r=>`<tr class="${r.act?"":"inactive"}">
+      <td><b class="lib-title" onclick='${r.act?`openFicha(${JSON.stringify(r.key)})`:`go("students")`}'>${esc(r.n)}</b><div class="muted small">${r.turma!==r.n?esc(r.turma):esc(r.group)}${r.act?"":" · inativo"}</div></td>
+      <td>${r.level?badge(r.level):""}</td>
+      <td class="small">${esc(r.day)}${r.time?`<div class="muted">${esc(r.time)}</div>`:""}</td>
+      <td class="small">${wa(r.phone)}${r.email?`<div class="muted">${esc(r.email)}</div>`:""}</td>
+      <td class="small">${r.bday?esc(dateBR(r.bday).slice(0,5)):'<span class="chip warn">falta</span>'}</td>
+      <td class="small money">${r.fee!==null&&r.fee!==undefined?fmtBRL(r.fee):'<span class="chip warn">falta</span>'}${r.due?`<div class="muted">dia ${r.due}</div>`:""}</td>
+      <td>${r.pay?`<span class="chip ${r.pay.cls}">${esc(r.pay.label)}</span>`:""}</td>
+      <td class="small">${r.next?esc(r.next):'<span class="muted">—</span>'}</td>
+      <td class="small">${esc(r.contract)}</td>
+      <td style="white-space:nowrap">${r.act?`<button class="btn small primary" onclick='openFicha(${JSON.stringify(r.key)})'>Abrir ficha</button> <button class="btn small" title="Editar cadastro" onclick='openFicha(${JSON.stringify(r.key)},"cadastro")'>✏️</button>`:`<button class="btn small" onclick="STUDENTS_UI.view='inativos';go('students')">Ver</button>`}</td>
+    </tr>`).join("")||`<tr><td colspan="10" class="muted">Nenhum aluno encontrado.</td></tr>`}
+  </tbody></table></div>
+  <div class="muted small" style="margin-top:8px">${rows.length} aluno(s) na lista · as informações vêm das fichas — editou na ficha, muda aqui na hora.</div>`;
 }
 
 /* ================= Projetos 2027 ================= */
