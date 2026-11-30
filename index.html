@@ -1409,8 +1409,11 @@ function saveManualMakeup(){
   Cloud.enqueue("upsertRecord",{record:rec});
 }
 /* ---------- Saldo de aulas (previstas x pagas) ---------- */
-const SALDO_HOLIDAYS_DEFAULT=["2026-09-07","2026-10-12","2026-11-02","2026-11-15","2026-11-20","2026-12-25","2027-01-01"];
-function saldoCfg(){ DB.saldoCfg=DB.saldoCfg||{}; const c=DB.saldoCfg; if(!c.end) c.end="2027-01-31"; if(!c.from) c.from="2026-08-01"; if(!Array.isArray(c.holidays)) c.holidays=[...SALDO_HOLIDAYS_DEFAULT]; if(c.fullFirst===undefined) c.fullFirst=false; if(!c.perMonth) c.perMonth=4; if(!Array.isArray(c.vacations)) c.vacations=[{from:"2027-01-02",to:"2027-01-10"}]; if(!c.vacMig){ c.vacMig=1; if(c.end==="2026-12-31") c.end="2027-01-31"; } return c; }
+const SALDO_HOLIDAYS_2026A=["2026-01-01","2026-02-16","2026-02-17","2026-04-03","2026-04-21","2026-05-01","2026-06-04"];
+const SALDO_HOLIDAYS_DEFAULT=[...SALDO_HOLIDAYS_2026A,"2026-09-07","2026-10-12","2026-11-02","2026-11-15","2026-11-20","2026-12-25","2027-01-01"];
+function saldoCfg(){ DB.saldoCfg=DB.saldoCfg||{}; const c=DB.saldoCfg; if(!c.end) c.end="2027-01-31"; if(!c.from) c.from="2026-01-01"; if(!c.startOverride) c.startOverride={}; if(!Array.isArray(c.holidays)) c.holidays=[...SALDO_HOLIDAYS_DEFAULT]; if(c.fullFirst===undefined) c.fullFirst=false; if(!c.perMonth) c.perMonth=4; if(!Array.isArray(c.vacations)) c.vacations=[{from:"2027-01-02",to:"2027-01-10"}]; if(!c.yearMig){ c.yearMig=1; if(c.from==="2026-08-01") c.from="2026-01-01"; c.holidays=[...new Set([...c.holidays,...SALDO_HOLIDAYS_2026A])].sort(); }
+  if(!c.vacMig){ c.vacMig=1; if(c.end==="2026-12-31") c.end="2027-01-31"; } return c; }
+function saldoStart(n,v){ const c=saldoCfg(); if(v) c.startOverride[n]=v; else delete c.startOverride[n]; save(); renderMakeups(); }
 function saldoVac(i,k,v){ const c=saldoCfg(); if(k==="add") c.vacations.push({from:"",to:""}); else if(k==="del") c.vacations.splice(i,1); else c.vacations[i][k]=v; save(); renderMakeups(); }
 function inVacation(iso){ return saldoCfg().vacations.some(r=>r.from&&iso>=r.from&&iso<=(r.to||r.from)); }
 function saldoSet(k,v){ const c=saldoCfg(); if(k==="holidays") c.holidays=String(v).split(/[\s,;]+/).map(x=>{ const m=x.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m?`${m[3]}-${m[2]}-${m[1]}`:x; }).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).sort(); else if(k==="perMonth") c.perMonth=Math.max(1,Number(v)||4); else c[k]=v; save(); renderMakeups(); }
@@ -1422,8 +1425,8 @@ function saldoRows(){
   Object.values(byName).forEach(o=>{
     const days=[...new Set(o.slots.map(s=>DAYMAP.indexOf(s.day)).filter(d=>d>=0))];
     if(!days.length) return;
-    const from=[o.start||"",c.from||""].filter(Boolean).sort().pop()||"";
-    if(!from||from>c.end){ rows.push({...o,days,from,noStart:!o.start,months:[],total:0,paid:0,hol:0,vac:0,rep:0,bal:0}); return; }
+    const ov=c.startOverride[o.n]; const from=ov||[o.start||"",c.from||""].filter(Boolean).sort().pop()||"";
+    if(!from||from>c.end){ rows.push({...o,days,from,ov:!!ov,noStart:!o.start&&!ov,months:[],total:0,paid:0,hol:0,vac:0,rep:0,bal:0}); return; }
     const months={}; let d=new Date(from+"T12:00:00"); const end=new Date(c.end+"T12:00:00"); let holCount=0, vacCount=0;
     while(d<=end){ const iso=localISO(d), ym=iso.slice(0,7); months[ym]=months[ym]||{ym,n:0,h:0,v:0};
       if(days.includes(d.getDay())){ if(inVacation(iso)){ months[ym].v++; vacCount++; } else if(hol.has(iso)){ months[ym].h++; holCount++; } else months[ym].n++; }
@@ -1433,7 +1436,7 @@ function saldoRows(){
     const ms=Object.values(months).map(m=>{ const exp=(m.ym===firstYm&&startedMid&&!c.fullFirst)?Math.min(per,m.n):per; return {...m,exp,diff:m.n-exp}; });
     const total=ms.reduce((a,m)=>a+m.n,0), paid=ms.reduce((a,m)=>a+m.exp,0);
     const rep=(DB.records||[]).filter(r=>r.status.includes("Rep.")&&(r.student===o.n||groupMembers({name:r.student}).includes(o.n))&&(r.makeupDate||r.date||"")>=from&&(r.makeupDate||r.date||"")<=c.end).length;
-    rows.push({...o,days,from,noStart:!o.start,months:ms,total,paid,hol:holCount,vac:vacCount,rep,bal:total+rep-paid});
+    rows.push({...o,days,from,ov:!!ov,noStart:!o.start&&!ov,months:ms,total,paid,hol:holCount,vac:vacCount,rep,bal:total+rep-paid});
   });
   return rows.sort((a,b)=>a.bal-b.bal||a.n.localeCompare(b.n));
 }
@@ -1444,7 +1447,7 @@ function saldoHTML(){
     <div class="toolbar" style="justify-content:space-between;align-items:flex-start"><div><h3 style="margin:0">📊 Saldo de aulas até ${dateBR(c.end)}</h3><div class="muted small">Conta as aulas de cada aluno (pelo dia da semana da turma) desde a entrada até a data final, tira feriados e férias e compara com ${c.perMonth} aulas pagas por mês. Negativo = falta aula → reposição.</div></div>
       <div class="kpi" style="font-size:26px">${owe.length}<span class="muted small" style="font-size:12px;display:block">aluno(s) com reposição</span></div></div>
     <div class="formgrid" style="margin-top:10px">
-      <div><label>Contar a partir de (início do semestre)</label><input type="date" value="${c.from}" onchange="saldoSet('from',this.value)"></div>
+      <div><label>Contar a partir de (início do ano letivo)</label><input type="date" value="${c.from}" onchange="saldoSet('from',this.value)"></div>
       <div><label>Até (último dia de aula)</label><input type="date" value="${c.end}" onchange="saldoSet('end',this.value)"></div>
       <div><label>Aulas pagas por mês (por horário semanal)</label><input type="number" min="1" value="${c.perMonth}" onchange="saldoSet('perMonth',this.value)"></div>
       <div><label style="display:flex;gap:6px;align-items:center;margin-top:22px"><input type="checkbox" style="width:auto" ${c.fullFirst?"checked":""} onchange="saldoSet('fullFirst',this.checked)"> Quem entrou no meio do mês pagou o mês cheio</label></div>
@@ -1452,8 +1455,8 @@ function saldoHTML(){
       <div class="full"><label>🏖️ Minhas férias (sem aula)</label>${c.vacations.map((r,i)=>`<div class="toolbar" style="flex-wrap:nowrap;gap:6px;margin-top:6px"><span class="small muted">de</span><input type="date" value="${r.from||""}" onchange="saldoVac(${i},'from',this.value)"><span class="small muted">até</span><input type="date" value="${r.to||""}" onchange="saldoVac(${i},'to',this.value)"><button class="btn small" onclick="saldoVac(${i},'del')" title="Remover">✕</button></div>`).join("")}<button class="btn small" style="margin-top:6px" onclick="saldoVac(0,'add')">+ período de férias</button></div>
     </div>
     <div class="tablewrap" style="margin-top:12px"><table class="table"><thead><tr><th>Aluno</th><th>Dia(s)</th><th>Conta desde</th><th>Por mês (dadas / pagas)</th><th>Previstas</th><th>Pagas</th><th>Feriados</th><th>Férias</th><th>Reposições</th><th>Saldo</th></tr></thead><tbody>
-    ${rows.map(r=>`<tr><td><b>${esc(r.n)}</b>${r.noStart?`<div class="muted small">⚠️ sem data de entrada — contando do início do semestre</div>`:""}</td>
-      <td>${r.days.map(d=>DAYMAP[d].slice(0,3)).join(", ")}</td><td>${dateBR(r.from)}</td>
+    ${rows.map(r=>`<tr><td><b>${esc(r.n)}</b>${r.noStart?`<div class="muted small">⚠️ sem data de entrada — contando do início do ano</div>`:""}</td>
+      <td>${r.days.map(d=>DAYMAP[d].slice(0,3)).join(", ")}</td><td><input type="date" value="${r.from}" style="min-width:130px;padding:4px 6px" title="Mude para contar este aluno a partir de outra data" onchange="saldoStart(${esc(JSON.stringify(r.n))},this.value)">${r.ov?`<div><a href="#" class="small" onclick="saldoStart(${esc(JSON.stringify(r.n))},'');return false">↺ usar padrão</a></div>`:""}</td>
       <td class="small">${r.months.map(m=>`<span class="chip" style="${m.diff<0?"background:#fbe4dc;color:#a4442a":m.diff>0?"background:#edf3ee;color:#4d7a57":""}">${mBR(m.ym)} ${m.n}/${m.exp}${m.v?" 🏖️":""}</span>`).join(" ")}</td>
       <td>${r.total}</td><td>${r.paid}</td><td>${r.hol||"—"}</td><td>${r.vac||"—"}</td><td>${r.rep||"—"}</td>
       <td><b style="color:${r.bal<0?"#b5472b":r.bal>0?"#4d7a57":"inherit"}">${r.bal>0?"+":""}${r.bal}</b><div class="muted small">${r.bal<0?`dar ${-r.bal} reposição(ões)`:r.bal>0?"aula(s) a mais":"certinho"}</div></td></tr>`).join("")}
