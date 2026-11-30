@@ -68,7 +68,8 @@ body{display:flex;align-items:center;justify-content:center;min-height:100vh;fon
 .seal{display:flex;flex-direction:column;align-items:center}
 .seal .c{width:16mm;height:16mm;border-radius:50%;border:.5mm solid ${t.or};display:grid;place-items:center}
 .seal .c svg{width:9mm;height:9mm;fill:${t.or}}
-.sig{font-family:'Great Vibes','Allura',cursive;font-size:12mm;line-height:1;color:${t.ink};padding-bottom:1mm;white-space:nowrap}
+@font-face{font-family:'EWDSig';src:local('Authentic Signature'),local('AuthenticSignature'),local('Authentic Signature Regular'),local('AuthenticSignature-Regular')${opts.sigFont?`,url(${opts.sigFont})`:""};font-display:block}
+.sig{font-family:'EWDSig','Great Vibes','Allura',cursive;font-size:8.5mm;line-height:1.15;color:${t.ink};padding-bottom:1.5mm;white-space:nowrap}
 @media screen{.cert{box-shadow:0 10mm 30mm rgba(0,0,0,.35);border-radius:4mm}}
 @media print{html,body{background:${t.bg}}body{min-height:0}.noprint{display:none!important}.cert{border-radius:0;box-shadow:none}}
 .tools{position:fixed;top:14px;right:14px;display:flex;gap:8px;z-index:9;font-family:system-ui,sans-serif}

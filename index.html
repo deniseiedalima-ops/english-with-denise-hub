@@ -3814,8 +3814,14 @@ function certNew(name){
 }
 function openCertificate(name){ CERT.draft=certNew(name); go("certificados"); }
 function certSet(k,v){ const d=CERT.draft; d[k]=v; if(k==="level") d.levelDesc=EWDCert.LEVELS[v]||""; if(k==="member"){ d.name=v; const st=[...DB.students,...(DB.inactiveStudents||[])].find(s=>groupMembers(s).includes(v)); if(st){ d.level=st.level; d.levelDesc=EWDCert.LEVELS[st.level]||""; } renderCertificados(); return; } if(["type","theme","level"].includes(k)) renderCertificados(); else certPreview(); }
-function certPreview(){ const f=document.getElementById("certFrame"); if(!f) return; f.srcdoc=EWDCert.render(CERT.draft,{page:"transparent"}); const fit=()=>{ const w=f.parentElement.clientWidth; f.style.transform=`scale(${w/1123})`; }; fit(); if(!window.__certFit){ window.__certFit=1; addEventListener("resize",()=>{ const g=document.getElementById("certFrame"); if(g){ g.style.transform=`scale(${g.parentElement.clientWidth/1123})`; } }); } }
-function certOpen(c){ const w=window.open("","_blank"); if(!w){ alert("Permita pop-ups para abrir o certificado."); return; } w.document.open(); w.document.write(EWDCert.render(c,{tools:true})); w.document.close(); }
+function certSigUpload(input){
+  const f=input.files[0]; if(!f) return;
+  if(f.size>1500000){ alert("Arquivo muito grande (máx. 1,5 MB)."); return; }
+  const r=new FileReader(); r.onload=()=>{ DB.certSigFont={name:f.name,data:r.result}; save(); renderCertificados(); }; r.readAsDataURL(f);
+}
+function certSigRemove(){ if(!confirm("Remover a fonte da assinatura?")) return; delete DB.certSigFont; save(); renderCertificados(); }
+function certPreview(){ const f=document.getElementById("certFrame"); if(!f) return; f.srcdoc=EWDCert.render(CERT.draft,{page:"transparent",sigFont:DB.certSigFont?.data}); const fit=()=>{ const w=f.parentElement.clientWidth; f.style.transform=`scale(${w/1123})`; }; fit(); if(!window.__certFit){ window.__certFit=1; addEventListener("resize",()=>{ const g=document.getElementById("certFrame"); if(g){ g.style.transform=`scale(${g.parentElement.clientWidth/1123})`; } }); } }
+function certOpen(c){ const w=window.open("","_blank"); if(!w){ alert("Permita pop-ups para abrir o certificado."); return; } w.document.open(); w.document.write(EWDCert.render(c,{tools:true,sigFont:DB.certSigFont?.data})); w.document.close(); }
 function certSave(open){
   const d=CERT.draft; if(!d.name.trim()){ alert("Escreva o nome do aluno."); return; }
   DB.certificates=DB.certificates||[];
@@ -3849,6 +3855,9 @@ function renderCertificados(){
         <label>Título</label><input value="${esc(d.title)}" oninput="certSet('title',this.value)" placeholder="${d.type==="participacao"?"Certificado de participação":"Certificado de conclusão"}">
         <label>Texto</label><textarea rows="3" oninput="certSet('text',this.value)" placeholder="Deixe vazio para usar o texto padrão">${esc(d.text)}</textarea>
       </details>
+      <label>✍️ Fonte da assinatura</label>
+      <div class="small">${DB.certSigFont?`✅ <b>${esc(DB.certSigFont.name)}</b> carregada <button class="btn small" onclick="certSigRemove()">Remover</button>`:`<span class="muted">Usando <b>Authentic Signature</b> se estiver instalada neste aparelho.</span>`}</div>
+      <label class="btn small" style="margin-top:6px;cursor:pointer;display:inline-flex">📎 Enviar arquivo da fonte (.ttf / .otf)<input type="file" accept=".ttf,.otf,.woff,.woff2" style="display:none" onchange="certSigUpload(this)"></label>
       <div class="muted small" style="margin-top:8px">Código: <b>${esc(d.code)}</b></div>
       <div class="toolbar" style="margin-top:12px;flex-direction:column;align-items:stretch">
         <button class="btn primary" onclick="certSave(true)">🎓 Salvar e abrir (PDF / imagem)</button>
