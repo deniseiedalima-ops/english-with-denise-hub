@@ -438,6 +438,7 @@ a{color:var(--or-d)}
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#E8821E">
 <script src="report-render.js"></script>
+<script src="cert-render.js"></script>
 
 <style id="ewd-dash">
 .span7{grid-column:span 7}.span5{grid-column:span 5}
@@ -620,6 +621,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
   .dash-hero h2{font-size:25px!important}
 }
 </style>
+<style id="ewd-cert">.cert-preview{position:relative;width:100%;aspect-ratio:297/210;border-radius:14px;overflow:hidden;background:#2a211c}.cert-preview iframe{position:absolute;left:0;top:0;width:1123px;height:794px;border:0;transform-origin:0 0}.cert-form label{margin-top:8px}</style>
 </head>
 <body>
 <div class="app">
@@ -644,6 +646,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
       <button data-view="meeting">📄 Aulas & Feedback</button>
       <button data-view="assessment">📝 Notas & Avaliações</button>
       <button data-view="wrapped">🎁 Wrappeds</button>
+      <button data-view="certificados">🎓 Certificados</button>
     </div>
     <div class="navgroup" data-g="adm"><div class="navhead" onclick="toggleNavGroup('adm')">Administrativo <span class="chev">⌄</span></div>
       <button data-view="finance">💰 Financeiro</button>
@@ -693,6 +696,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
   <section id="ficha" class="section"></section>
   <section id="cronogramas" class="section"></section>
   <section id="wrapped" class="section"></section>
+  <section id="certificados" class="section"></section>
 </main>
 </div>
 
@@ -828,7 +832,7 @@ function go(view){
   document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
   document.getElementById(view).classList.add("active");
   document.querySelector(`#nav button[data-view="${view==="ficha"?"students":view}"]`)?.classList.add("active");
-  const titles={cronogramas:"Cronogramas",wrapped:"Wrappeds",ficha:"Ficha do aluno",avisos:"Avisos",pendencias:"Pendências",contratos:"Contratos",finance:"Financeiro",leads:"Leads",today:"Início",students:"Alunos e turmas",lessons:"Lições",warmups:"Warm-ups",planning:"Sugestão de Aulas da Semana",meeting:"Aulas & Feedback",ideas:"Posts & Ideias",projects:"Projetos 2027",site:"Página de links",assessment:"Notas & Avaliações",makeups:"Reposições",history:"Histórico",admin:"Administração"};
+  const titles={certificados:"Certificados",cronogramas:"Cronogramas",wrapped:"Wrappeds",ficha:"Ficha do aluno",avisos:"Avisos",pendencias:"Pendências",contratos:"Contratos",finance:"Financeiro",leads:"Leads",today:"Início",students:"Alunos e turmas",lessons:"Lições",warmups:"Warm-ups",planning:"Sugestão de Aulas da Semana",meeting:"Aulas & Feedback",ideas:"Posts & Ideias",projects:"Projetos 2027",site:"Página de links",assessment:"Notas & Avaliações",makeups:"Reposições",history:"Histórico",admin:"Administração"};
   pageTitle.textContent=titles[view];
   renderAll();
   window.scrollTo(0,0);
@@ -839,7 +843,7 @@ try{ const st=JSON.parse(localStorage.getItem("ewd_nav")||"{}"); Object.entries(
 todayLabel.textContent = new Intl.DateTimeFormat("pt-BR",{dateStyle:"full"}).format(new Date());
 
 function renderAll(){
-  renderToday(); renderStudents(); renderLessons(); renderCronogramas(); renderWarmups(); renderPlanning(); renderMeetingNotes(); renderIdeas(); renderProjects(); renderSite(); renderAvisos(); renderPendencias(); renderContratos(); renderFinance(); renderLeads(); renderFicha(); renderWrapped(); renderAssessment(); renderMakeups(); renderHistory(); renderAdmin();
+  renderToday(); renderStudents(); renderLessons(); renderCronogramas(); renderWarmups(); renderPlanning(); renderMeetingNotes(); renderIdeas(); renderProjects(); renderSite(); renderAvisos(); renderPendencias(); renderContratos(); renderFinance(); renderLeads(); renderFicha(); renderWrapped(); renderCertificados(); renderAssessment(); renderMakeups(); renderHistory(); renderAdmin();
 }
 
 function homeworkKey(name){
@@ -2926,6 +2930,7 @@ function fichaRelatorios(s){
   return `<div class="grid">
     <div class="card span6"><h3>📝 Relatório de desempenho</h3><p class="muted small">Gera o documento de notas e avaliação (Word ou impressão) já com o nome e o nível preenchidos.</p>
       ${groupMembers(s).map(n=>`<button class="btn small" style="margin:4px 6px 0 0" onclick='fichaAssessment(${JSON.stringify(n)},${JSON.stringify(s.level)})'>Gerar para ${esc(n)}</button>`).join("")}</div>
+    <div class="card span6"><h3>🎓 Certificados</h3>${(DB.certificates||[]).filter(c=>groupMembers(s).includes(c.member)).map(c=>`<div class="small" style="margin:6px 0"><b>${esc(c.name)}</b> · ${c.type==="participacao"?esc(c.program||"Participação"):`Conclusão ${esc(c.level)}`} · ${dateBR(c.date)} · <a href="#" onclick='certOpen((DB.certificates||[]).find(x=>x.id===${c.id}));return false'>abrir</a></div>`).join("")||`<div class="muted small">Nenhum certificado emitido.</div>`}<div class="toolbar" style="margin-top:8px">${groupMembers(s).filter(n=>!/^a adicionar$/i.test(n)).map(n=>`<button class="btn small" onclick='openCertificate(${JSON.stringify(n)})'>🎓 Gerar para ${esc(n.split(" ")[0])}</button>`).join("")}</div></div>
     <div class="card span6"><h3>🎁 Wrappeds</h3>${(DB.wrappeds||[]).filter(w=>groupMembers(s).includes(w.name)).map(w=>`<div class="small" style="margin:6px 0"><b>${esc(w.name)}</b> · ${esc(w.period||"")} · <a href="${esc(w.url)}" target="_blank" rel="noopener">abrir ↗</a> ${w.sent?`<span class="chip ok">enviado</span>`:""}</div>`).join("")||`<div class="muted small">Nenhum Wrapped registrado. <a href="#" onclick="go('wrapped');return false">Registrar</a></div>`}</div>
     <div class="card span6"><h3>📊 Aulas & feedbacks</h3>
       ${notes.map(n=>`<div class="tl-item"><div class="tl-date">${dateBR(n.date||n.week).slice(0,5)}</div><div><b class="small">${esc(n.title||"Aula")}</b>${n.notionUrl?` · <a class="small" href="${esc(n.notionUrl)}" target="_blank" rel="noopener">Notion ↗</a>`:""}${Object.entries(n.reports||{}).filter(([nm])=>groupMembers(s).includes(nm)).map(([nm,r])=>`<div class="small" style="margin-top:4px">📊 <b>${esc(nm)}</b> · ${reportMini(r)} · <a href="#" onclick='viewReport(${n.id},${JSON.stringify(nm)});return false'>ver</a>${r.public?` · <a href="${esc(r.public.url)}" target="_blank" rel="noopener">link ↗</a>`:""}</div>`).join("")}<div class="small muted" style="white-space:pre-wrap;margin-top:4px">${esc((n.summary||"").slice(0,400))}</div></div></div>`).join("")||`<div class="muted small">Nenhuma aula registrada ainda. Use 📄 Aulas & Feedback.</div>`}</div>
@@ -3797,6 +3802,68 @@ function exportFinanceYearCSV(){
     (DB.finance||[]).filter(e=>(e.date||"").startsWith(m)).forEach(e=>out.push([monthLabel(m),e.type==="despesa"?"Despesa":"Receita",e.desc||"",e.category||"","","",e.type==="despesa"?-Number(e.amount||0):Number(e.amount||0),dateBR(e.date)]));
   }
   downloadCSV(`EWD_financeiro_${y}.csv`,["Mês","Tipo","Aluno / descrição","Turma / categoria","Valor cheio (R$)","Desconto (R$)","Valor (R$)","Status / data"],out);
+}
+
+/* ---------- 🎓 Certificados ---------- */
+var CERT={draft:null};
+function certCode(){ const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r=n=>Array.from({length:n},()=>a[Math.floor(Math.random()*a.length)]).join(""); return `EWD-${r(4)}-${r(4)}`; }
+function certNew(name){
+  const st=name?[...DB.students,...(DB.inactiveStudents||[])].find(s=>groupMembers(s).includes(name)):null;
+  const lv=st?.level||"A1";
+  return {id:0,member:name||"",name:name||"",type:"conclusao",level:lv,levelDesc:EWDCert.LEVELS[lv]||"",program:"",hours:"",title:"",text:"",date:todayISO(),code:certCode(),theme:"noite"};
+}
+function openCertificate(name){ CERT.draft=certNew(name); go("certificados"); }
+function certSet(k,v){ const d=CERT.draft; d[k]=v; if(k==="level") d.levelDesc=EWDCert.LEVELS[v]||""; if(k==="member"){ d.name=v; const st=[...DB.students,...(DB.inactiveStudents||[])].find(s=>groupMembers(s).includes(v)); if(st){ d.level=st.level; d.levelDesc=EWDCert.LEVELS[st.level]||""; } renderCertificados(); return; } if(["type","theme","level"].includes(k)) renderCertificados(); else certPreview(); }
+function certPreview(){ const f=document.getElementById("certFrame"); if(!f) return; f.srcdoc=EWDCert.render(CERT.draft,{page:"transparent"}); const fit=()=>{ const w=f.parentElement.clientWidth; f.style.transform=`scale(${w/1123})`; }; fit(); if(!window.__certFit){ window.__certFit=1; addEventListener("resize",()=>{ const g=document.getElementById("certFrame"); if(g){ g.style.transform=`scale(${g.parentElement.clientWidth/1123})`; } }); } }
+function certOpen(c){ const w=window.open("","_blank"); if(!w){ alert("Permita pop-ups para abrir o certificado."); return; } w.document.open(); w.document.write(EWDCert.render(c,{tools:true})); w.document.close(); }
+function certSave(open){
+  const d=CERT.draft; if(!d.name.trim()){ alert("Escreva o nome do aluno."); return; }
+  DB.certificates=DB.certificates||[];
+  if(d.id){ Object.assign(DB.certificates.find(x=>x.id===d.id)||{},d); } else { d.id=Date.now(); d.createdAt=todayISO(); DB.certificates.push({...d}); }
+  save(); if(open) certOpen(d); renderCertificados();
+}
+function certEdit(id){ const c=(DB.certificates||[]).find(x=>x.id===id); if(!c) return; CERT.draft={...c}; renderCertificados(); window.scrollTo(0,0); }
+function certDel(id){ if(!confirm("Excluir este certificado do registro?")) return; DB.certificates=(DB.certificates||[]).filter(x=>x.id!==id); if(CERT.draft&&CERT.draft.id===id) CERT.draft=null; save(); renderCertificados(); }
+function certSend(id){
+  const c=(DB.certificates||[]).find(x=>x.id===id); if(!c) return; const ph=memberPhone(c.member||c.name);
+  const msg=`Parabéns, ${c.name.split(" ")[0]}! 🎓✨ Seu certificado${c.type==="conclusao"?` de conclusão do nível ${c.level}`:""} do English with Denise está pronto. Estou te enviando o arquivo aqui! 💛`;
+  window.open(`https://wa.me/${ph?"55"+String(ph).replace(/\D/g,"").replace(/^55/,""):""}?text=${encodeURIComponent(msg)}`,"_blank");
+}
+function renderCertificados(){
+  const box=document.getElementById("certificados"); if(!box||!box.classList.contains("active")) return;
+  if(!CERT.draft) CERT.draft=certNew("");
+  const d=CERT.draft, names=allMemberNames(), list=[...(DB.certificates||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  const lvOpts=Object.keys(EWDCert.LEVELS).map(k=>`<option value="${k}" ${d.level===k?"selected":""}>${k} — ${EWDCert.LEVELS[k]}</option>`).join("");
+  box.innerHTML=`
+  <div class="grid">
+    <div class="card span4 cert-form">
+      <h3 style="margin-top:0">🎓 ${d.id?"Editar certificado":"Novo certificado"}</h3>
+      <label>Aluno</label><select onchange="certSet('member',this.value)"><option value="">— escolher —</option>${names.map(x=>`<option ${d.member===x.n?"selected":""}>${esc(x.n)}</option>`).join("")}</select>
+      <label>Nome completo no certificado</label><input value="${esc(d.name)}" oninput="certSet('name',this.value)" placeholder="Ex.: Ana Karolina Souza">
+      <label>Tipo</label><select onchange="certSet('type',this.value)"><option value="conclusao" ${d.type!=="participacao"?"selected":""}>Conclusão de nível</option><option value="participacao" ${d.type==="participacao"?"selected":""}>Participação (curso / desafio)</option></select>
+      ${d.type==="participacao"?`<label>Curso / programa</label><input value="${esc(d.program)}" oninput="certSet('program',this.value)" placeholder="Ex.: 30-Day English Challenge"><label>Carga horária (opcional)</label><input value="${esc(d.hours)}" oninput="certSet('hours',this.value)" placeholder="Ex.: 20">`
+      :`<label>Nível</label><select onchange="certSet('level',this.value)">${lvOpts}</select><label>Descrição do nível</label><input value="${esc(d.levelDesc)}" oninput="certSet('levelDesc',this.value)">`}
+      <label>Data de emissão</label><input type="date" value="${esc(d.date)}" onchange="certSet('date',this.value)">
+      <label>Visual</label><div class="pills"><button class="pill ${d.theme!=="claro"?"on":""}" onclick="certSet('theme','noite')">🌙 Escuro</button><button class="pill ${d.theme==="claro"?"on":""}" onclick="certSet('theme','claro')">☀️ Claro</button></div>
+      <details style="margin-top:10px"><summary class="small">Personalizar textos</summary>
+        <label>Título</label><input value="${esc(d.title)}" oninput="certSet('title',this.value)" placeholder="${d.type==="participacao"?"Certificado de participação":"Certificado de conclusão"}">
+        <label>Texto</label><textarea rows="3" oninput="certSet('text',this.value)" placeholder="Deixe vazio para usar o texto padrão">${esc(d.text)}</textarea>
+      </details>
+      <div class="muted small" style="margin-top:8px">Código: <b>${esc(d.code)}</b></div>
+      <div class="toolbar" style="margin-top:12px;flex-direction:column;align-items:stretch">
+        <button class="btn primary" onclick="certSave(true)">🎓 Salvar e abrir (PDF / imagem)</button>
+        ${d.id?`<button class="btn" onclick="CERT.draft=null;renderCertificados()">+ Novo certificado</button>`:""}
+      </div>
+    </div>
+    <div class="card span8"><div class="cert-preview"><iframe id="certFrame" title="Pré-visualização do certificado"></iframe></div>
+      <div class="muted small" style="margin-top:8px">Pré-visualização. Ao abrir, use <b>Salvar PDF</b> (A4 deitado) ou <b>Baixar imagem</b> para mandar no WhatsApp.</div></div>
+    <div class="card span12 tablewrap"><h3 style="margin-top:0">Certificados emitidos <span class="pill-count">${list.length}</span></h3>
+      <table class="table"><thead><tr><th>Aluno</th><th>Certificado</th><th>Data</th><th>Código</th><th></th></tr></thead><tbody>
+      ${list.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${c.type==="participacao"?esc(c.program||"Participação"):`Conclusão ${esc(c.level)}`}</td><td>${dateBR(c.date)}</td><td class="muted small">${esc(c.code)}</td>
+        <td style="white-space:nowrap"><button class="btn small primary" onclick='certOpen((DB.certificates||[]).find(x=>x.id===${c.id}))'>Abrir</button> <button class="btn small" onclick="certSend(${c.id})">💬</button> <button class="btn small" onclick="certEdit(${c.id})">✏️</button> <button class="btn small danger" onclick="certDel(${c.id})">✕</button></td></tr>`).join("")||`<tr><td colspan="5" class="muted">Nenhum certificado emitido ainda.</td></tr>`}
+      </tbody></table></div>
+  </div>`;
+  certPreview();
 }
 
 /* ================= Projetos 2027 ================= */
