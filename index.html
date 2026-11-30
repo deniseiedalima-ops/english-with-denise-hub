@@ -622,6 +622,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
 }
 </style>
 <style id="ewd-cert">.cert-preview{position:relative;width:100%;aspect-ratio:297/210;border-radius:14px;overflow:hidden;background:#2a211c}.cert-preview iframe{position:absolute;left:0;top:0;width:1123px;height:794px;border:0;transform-origin:0 0}.cert-form label{margin-top:8px}</style>
+<style id="ewd-next">.ag-next{margin-top:4px;font-size:13px}.ag-next .lib-link{width:24px;height:24px;font-size:12px;border-radius:7px;vertical-align:middle}</style>
 </head>
 <body>
 <div class="app">
@@ -639,10 +640,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
     </div>
     <div class="navgroup" data-g="ped"><div class="navhead" onclick="toggleNavGroup('ped')">Pedagógico <span class="chev">⌄</span></div>
       <button data-view="students">👥 Alunos e turmas</button>
-      <button data-view="history">📋 Histórico de aulas</button>
-      <button data-view="planning">🗓️ Planning Class</button>
       <button data-view="cronogramas">🗂️ Cronogramas</button>
-      <button data-view="warmups">🔥 Warm-ups</button>
       <button data-view="meeting">📄 Aulas & Feedback</button>
       <button data-view="assessment">📝 Notas & Avaliações</button>
       <button data-view="wrapped">🎁 Wrappeds</button>
@@ -893,12 +891,13 @@ function renderToday(){
     const hw = members.length>1 ? `<div class="homework-group">${members.map(n=>`${homeworkCheck(n,n.split(" ")[0])}`).join("")}</div>` : homeworkCheck(members[0]||s.name);
     const t0=String(s.time).match(/\d{1,2}[:h]\d{0,2}/)?.[0].replace("h",":").padEnd(5,"0")||"";
     const isNow=!doneToday&&t0&&t0<=nowHM&&String(s.time).match(/[–-]\s*(\d{1,2}:\d{2})/)?.[1]>=nowHM;
-    const plan=DB.weeklyPlanning?.[planningKey(planningWeek,s)]?.lesson;
+    const nx=nextPlanned(s), nxL=nx?.l;
     return `<div class="ag-item ${doneToday?"done":""} ${isNow?"now":""}">
       <div class="ag-time">${esc(String(s.time).split(/[–-]/)[0].trim())}${isNow?`<span class="ag-live">agora</span>`:""}${doneToday?`<span class="ag-ok">✓</span>`:""}</div>
       <div class="ag-body">
         <div class="ag-title"><a href="#" onclick='openFicha(${JSON.stringify(studentKey(s))});return false'>${esc(s.name)}</a> ${badge(s.level)}</div>
-        <div class="meta">${plan?`🗓️ <b>${esc(plan)}</b> · `:""}Último: ${esc(shown)}</div>
+        <div class="ag-next">${nx?`➡️ Próxima: <b>${esc(nx.title)}</b>${nxL?` <span class="muted small">${esc(nxL.level)} · ${esc(nxL.code)}</span> ${libLinks(nxL)}`:""}`:`<span class="muted small">Sem cronograma — <a href="#" onclick='CRONO.tab="alunos";CRONO.who=${JSON.stringify(s.name)};go("cronogramas");return false'>montar</a></span>`}</div>
+        <div class="meta">Última: ${esc(shown)}</div>
         <div class="ag-foot"><div class="ag-hw">${hw}</div>
       <div class="ag-actions">
         ${s.meet?`<a class="btn small meet-btn" href="${esc(s.meet)}" target="_blank" rel="noopener">🎥 Meet</a>`:`<button class="btn small" onclick='openEditStudent(${DB.students.indexOf(s)})' title="Adicionar link do Meet">＋ Meet</button>`}
@@ -970,8 +969,13 @@ function renderToday(){
     </div>
 
     <div class="card span6">
-      <div class="dash-h"><h2>📚 Planning · ${day}</h2><button class="btn small" onclick="go('planning')">Editar</button></div>
-      ${todaysPlannings.length?todaysPlannings.map(s=>`<div class="mini-row"><div class="main"><b>${esc(s.time)} · ${esc(s.name)}</b> ${badge(s.level)}${s.plannedLesson?`<div class="small">${esc(s.plannedLesson)}</div>`:""}${s.plannedNotes?`<div class="muted small">${esc(s.plannedNotes)}</div>`:""}</div></div>`).join(""):`<div class="muted small">Nenhuma aula planejada para hoje. Preencha na aba Planning Class.</div>`}
+      <div class="dash-h"><h2>📚 Próximas aulas · ${day}</h2><button class="btn small" onclick="CRONO.tab='alunos';go('cronogramas')">Cronogramas</button></div>
+      <div class="muted small" style="margin:-4px 0 8px">Sugestão pelo cronograma de cada aluno (a próxima aula ainda não marcada como feita).</div>
+      ${sched.length?sched.map(s=>{ const nx=nextPlanned(s), its=planItems(s), done=its.filter(i=>i.st==="✅ Feita").length;
+        return `<div class="mini-row"><div class="main"><b>${esc(String(s.time).split(/[–-]/)[0].trim())} · ${esc(s.name)}</b> ${badge(s.level)}
+          ${nx?`<div class="small" style="margin-top:3px">➡️ <b>${esc(nx.title)}</b>${nx.l?.goal?` <span class="muted">— ${esc(nx.l.goal)}</span>`:""}</div><div style="margin-top:4px">${nx.l?libLinks(nx.l):""}</div><div class="muted small">${done}/${its.length} aulas do cronograma feitas</div>`
+          :`<div class="muted small">${its.length?"Cronograma concluído 🎉":"Sem cronograma montado."}</div>`}</div>
+          ${nx?`<button class="btn small" title="Marcar como dada" onclick='planSet(${JSON.stringify(s.name)},"${nx.id}","status","✅ Feita");renderToday()'>✓ Dada</button>`:`<button class="btn small" onclick='CRONO.tab="alunos";CRONO.who=${JSON.stringify(s.name)};go("cronogramas")'>${its.length?"Ver":"Montar"}</button>`}</div>`; }).join(""):`<div class="muted small">Nenhuma aula hoje.</div>`}
     </div>
     <div class="card span6">
       <div class="dash-h"><h2>⏯️ Continuidade · ${day}</h2></div>
@@ -3665,9 +3669,24 @@ function planDoneMap(s){
     const t=normName(r.lesson||""); allLessons().forEach(l=>{ if(t&&normName(l.title).length>4&&t.includes(normName(l.title))&&!map[lid(l)]) map[lid(l)]=r.date; }); });
   return map;
 }
+function lastLessonRef(s){
+  // aula mais recente conhecida: campo "Última aula" do aluno (ex.: "28 — TALKING ABOUT OUTFITS") ou o último registro
+  const cands=[s.last||"", (studentHistory(s.name).find(r=>r.lesson)||{}).lesson||""];
+  for(const t of cands){ if(!t) continue;
+    const code=(t.match(/^\s*(\d+(?:\.\d+)?)\s*[—-]/)||[])[1], nt=normName(t);
+    const l=allLessons().find(x=>x.level===s.level&&code&&String(x.code)===code&&nt.includes(normName(x.title).slice(0,6)))
+      ||allLessons().find(x=>x.level===s.level&&normName(x.title).length>4&&nt.includes(normName(x.title)));
+    if(l) return lid(l);
+  }
+  return "";
+}
 function planItems(s){
-  const p=planOf(s), done=planDoneMap(s);
-  return p.items.map(it=>{ const l=it.ref?libFind(it.ref):null; const auto=it.ref&&done[it.ref]; return {...it,l,title:it.title||l?.title||"Aula",st:it.status||(auto?"✅ Feita":"📌 Planejada"),doneAt:it.doneAt||auto||""}; });
+  const p=planOf(s), done=planDoneMap(s), lastRef=lastLessonRef(s);
+  let lastIdx=lastRef?p.items.findIndex(it=>it.ref===lastRef):-1;
+  const h0=studentHistory(s.name)[0], prog=Number(h0?.progress ?? s.progress ?? 100);
+  if(lastIdx>=0 && prog>0 && prog<100) lastIdx--; // aula em andamento: ela mesma é a próxima
+  return p.items.map((it,i)=>{ const l=it.ref?libFind(it.ref):null; const auto=it.ref&&done[it.ref]; const past=i<=lastIdx;
+    return {...it,l,title:it.title||l?.title||"Aula",st:it.status||(auto||past?"✅ Feita":"📌 Planejada"),doneAt:it.doneAt||auto||"",implied:!it.status&&!auto&&past}; });
 }
 function cronoEditor(s,inFicha){
   const p=planOf(s), items=planItems(s), lv=s.level;
