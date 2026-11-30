@@ -533,6 +533,93 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
 @media(max-width:900px){body.nav-collapsed aside{display:none}body.nav-collapsed .app{grid-template-columns:1fr}}
 </style>
 <style id="ewd-bdaydisc">.bday-disc tr.bd-done td{background:#F6FBF7}.switch-lbl{display:flex;gap:6px;align-items:center;background:var(--or-ll);border:1px solid var(--or-l);border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer}.switch-lbl input{accent-color:var(--or);width:16px;height:16px}</style>
+
+<style id="ewd-mobile">
+/* ===== Celular e tablet (≤ 900px) — sempre por último para valer sobre os outros estilos ===== */
+#navBackdrop{display:none}
+@media (max-width:900px){
+  html,body{overflow-x:hidden}
+  .app{display:block!important;grid-template-columns:none!important}
+  aside{position:fixed!important;top:0;left:0;bottom:0;height:100dvh!important;width:min(84vw,300px);z-index:1000;overflow-y:auto!important;
+    transform:translateX(-105%);transition:transform .25s ease!important;opacity:1!important;pointer-events:auto!important;padding:20px 14px!important;display:block!important;box-shadow:12px 0 40px rgba(0,0,0,.18)}
+  body.nav-open aside{transform:none}
+  #navBackdrop{position:fixed;inset:0;background:rgba(58,46,38,.4);backdrop-filter:blur(2px);z-index:999}
+  body.nav-open #navBackdrop{display:block}
+  body.nav-open{overflow:hidden}
+  nav{display:block!important;overflow:visible!important}
+  nav .navgroup{display:block!important;margin:0 0 6px!important}
+  nav .navhead{display:flex!important}
+  nav button,nav .navgroup.closed button{display:flex!important;width:100%;flex:none!important;min-width:0!important}
+  nav .navgroup.closed button{display:none!important}
+  .brand-wrap{margin-bottom:12px!important;padding-bottom:12px!important}
+  main{padding:12px 12px 70px!important;max-width:100%!important;width:100%}
+  .topbar{flex-direction:row!important;flex-wrap:wrap;align-items:center!important;gap:10px!important;padding-bottom:12px!important;margin-bottom:14px!important;position:sticky;top:0;z-index:40;background:var(--cream);padding-top:8px}
+  .topbar>div:first-child{flex:1;min-width:0}
+  #pageTitle{font-size:24px!important;line-height:1.1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #todayLabel{font-size:12px}
+  .nav-toggle{width:40px;height:40px;border-radius:12px}
+  .topbar>.toolbar{width:100%;flex-wrap:nowrap!important;overflow-x:auto;gap:6px!important;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+  .topbar>.toolbar .btn{white-space:nowrap;padding:7px 12px!important;font-size:12.5px!important;flex:none}
+  .grid{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+  .grid>*{grid-column:1/-1!important;min-width:0}
+  .card{padding:14px!important;border-radius:18px!important}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .kpic{padding:12px!important;min-width:0}
+  .kpic .v{font-size:20px!important;word-break:break-word}
+  .kpic .k{font-size:10px!important}
+  .kpic .d{font-size:11px!important}
+  .toolbar{flex-wrap:wrap}
+  .btn{white-space:nowrap}
+  .page-head{flex-direction:column;align-items:flex-start!important;gap:8px}
+  .formgrid{grid-template-columns:1fr!important}
+  input,select,textarea{font-size:16px!important}
+  h2{font-size:19px}
+  h3{font-size:16px}
+  .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  .tablewrap table{min-width:640px}
+  .tabs{overflow-x:auto;flex-wrap:nowrap!important;-webkit-overflow-scrolling:touch}
+  .tabs button{flex:none;white-space:nowrap}
+  .pills{overflow-x:auto;flex-wrap:nowrap!important}
+  .pills .pill{flex:none;white-space:nowrap}
+  .searchbar{flex-wrap:wrap}
+  .searchbar input{flex:1 1 100%}
+  /* Modal vira folha de baixo para cima */
+  .modalback{padding:0!important;align-items:flex-end!important}
+  .modal{width:100%!important;max-width:100%!important;max-height:92dvh!important;border-radius:22px 22px 0 0!important;padding:16px!important}
+  .modalhead{position:sticky;top:-16px;background:inherit;z-index:2;padding-top:4px}
+  /* Início */
+  .dash-hero{padding:20px 18px 18px!important;border-radius:22px!important}
+  .dash-hero h2{font-size:28px!important}
+  .dash-hero .eyebrow{font-size:10px}
+  .dash-hero p{font-size:14px}
+  .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .hero-stats button{padding:9px 11px}
+  .hero-stats b{font-size:20px}
+  .ag-item{grid-template-columns:56px minmax(0,1fr)!important;padding:10px!important;gap:10px!important}
+  .ag-time{font-size:13px;padding:8px 4px}
+  .ag-foot{flex-direction:column;align-items:flex-start!important}
+  .ag-actions{justify-content:flex-start!important}
+  .quick-add{flex-wrap:wrap}
+  .quick-add input[type=date]{flex:1 1 140px}
+  .dash-mini{min-height:0!important}
+  .ct-top{grid-template-columns:1fr!important}
+  .ct-ringbox{flex-wrap:wrap}
+  /* Listas */
+  .row,.mini-row{flex-wrap:wrap}
+  .plan-item{flex-wrap:wrap}
+  .plan-item .main{flex:1 1 calc(100% - 50px)}
+  .plan-act{width:100%;justify-content:flex-start!important}
+  .crono-students{margin:0 -12px 12px;padding:0 12px 8px}
+  .av-item,.pd-item{gap:8px}
+  .bday-disc .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .fix{grid-template-columns:1fr!important}
+  .chip{white-space:nowrap}
+}
+@media (max-width:420px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .dash-hero h2{font-size:25px!important}
+}
+</style>
 </head>
 <body>
 <div class="app">
@@ -574,9 +661,10 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
   </nav>
 </aside>
 
+<div id="navBackdrop" onclick="toggleSidebar(false)"></div>
 <main>
   <div class="topbar">
-    <div style="display:flex;align-items:center;gap:14px"><button id="navToggle" class="nav-toggle" onclick="toggleSidebar()" title="Ocultar/mostrar menu (atalho: Ctrl + \)" aria-label="Ocultar ou mostrar o menu"><span></span><span></span><span></span></button><div><h1 id="pageTitle">Hoje</h1><div id="todayLabel" class="muted small"></div></div></div>
+    <div style="display:flex;align-items:center;gap:14px"><button id="navToggle" class="nav-toggle" onclick="toggleSidebar()" title="Ocultar/mostrar menu (atalho: Ctrl + \)" aria-label="Ocultar ou mostrar o menu"><span></span><span></span><span></span></button><div><h1 id="pageTitle">Início</h1><div id="todayLabel" class="muted small"></div></div></div>
     <div class="toolbar">
       <button id="cloudChip" class="btn cloud-chip" onclick="openCloudSettings()">☁️ Notion: configurar</button>
       <button class="btn" onclick="exportBackup()">⬇️ Backup</button>
@@ -735,6 +823,7 @@ function localISO(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()
 function todayISO(){return localISO()}
 
 function go(view){
+  document.body.classList.remove("nav-open");
   document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
   document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
   document.getElementById(view).classList.add("active");
@@ -2916,7 +3005,7 @@ function bdayDiscFor(s,n,month){
 }
 function finRows(m){
   const rows=[], cfg=bdayCfg();
-  DB.students.forEach(s=>groupMembers(s).forEach(n=>{ const gross=memberFee(s,n); let st=payStatus(s,n,m); if(gross===null&&!st.paid) st={cls:"",label:"Sem valor",paid:false,nofee:true};
+  DB.students.forEach(s=>groupMembers(s).filter(n=>!/^a adicionar$/i.test(n)).forEach(n=>{ const gross=memberFee(s,n); let st=payStatus(s,n,m); if(gross===null&&!st.paid) st={cls:"",label:"Sem valor",paid:false,nofee:true};
     let fee=gross, disc=0; if(cfg.on&&gross!==null&&bdayDiscFor(s,n,m)){ disc=bdayDiscValue(gross); fee=+(gross-disc).toFixed(2); }
     rows.push({s,n,fee,gross,disc,st}); }));
   return rows;
@@ -3654,7 +3743,10 @@ function cronoBusca(){
 
 
 /* ---------- Ocultar / mostrar o menu lateral ---------- */
+function isMobile(){ return window.matchMedia("(max-width:900px)").matches; }
 function toggleSidebar(force){
+  if(isMobile()){ const open=typeof force==="boolean"?force:!document.body.classList.contains("nav-open"); document.body.classList.toggle("nav-open",open); return; }
+  if(force===false) return;
   const on=typeof force==="boolean"?force:!document.body.classList.contains("nav-collapsed");
   document.body.classList.toggle("nav-collapsed",on);
   try{ localStorage.setItem("ewd_nav_collapsed",on?"1":""); }catch(e){}
