@@ -637,6 +637,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
 </style>
 <style id="ewd-cert">.cert-preview{position:relative;width:100%;aspect-ratio:297/210;border-radius:14px;overflow:hidden;background:#2a211c}.cert-preview iframe{position:absolute;left:0;top:0;width:1123px;height:794px;border:0;transform-origin:0 0}.cert-form label{margin-top:8px}</style>
 <style id="ewd-next">.ag-next{margin-top:4px;font-size:13px}.ag-next .lib-link{width:24px;height:24px;font-size:12px;border-radius:7px;vertical-align:middle}</style>
+<style id="ewd-notas">.nota-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.nota{background:#fff;border:1px solid #f0e2d6;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}.nota.pinned{border-color:#e9915a;box-shadow:0 0 0 2px #fbe3d1}.nota h4{margin:0;font-size:15px}.nota .ntxt{white-space:pre-wrap;font-size:13.5px;line-height:1.5;color:#4a3a30;max-height:180px;overflow:auto;background:#fffaf5;border-radius:10px;padding:10px}.nota .nact{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}.nota-vars code{background:#fbe9dc;padding:1px 5px;border-radius:5px;font-size:12px}</style>
 <style id="ewd-lista">.sortable{cursor:pointer;user-select:none}.sortable:hover,.sortable.on{color:var(--or-d)}.lista-table tr.inactive td{opacity:.6}.lista-table td{vertical-align:middle}</style>
 </head>
 <body>
@@ -650,6 +651,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
     <div class="navgroup" data-g="dia"><div class="navhead" onclick="toggleNavGroup('dia')">Dia a dia <span class="chev">⌄</span></div>
       <button data-view="today" class="active">🏠 Início</button>
       <button data-view="avisos">📣 Avisos</button>
+      <button data-view="notas">🗒️ Notas</button>
       <button data-view="pendencias">✅ Pendências</button>
       <button data-view="makeups">🔄 Reposições</button>
     </div>
@@ -704,6 +706,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
   <section id="history" class="section"></section>
   <section id="admin" class="section"></section>
   <section id="avisos" class="section"></section>
+  <section id="notas" class="section"></section>
   <section id="pendencias" class="section"></section>
   <section id="contratos" class="section"></section>
   <section id="finance" class="section"></section>
@@ -847,7 +850,7 @@ function go(view){
   document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
   document.getElementById(view).classList.add("active");
   document.querySelector(`#nav button[data-view="${view==="ficha"?"students":view}"]`)?.classList.add("active");
-  const titles={lista:"Lista de alunos",certificados:"Certificados",cronogramas:"Cronogramas",wrapped:"Wrappeds",ficha:"Ficha do aluno",avisos:"Avisos",pendencias:"Pendências",contratos:"Contratos",finance:"Financeiro",leads:"Leads",today:"Início",students:"Alunos e turmas",lessons:"Lições",warmups:"Warm-ups",planning:"Sugestão de Aulas da Semana",meeting:"Aulas & Feedback",ideas:"Posts & Ideias",projects:"Projetos 2027",site:"Página de links",assessment:"Notas & Avaliações",makeups:"Reposições",history:"Histórico",admin:"Administração"};
+  const titles={notas:"Notas",lista:"Lista de alunos",certificados:"Certificados",cronogramas:"Cronogramas",wrapped:"Wrappeds",ficha:"Ficha do aluno",avisos:"Avisos",pendencias:"Pendências",contratos:"Contratos",finance:"Financeiro",leads:"Leads",today:"Início",students:"Alunos e turmas",lessons:"Lições",warmups:"Warm-ups",planning:"Sugestão de Aulas da Semana",meeting:"Aulas & Feedback",ideas:"Posts & Ideias",projects:"Projetos 2027",site:"Página de links",assessment:"Notas & Avaliações",makeups:"Reposições",history:"Histórico",admin:"Administração"};
   pageTitle.textContent=titles[view];
   renderAll();
   window.scrollTo(0,0);
@@ -858,7 +861,7 @@ try{ const st=JSON.parse(localStorage.getItem("ewd_nav")||"{}"); Object.entries(
 todayLabel.textContent = new Intl.DateTimeFormat("pt-BR",{dateStyle:"full"}).format(new Date());
 
 function renderAll(){
-  renderToday(); renderStudents(); renderLessons(); renderCronogramas(); renderWarmups(); renderPlanning(); renderMeetingNotes(); renderIdeas(); renderProjects(); renderSite(); renderAvisos(); renderPendencias(); renderContratos(); renderFinance(); renderLeads(); renderFicha(); renderWrapped(); renderCertificados(); renderLista(); renderAssessment(); renderMakeups(); renderHistory(); renderAdmin();
+  renderToday(); renderStudents(); renderLessons(); renderCronogramas(); renderWarmups(); renderPlanning(); renderMeetingNotes(); renderIdeas(); renderProjects(); renderSite(); renderAvisos(); renderNotas(); renderPendencias(); renderContratos(); renderFinance(); renderLeads(); renderFicha(); renderWrapped(); renderCertificados(); renderLista(); renderAssessment(); renderMakeups(); renderHistory(); renderAdmin();
 }
 
 function homeworkKey(name){
@@ -3513,6 +3516,101 @@ function hubExtraInit(){
 }
 function dateLongBR(d=new Date()){ const s=d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}); return s.charAt(0).toUpperCase()+s.slice(1); }
 function waLink(phone,text){ const p=String(phone||"").replace(/\D/g,"").replace(/^55/,""); return p?`https://wa.me/55${p}?text=${encodeURIComponent(text)}`:`https://wa.me/?text=${encodeURIComponent(text)}`; }
+
+
+/* ---------- Notas (mensagens padrão do ano) ---------- */
+const NOTA_CATS_DEFAULT=["👋 Boas-vindas","📅 Feriados & recesso","🏖️ Férias","🔄 Reposição & remarcação","💰 Pagamento","🎂 Aniversário","📚 Material & tarefas","🔁 Rematrícula & contrato","🎉 Datas especiais","✨ Outros"];
+const NOTA_MONTHS=["Ano todo","Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+var NOTA_UI={q:"",cat:"",month:"",who:""};
+function notaCats(){ return (Array.isArray(DB.notaCats)&&DB.notaCats.length)?DB.notaCats:NOTA_CATS_DEFAULT; }
+function notaPeople(){ return allMemberNames().filter(x=>x.active).map(x=>x.n); }
+function notaPhone(n){ for(const s of DB.students){ if(groupMembers(s).includes(n)) return memberField(s,n,"phone",""); } return ""; }
+function notaFill(text,n){
+  const first=n?String(n).split(" ")[0]:"";
+  return String(text||"").replace(/\{nome\}/gi,first||"{nome}").replace(/\{nome completo\}/gi,n||"{nome completo}").replace(/\{ano\}/gi,String(new Date().getFullYear())).replace(/\{hoje\}/gi,dateBR(todayISO()));
+}
+function renderNotas(){
+  const box=document.getElementById("notas"); if(!box||!box.classList.contains("active")) return;
+  DB.notas=DB.notas||[];
+  const q=NOTA_UI.q.toLowerCase();
+  const list=DB.notas.filter(n=>(!NOTA_UI.cat||n.cat===NOTA_UI.cat)&&(!NOTA_UI.month||n.month===NOTA_UI.month||n.month==="Ano todo")&&(!q||(n.title+" "+n.text+" "+(n.cat||"")).toLowerCase().includes(q)))
+    .sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||NOTA_MONTHS.indexOf(a.month||"Ano todo")-NOTA_MONTHS.indexOf(b.month||"Ano todo")||(a.title||"").localeCompare(b.title||""));
+  const cats=notaCats(), people=notaPeople();
+  const curM=NOTA_MONTHS[new Date().getMonth()+1];
+  box.innerHTML=`
+  <div class="toolbar" style="justify-content:space-between;align-items:flex-end;margin-bottom:14px">
+    <div class="muted">Suas mensagens padrão do ano — escreva uma vez, copie ou mande no WhatsApp sempre que precisar.<div class="nota-vars small" style="margin-top:4px">Use <code>{nome}</code> (1º nome), <code>{nome completo}</code>, <code>{ano}</code> e <code>{hoje}</code> — são trocados ao copiar.</div></div>
+    <div class="toolbar" style="gap:8px"><button class="btn" onclick="openNotaCats()">⚙️ Categorias</button><button class="btn primary" onclick="openNota()">+ Nova nota</button></div>
+  </div>
+  <div class="toolbar" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+    <input placeholder="🔎 Buscar..." value="${esc(NOTA_UI.q)}" oninput="NOTA_UI.q=this.value;clearTimeout(window.__nq);window.__nq=setTimeout(()=>{renderNotas();const i=document.querySelector('#notas input');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)" style="max-width:240px">
+    <select onchange="NOTA_UI.month=this.value;renderNotas()" style="max-width:180px"><option value="">Todos os meses</option>${NOTA_MONTHS.slice(1).map(m=>`<option ${NOTA_UI.month===m?"selected":""}>${m}</option>`).join("")}</select>
+    <select onchange="NOTA_UI.who=this.value;renderNotas()" style="max-width:220px" title="Preenche {nome} e habilita o WhatsApp"><option value="">👤 Para quem? (opcional)</option>${people.map(n=>`<option ${NOTA_UI.who===n?"selected":""}>${esc(n)}</option>`).join("")}</select>
+    ${NOTA_UI.month!==curM?`<button class="btn small" onclick="NOTA_UI.month=${esc(JSON.stringify(curM))};renderNotas()">📅 Deste mês</button>`:""}
+  </div>
+  <div class="pills" style="margin-bottom:14px">${["",...cats].map((c,k)=>`<button class="pill ${NOTA_UI.cat===c?"on":""}" onclick="NOTA_UI.cat=${k?`notaCats()[${k-1}]`:"''"};renderNotas()">${esc(c)||"Todas"} <span class="muted small">${k?DB.notas.filter(n=>n.cat===c).length:DB.notas.length}</span></button>`).join("")}</div>
+  ${list.length?`<div class="nota-grid">${list.map(notaCard).join("")}</div>`:`<div class="card"><div class="empty-state">${typeof STAR_SVG!=="undefined"?STAR_SVG:""}<div>${DB.notas.length?"Nenhuma nota com esse filtro.":"Nenhuma nota ainda — clique em <b>+ Nova nota</b> e lance suas mensagens padrão do ano (boas-vindas, feriados, férias, cobrança, rematrícula...)."}</div></div></div>`}`;
+}
+function notaCard(n){
+  const who=NOTA_UI.who, phone=who?notaPhone(who):"";
+  return `<div class="nota ${n.pinned?"pinned":""}">
+    <div class="toolbar" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><h4>${n.pinned?"📌 ":""}${esc(n.title||"Sem título")}</h4><button class="edit-ic" style="opacity:.7" onclick="openNota('${n.id}')" title="Editar">✏️</button></div>
+    <div><span class="tag">${esc(n.cat||"✨ Outros")}</span> ${n.month&&n.month!=="Ano todo"?`<span class="tag soft">📅 ${esc(n.month)}</span>`:`<span class="tag soft">Ano todo</span>`}</div>
+    <div class="ntxt">${esc(notaFill(n.text,who))}</div>
+    <div class="nact">
+      <button class="btn small primary" onclick="notaCopy('${n.id}',this)">📋 Copiar</button>
+      <a class="btn small" target="_blank" href="${waLink(phone,notaFill(n.text,who))}">💬 WhatsApp${who?` ${esc(who.split(" ")[0])}`:""}</a>
+      <button class="btn small" onclick="notaPin('${n.id}')">${n.pinned?"Desafixar":"📌 Fixar"}</button>
+      <button class="btn small" onclick="notaDup('${n.id}')" title="Duplicar">⧉</button>
+    </div></div>`;
+}
+function notaCopy(id,btn){
+  const n=DB.notas.find(x=>x.id===id); if(!n) return;
+  const t=notaFill(n.text,NOTA_UI.who);
+  const ok=()=>{ if(btn){ const o=btn.textContent; btn.textContent="✓ Copiado"; setTimeout(()=>btn.textContent=o,1400); } };
+  if(navigator.clipboard) navigator.clipboard.writeText(t).then(ok,()=>{ fallbackCopy(t); ok(); }); else { fallbackCopy(t); ok(); }
+}
+function fallbackCopy(t){ const a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); try{document.execCommand("copy")}catch(e){} a.remove(); }
+function notaPin(id){ const n=DB.notas.find(x=>x.id===id); if(!n) return; n.pinned=!n.pinned; save(); renderNotas(); }
+function notaDup(id){ const n=DB.notas.find(x=>x.id===id); if(!n) return; const c={...n,id:"nota_"+Date.now(),title:(n.title||"")+" (cópia)",pinned:false}; DB.notas.unshift(c); save(); openNota(c.id); }
+function openNota(id){
+  DB.notas=DB.notas||[];
+  const n=id?DB.notas.find(x=>x.id===id):{title:"",cat:NOTA_UI.cat||notaCats()[0],month:NOTA_UI.month||"Ano todo",text:"",pinned:false};
+  if(!n) return;
+  const cats=notaCats(); const catOpts=(n.cat&&!cats.includes(n.cat)?[...cats,n.cat]:cats);
+  showModal(`<div class="modalhead"><h2>${id?"Editar nota":"Nova nota"}</h2><button class="btn" onclick="closeModal()">Fechar</button></div>
+  <div class="formgrid">
+    <div class="full"><label>Título</label><input id="ntT" value="${esc(n.title||"")}" placeholder="Ex.: Aviso de recesso de fim de ano"></div>
+    <div><label>Categoria</label><select id="ntC">${catOpts.map(c=>`<option ${c===n.cat?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
+    <div><label>Mês de uso</label><select id="ntM">${NOTA_MONTHS.map(m=>`<option ${m===(n.month||"Ano todo")?"selected":""}>${m}</option>`).join("")}</select></div>
+    <div class="full"><label>Mensagem</label><textarea id="ntX" rows="10" placeholder="Oi, {nome}! ...">${esc(n.text||"")}</textarea><div class="muted small nota-vars">Atalhos: <a href="#" onclick="notaIns('{nome}');return false"><code>{nome}</code></a> <a href="#" onclick="notaIns('{nome completo}');return false"><code>{nome completo}</code></a> <a href="#" onclick="notaIns('{ano}');return false"><code>{ano}</code></a> <a href="#" onclick="notaIns('{hoje}');return false"><code>{hoje}</code></a></div></div>
+    <div><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ntP" style="width:auto" ${n.pinned?"checked":""}> 📌 Fixar no topo</label></div>
+  </div>
+  <div class="toolbar" style="justify-content:space-between;margin-top:14px">${id?`<button class="btn danger" onclick="deleteNota('${n.id}')">Excluir</button>`:"<span></span>"}<button class="btn primary" onclick="saveNota(${id?`'${n.id}'`:"null"})">Salvar</button></div>`);
+  setTimeout(()=>document.getElementById(id?"ntX":"ntT")?.focus(),40);
+}
+function notaIns(v){ const t=document.getElementById("ntX"); if(!t) return; const a=t.selectionStart??t.value.length; t.value=t.value.slice(0,a)+v+t.value.slice(t.selectionEnd??a); t.focus(); t.selectionStart=t.selectionEnd=a+v.length; }
+function saveNota(id){
+  const v=k=>document.getElementById(k);
+  const data={title:v("ntT").value.trim()||"Sem título",cat:v("ntC").value,month:v("ntM").value,text:v("ntX").value,pinned:v("ntP").checked,updatedAt:todayISO()};
+  if(id){ Object.assign(DB.notas.find(x=>x.id===id)||{},data); } else DB.notas.unshift({id:"nota_"+Date.now(),createdAt:todayISO(),...data});
+  save(); closeModal(); renderNotas();
+}
+function deleteNota(id){ if(!confirm("Excluir esta nota?")) return; DB.notas=DB.notas.filter(x=>x.id!==id); save(); closeModal(); renderNotas(); }
+function openNotaCats(){
+  const cats=notaCats();
+  showModal(`<div class="modalhead"><div><h2>⚙️ Categorias das notas</h2><div class="muted small">Renomeie, adicione ou apague. Ao renomear, as notas acompanham.</div></div><button class="btn" onclick="closeModal()">Concluir</button></div>
+  <div class="cfg-box">${cats.map((c,i)=>`<div class="cfg-row"><input value="${esc(c)}" onchange="notaCatSet(${i},this.value)" onkeydown="if(event.key==='Enter')this.blur()"><button class="btn small" onclick="notaCatMove(${i},-1)" ${i?"":"disabled"}>↑</button><button class="btn small" onclick="notaCatMove(${i},1)" ${i<cats.length-1?"":"disabled"}>↓</button><button class="btn small" onclick="notaCatSet(${i},null)">✕</button></div>`).join("")}
+  <div class="cfg-row"><input id="ntNewCat" placeholder="+ nova categoria (Enter)" onkeydown="if(event.key==='Enter')notaCatSet(-1,this.value)"><button class="btn small primary" onclick="notaCatSet(-1,document.getElementById('ntNewCat').value)">Adicionar</button></div></div>`);
+}
+function notaCatSet(i,v){
+  DB.notaCats=[...notaCats()]; const c=DB.notaCats;
+  if(i<0){ v=String(v||"").trim(); if(!v||c.includes(v)) return; c.push(v); }
+  else if(v===null){ if(c.length<=1) return; const old=c[i]; c.splice(i,1); (DB.notas||[]).forEach(n=>{ if(n.cat===old) n.cat=c[c.length-1]; }); if(NOTA_UI.cat===old) NOTA_UI.cat=""; }
+  else { v=String(v||"").trim(); const old=c[i]; if(!v||v===old||c.includes(v)) { openNotaCats(); return; } c[i]=v; (DB.notas||[]).forEach(n=>{ if(n.cat===old) n.cat=v; }); if(NOTA_UI.cat===old) NOTA_UI.cat=v; }
+  save(); renderNotas(); openNotaCats();
+}
+function notaCatMove(i,d){ DB.notaCats=[...notaCats()]; const c=DB.notaCats, j=i+d; if(j<0||j>=c.length) return; [c[i],c[j]]=[c[j],c[i]]; save(); renderNotas(); openNotaCats(); }
 
 /* ---------- Avisos ---------- */
 const AV_KINDS=["📣 Geral","📅 Agenda / feriado","🎓 Alunos","💰 Financeiro","📱 Conteúdo","⭐ Importante"];
