@@ -1798,6 +1798,19 @@ var Cloud = {
     if(!this.enabled()){ this.setState("off","Clique para conectar ao Notion"); return; }
     this.setState("busy","Conectando ao Notion…");
     try{
+      // Primeiro contato deste aparelho com o Notion: nunca sobrescrever sem perguntar
+      if(!localStorage.getItem("ewd_cloud_synced_v1")){
+        const r=await this.notion("load");
+        if(r.data && !DB._fromInitial && Number(r.data.updatedAt||0)!==Number(DB.updatedAt||0)){
+          const info=d=>`${(d.students||[]).length} turmas · ${(d.records||[]).length} aulas registradas · atualizado em ${d.updatedAt?new Date(Number(d.updatedAt)).toLocaleString("pt-BR"):"—"}`;
+          const useRemote=confirm(`Este aparelho está se conectando ao Notion pela primeira vez.\n\n☁️ No Notion: ${info(r.data)}\n📱 Neste aparelho: ${info(DB)}\n\nOK = usar os dados do Notion neste aparelho (recomendado no celular)\nCancelar = manter os dados deste aparelho e enviá-los ao Notion`);
+          localStorage.setItem("ewd_cloud_synced_v1","1");
+          if(useRemote){ await this.pull(true); this.setState("ok","Dados carregados do Notion"); }
+          else { await this.push(); }
+          this.processQueue(); return;
+        }
+        localStorage.setItem("ewd_cloud_synced_v1","1");
+      }
       const res=await this.pull(false);
       if(res==="empty" && DB._fromInitial){ this.setState("err","O Notion ainda está vazio e este navegador só tem a base inicial. Importe seu backup JSON (⬆️ Importar)."); this.processQueue(); return; }
       if(res==="empty"||res==="local-newer") await this.push();
