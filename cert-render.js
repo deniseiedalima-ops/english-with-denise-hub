@@ -64,10 +64,11 @@ body{display:flex;align-items:center;justify-content:center;min-height:100vh;fon
 .extra{margin-top:5mm;display:flex;justify-content:center;gap:4mm;flex-wrap:wrap}
 .extra span{border:.3mm solid ${t.line};border-radius:20mm;padding:1.6mm 4.5mm;font-size:3.2mm;color:${t.soft}}
 .extra b{color:${t.ink};font-weight:700}
-.foot{position:absolute;left:28mm;right:28mm;bottom:22mm;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;text-align:center}
+.foot{position:absolute;left:28mm;right:28mm;bottom:19mm;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;text-align:center}
 .foot .val{font-size:4mm;font-weight:700;padding-bottom:2mm}
 .foot .ln{height:.3mm;background:${t.line};margin:0 6mm}
 .foot .lb{margin-top:2.5mm;font-size:2.6mm;letter-spacing:.8mm;text-transform:uppercase;color:${t.mute}}
+.lb-dir{color:${t.or}!important;font-weight:700}.lb-sub{margin-top:1.2mm!important}
 .seal{display:flex;flex-direction:column;align-items:center}
 .seal .c{width:16mm;height:16mm;border-radius:50%;border:.5mm solid ${t.or};display:grid;place-items:center}
 .seal .c svg{width:9mm;height:9mm;fill:${t.or}}
@@ -98,7 +99,7 @@ ${opts.tools?"@media screen and (max-width:1150px){body{align-items:flex-start;p
   <div class="foot">
     <div><div class="val">${esc(dateLong(c.date))}</div><div class="ln"></div><div class="lb">Data de emissão</div></div>
     <div class="seal"><div class="c"><svg viewBox="0 0 24 24">${STAR}</svg></div><div class="lb">Código ${esc(c.code || "")}</div></div>
-    <div><div class="sig">Denise Ieda Lima</div><div class="ln"></div><div class="lb">Professora de inglês</div></div>
+    <div><div class="sig">Denise Ieda Lima</div><div class="ln"></div><div class="lb lb-dir">Direção Geral</div><div class="lb lb-sub">Professora de inglês</div></div>
   </div>
 </div>`;
     const tools = opts.tools ? `<div class="tools noprint"><button onclick="window.print()">⬇️ Salvar PDF / imprimir</button><button class="alt" id="pngBtn" onclick="dlPng()">🖼️ Baixar imagem</button></div>
