@@ -80,6 +80,20 @@ label{display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#6455
 .today-title-line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .today-homework-inline{margin-left:auto;display:inline-flex;align-items:center}
 .homework-check{white-space:nowrap}
+.edit-ic{border:0;background:transparent;cursor:pointer;font-size:12px;opacity:.35;padding:2px 4px;border-radius:6px;line-height:1}
+.edit-ic:hover{opacity:1;background:#fff3ea}
+.kcol-head{display:flex;align-items:center;gap:4px}.kcol-head h3{flex:0 1 auto;cursor:text}.kcol-head .kcount{margin-left:auto}
+.ktitle-row{display:flex;align-items:flex-start;gap:4px}.ktitle-row .ktitle,.ktitle-row h3{flex:1;cursor:text}
+.kcard:hover .edit-ic,.proj-card:hover .edit-ic,.kcol-head:hover .edit-ic,.q-head:hover .edit-ic{opacity:.8}
+.q-head{display:flex;align-items:center;gap:4px}.q-name{cursor:text}
+input.inline-edit{font:inherit;width:100%;padding:3px 6px;border:1.5px solid #e9915a;border-radius:8px;background:#fff;color:inherit;min-width:120px}
+.cfg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.cfg-box{background:#fffaf5;border:1px solid #f0e2d6;border-radius:14px;padding:12px}
+.cfg-box h3{margin:0 0 8px;font-size:15px}
+.cfg-row{display:flex;gap:4px;align-items:center;margin-top:6px}.cfg-row input{flex:1;min-width:0}
+.cfg-row .btn[disabled]{opacity:.3;cursor:default}
+.step .step-text{flex:1;border:1px solid transparent;background:transparent;padding:4px 6px;border-radius:8px;font-size:13px}
+.step .step-text:hover,.step .step-text:focus{border-color:#f0dccb;background:#fff}
 </style>
 <style>
 .member-attendance{display:flex;flex-direction:column;gap:10px}
@@ -2339,18 +2353,125 @@ function addLesson(){
 }
 
 /* ================= Posts & Ideias: Banco de ideias · Instagram · Calendário (mesmos dados) ================= */
-const POST_STAGES=["Ideia","Roteiro","Gravado","Editado","Postado"];
-const POST_FORMATS=["Reels","Carrossel","Foto","Story","Live","TikTok","YouTube"];
-const POST_PILLARS=["📚 Inglês & aprendizagem","🌍 Cultura & curiosidades","🗣️ Conversation","🎓 Método & aulas","👩‍🎓 Alunos & resultados","💼 Negócio"];
-const POST_OBJECTIVES=["Atrair","Engajar","Converter","Fidelizar"];
-const STAGE_COLORS={Ideia:"#f7f1ea",Roteiro:"#fbe9dc",Gravado:"#fdf1d8",Editado:"#f3ece4",Postado:"#edf3ee"};
+const CONTENT_DEFAULTS={
+  postStages:["Ideia","Roteiro","Gravado","Editado","Postado"],
+  postFormats:["Reels","Carrossel","Foto","Story","Live","TikTok","YouTube"],
+  postPillars:["📚 Inglês & aprendizagem","🌍 Cultura & curiosidades","🗣️ Conversation","🎓 Método & aulas","👩‍🎓 Alunos & resultados","💼 Negócio"],
+  postObjectives:["Atrair","Engajar","Converter","Fidelizar"],
+  projTypes:["🎬 Clube cultural","🎤 Palestra / convidados","📚 Curso","🛍️ Produto","📅 Evento","✨ Outro"],
+  projStatus:["💡 Ideia","🗺️ Planejando","🚧 Em andamento","🚀 Lançado","⏸️ Pausado"],
+  projQuarters:["Sem data","Q1 2027","Q2 2027","Q3 2027","Q4 2027"],
+  guestStatus:["A convidar","Convidado","Confirmado","Realizado","Não pode"]
+};
+const CONTENT_CFG_META={
+  postStages:{label:"Colunas do Instagram (etapas)",hint:"A 1ª é onde nascem as ideias e a última é “postado”.",area:"ideas",min:2,apply:v=>{(DB.ideas||[]).forEach(f=>v(f,"stage"));}},
+  postFormats:{label:"Formatos de post",area:"ideas",min:1,apply:v=>{(DB.ideas||[]).forEach(f=>v(f,"format"));}},
+  postPillars:{label:"Pilares de conteúdo",area:"ideas",min:1,apply:v=>{(DB.ideas||[]).forEach(f=>v(f,"pillar"));}},
+  postObjectives:{label:"Objetivos",area:"ideas",min:1,apply:v=>{(DB.ideas||[]).forEach(f=>v(f,"objective"));}},
+  projTypes:{label:"Tipos de projeto",area:"projects",min:1,apply:v=>{(DB.projects||[]).forEach(f=>v(f,"type"));}},
+  projStatus:{label:"Status dos projetos",hint:"O 3º status conta como “em andamento” no painel.",area:"projects",min:1,apply:v=>{(DB.projects||[]).forEach(f=>v(f,"status"));}},
+  projQuarters:{label:"Períodos (grupos de cards)",hint:"O 1º é usado para projetos sem data.",area:"projects",min:1,apply:v=>{(DB.projects||[]).forEach(f=>v(f,"quarter"));}},
+  guestStatus:{label:"Status dos convidados",hint:"O 3º e o 4º contam como confirmados.",area:"projects",min:1,apply:v=>{(DB.projects||[]).forEach(p=>(p.guests||[]).forEach(g=>v(g,"status")));}}
+};
+let POST_STAGES,POST_FORMATS,POST_PILLARS,POST_OBJECTIVES,PROJ_TYPES,PROJ_STATUS,PROJ_QUARTERS,GUEST_STATUS;
+function applyContentCfg(){
+  const c=(typeof DB!=="undefined"&&DB&&DB.contentCfg)||{};
+  const g=k=>(Array.isArray(c[k])&&c[k].length)?c[k]:CONTENT_DEFAULTS[k];
+  POST_STAGES=g("postStages");POST_FORMATS=g("postFormats");POST_PILLARS=g("postPillars");POST_OBJECTIVES=g("postObjectives");
+  PROJ_TYPES=g("projTypes");PROJ_STATUS=g("projStatus");PROJ_QUARTERS=g("projQuarters");GUEST_STATUS=g("guestStatus");
+}
+applyContentCfg();
+const STAGE_PALETTE=[["#f7f1ea","#e9b98f"],["#fbe9dc","#d7a7b2"],["#fdf1d8","#d6bf8f"],["#f3ece4","#c9a990"],["#edf3ee","#8fba98"]];
+function stageIdx(st){ const k=POST_STAGES.indexOf(st); return k<0?0:k; }
+function stageColor(st){ const k=stageIdx(st), last=POST_STAGES.length-1; return k===last?STAGE_PALETTE[4]:STAGE_PALETTE[Math.min(k,3)]; }
+function stageCls(st){ const k=stageIdx(st), last=POST_STAGES.length-1; return "st-"+(k===last?"Postado":["Ideia","Roteiro","Gravado","Editado"][Math.min(k,3)]); }
+function firstStage(){ return POST_STAGES[0]; }
+function postedStage(){ return POST_STAGES[POST_STAGES.length-1]; }
+function isPosted(i){ return i.stage===postedStage(); }
+const FMT_CLS={Story:1,Carrossel:1,Foto:1,Live:1,TikTok:1,YouTube:1,Reels:1};
+function fmtCls(f){ const k=POST_FORMATS.indexOf(f); const base=CONTENT_DEFAULTS.postFormats[k]; return "fmt-"+(FMT_CLS[f]?f:(base||"x")); }
+
+/* ---------- Personalizar (listas editáveis de Conteúdo) ---------- */
+function cfgList(key){ applyContentCfg(); DB.contentCfg=DB.contentCfg||{}; if(!Array.isArray(DB.contentCfg[key])||!DB.contentCfg[key].length) DB.contentCfg[key]=[...CONTENT_DEFAULTS[key]]; return DB.contentCfg[key]; }
+function cfgAfter(key){ applyContentCfg(); save(); const m=CONTENT_CFG_META[key]; if(m.area==="ideas") renderIdeas(); else renderProjects(); }
+function cfgRename(key,idx,value){
+  const list=cfgList(key); const old=list[idx]; value=String(value||"").replace(/\s+/g," ").trim();
+  if(!value||value===old) { cfgAfter(key); return false; }
+  if(list.includes(value)){ toast("Já existe uma opção com esse nome."); cfgAfter(key); return false; }
+  list[idx]=value;
+  const changed=new Set();
+  CONTENT_CFG_META[key].apply((obj,f)=>{ if(obj[f]===old){ obj[f]=value; changed.add(obj); } });
+  if(key==="postStages"&&IDEAS_UI.format===old) IDEAS_UI.format=value;
+  if(key==="postFormats"&&IDEAS_UI.format===old) IDEAS_UI.format=value;
+  if(key==="postObjectives"&&IDEAS_UI.objective===old) IDEAS_UI.objective=value;
+  if(key==="projStatus"&&PROJ_UI.status===old) PROJ_UI.status=value;
+  cfgAfter(key); cfgSyncChanged(key);
+  return true;
+}
+function cfgSyncChanged(key){
+  try{ if(CONTENT_CFG_META[key].area==="ideas") (DB.ideas||[]).forEach(syncPost); else (DB.projects||[]).forEach(p=>Cloud.enqueue("upsertProject",{project:p})); }catch(e){}
+}
+function cfgAdd(key){
+  const inp=document.getElementById("cfgNew_"+key); const v=(inp?.value||"").replace(/\s+/g," ").trim(); if(!v) return;
+  const list=cfgList(key); if(list.includes(v)){ toast("Já existe."); return; }
+  if(key==="postStages") list.splice(list.length-1,0,v); else list.push(v);
+  cfgAfter(key); openContentCfg(CFG_OPEN_AREA,key);
+}
+function cfgMove(key,idx,dir){
+  const list=cfgList(key); const j=idx+dir; if(j<0||j>=list.length) return;
+  [list[idx],list[j]]=[list[j],list[idx]]; cfgAfter(key); openContentCfg(CFG_OPEN_AREA,key);
+}
+function cfgDelete(key,idx){
+  const list=cfgList(key), m=CONTENT_CFG_META[key];
+  if(list.length<=m.min){ toast("Essa lista precisa de pelo menos "+m.min+" opção(ões)."); return; }
+  const old=list[idx]; let n=0; m.apply((obj,f)=>{ if(obj[f]===old) n++; });
+  list.splice(idx,1);
+  const fallback=list[0];
+  if(n && !confirm(`${n} item(ns) usam “${old}”. Eles vão passar para “${fallback}”. Continuar?`)){ list.splice(idx,0,old); return; }
+  m.apply((obj,f)=>{ if(obj[f]===old) obj[f]=fallback; });
+  cfgAfter(key); cfgSyncChanged(key); openContentCfg(CFG_OPEN_AREA,key);
+}
+function cfgReset(area){
+  if(!confirm("Voltar as listas desta área para o padrão? Itens com nomes personalizados continuam salvos, mas podem ficar sem opção correspondente.")) return;
+  Object.keys(CONTENT_CFG_META).filter(k=>CONTENT_CFG_META[k].area===area).forEach(k=>{ if(DB.contentCfg) delete DB.contentCfg[k]; });
+  applyContentCfg(); save(); area==="ideas"?renderIdeas():renderProjects(); openContentCfg(area);
+}
+var CFG_OPEN_AREA="ideas";
+function openContentCfg(area,focusKey){
+  CFG_OPEN_AREA=area; applyContentCfg();
+  const keys=Object.keys(CONTENT_CFG_META).filter(k=>CONTENT_CFG_META[k].area===area);
+  const lists={postStages:POST_STAGES,postFormats:POST_FORMATS,postPillars:POST_PILLARS,postObjectives:POST_OBJECTIVES,projTypes:PROJ_TYPES,projStatus:PROJ_STATUS,projQuarters:PROJ_QUARTERS,guestStatus:GUEST_STATUS};
+  showModal(`<div class="modalhead"><div><h2>⚙️ Personalizar ${area==="ideas"?"Posts & Ideias":"Projetos 2027"}</h2><div class="muted small">Renomeie, adicione, reordene ou apague. Ao renomear, todos os cards que usam aquela opção são atualizados.</div></div><button class="btn" onclick="closeModal()">Concluir</button></div>
+  <div class="cfg-grid">${keys.map(k=>{const m=CONTENT_CFG_META[k];return `<div class="cfg-box" id="cfgBox_${k}"><h3>${m.label}</h3>${m.hint?`<div class="muted small" style="margin:-4px 0 8px">${m.hint}</div>`:""}
+    ${lists[k].map((v,i)=>`<div class="cfg-row"><input value="${esc(v)}" onchange="cfgRename('${k}',${i},this.value)" onkeydown="if(event.key==='Enter')this.blur()">
+      <button class="btn small" title="Subir" onclick="cfgMove('${k}',${i},-1)" ${i===0?"disabled":""}>↑</button><button class="btn small" title="Descer" onclick="cfgMove('${k}',${i},1)" ${i===lists[k].length-1?"disabled":""}>↓</button><button class="btn small" title="Apagar" onclick="cfgDelete('${k}',${i})">✕</button></div>`).join("")}
+    <div class="cfg-row"><input id="cfgNew_${k}" placeholder="+ nova opção (Enter)" onkeydown="if(event.key==='Enter')cfgAdd('${k}')"><button class="btn small primary" onclick="cfgAdd('${k}')">Adicionar</button></div></div>`;}).join("")}</div>
+  <div class="toolbar" style="justify-content:space-between;margin-top:14px"><button class="btn" onclick="cfgReset('${area}')">↺ Restaurar padrão</button><button class="btn primary" onclick="closeModal()">Concluir</button></div>`);
+  if(focusKey) setTimeout(()=>{ document.getElementById("cfgBox_"+focusKey)?.scrollIntoView({block:"nearest"}); },20);
+}
+function toast(msg){ let t=document.getElementById('ewdToast'); if(!t){ t=document.createElement('div'); t.id='ewdToast'; t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3b2a20;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.2);transition:opacity .3s'; document.body.appendChild(t); } t.textContent=msg; t.style.opacity='1'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.opacity='0',2600); }
+/* edição rápida de título direto no card */
+function inlineEdit(ev,el,onSave){
+  ev.stopPropagation(); if(el.querySelector("input")) return;
+  const old=el.textContent; const w=document.createElement("input");
+  w.className="inline-edit"; w.value=old; el.textContent=""; el.appendChild(w); w.focus(); w.select();
+  let done=false;
+  const finish=ok=>{ if(done) return; done=true; const v=w.value.trim(); if(ok&&v&&v!==old) onSave(v); else el.textContent=old; };
+  w.onclick=e=>e.stopPropagation(); w.ondblclick=e=>e.stopPropagation(); w.onmousedown=e=>e.stopPropagation();
+  w.onkeydown=e=>{ e.stopPropagation(); if(e.key==="Enter") finish(true); if(e.key==="Escape") finish(false); };
+  w.onblur=()=>finish(true);
+}
+function editPostTitle(ev,id){ const el=ev.currentTarget.closest(".kcard,.cchip,tr")?.querySelector(".ktitle")||ev.currentTarget; inlineEdit(ev,el,v=>{ const i=DB.ideas.find(x=>x.id===id); if(!i) return; i.title=v; save(); syncPost(i); renderIdeas(); }); }
+function editStageTitle(ev,idx){ const el=ev.currentTarget.closest(".kcol-head").querySelector("h3"); inlineEdit(ev,el,v=>cfgRename("postStages",idx,v)); }
+function editProjTitle(ev,id){ const el=ev.currentTarget.closest(".proj-card").querySelector("h3"); inlineEdit(ev,el,v=>{ const p=projectById(id); if(!p) return; p.name=v; save(); Cloud.enqueue("upsertProject",{project:p}); renderProjects(); }); }
+function editQuarterTitle(ev,idx){ const el=ev.currentTarget.closest(".q-head").querySelector(".q-name"); inlineEdit(ev,el,v=>cfgRename("projQuarters",idx,v)); }
 const MONTHS_PT=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 var IDEAS_UI={view:(()=>{try{return localStorage.getItem("ewd_ideas_view")||"instagram"}catch(e){return "instagram"}})(),format:"",month:todayISO().slice(0,7),objective:""};
 
 function normalizePost(i){
   const stageMap={"Produção":"Gravado","Agendado":"Editado"};
   const fmtMap={"Stories":"Story","Post":"Foto"};
-  i.stage=stageMap[i.stage]||i.stage||"Ideia"; if(!POST_STAGES.includes(i.stage)) i.stage="Ideia";
+  i.stage=stageMap[i.stage]||i.stage||firstStage(); if(!POST_STAGES.includes(i.stage)) i.stage=firstStage();
   i.format=fmtMap[i.format]||i.format||"Reels";
   i.metrics=i.metrics||{};
   return i;
@@ -2367,7 +2488,7 @@ function setIdeasView(v){ IDEAS_UI.view=v; try{localStorage.setItem("ewd_ideas_v
 function syncPost(i){ Cloud.enqueue("upsertPost",{post:i}); }
 
 function renderIdeas(){
-  const box=document.getElementById("ideas"); if(!box) return;
+  const box=document.getElementById("ideas"); if(!box) return; applyContentCfg();
   DB.ideas=(DB.ideas||[]).map(normalizePost);
   const tabs=[["ideias","💡 Banco de ideias"],["instagram","📸 Instagram"],["calendario","🗓️ Calendário"]];
   let body="";
@@ -2377,7 +2498,7 @@ function renderIdeas(){
   box.innerHTML=`
     <div class="toolbar" style="justify-content:space-between;align-items:flex-end;margin-bottom:16px">
       <div><div class="muted">Do insight ao post publicado — tudo conectado: o que muda no Instagram aparece no Calendário e no Banco de ideias.</div></div>
-      <button class="btn primary" onclick="openIdeaModal()">+ Novo post / ideia</button>
+      <div class="toolbar" style="gap:8px"><button class="btn" onclick="openContentCfg('ideas')" title="Renomear colunas, formatos, pilares e objetivos">⚙️ Personalizar</button><button class="btn primary" onclick="openIdeaModal()">+ Novo post / ideia</button></div>
     </div>
     <div class="subtabs">${tabs.map(([k,l])=>`<button class="pill ${IDEAS_UI.view===k?"on":""}" onclick="setIdeasView('${k}')">${l}</button>`).join("")}</div>
     ${body}`;
@@ -2387,18 +2508,18 @@ function renderIdeas(){
 /* ---------- Instagram (kanban) ---------- */
 function ideasInstagramHTML(){
   const list=DB.ideas.filter(i=>!IDEAS_UI.format||i.format===IDEAS_UI.format);
-  const cols=POST_STAGES.map(st=>{
+  const cols=POST_STAGES.map((st,sk)=>{
     const items=list.filter(i=>i.stage===st).sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999"));
-    return `<div class="kcol" style="background:${STAGE_COLORS[st]}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropPostStage(event,'${st}');this.classList.remove('over')">
-      <div class="kcol-head"><h3>${st}</h3><span class="kcount">${items.length}</span></div>
+    return `<div class="kcol" style="background:${stageColor(st)[0]}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropPostStage(event,POST_STAGES[${sk}]);this.classList.remove('over')">
+      <div class="kcol-head"><h3 ondblclick="editStageTitle(event,${sk})" title="Clique duas vezes para renomear">${esc(st)}</h3><button class="edit-ic" onclick="editStageTitle(event,${sk})" title="Renomear coluna">✏️</button><span class="kcount">${items.length}</span></div>
       ${items.map(postCardHTML).join("")}
-      ${st==="Ideia"?`<button class="kadd" onclick="openIdeaModal(null,{stage:'Ideia'})">+ nova ideia</button>`:""}
+      ${sk===0?`<button class="kadd" onclick="openIdeaModal(null,{stage:POST_STAGES[0]})">+ nova ideia</button>`:""}
     </div>`;
   }).join("");
   const top=DB.ideas.filter(i=>Number(i.metrics?.reach)>0).sort((a,b)=>Number(b.metrics.reach)-Number(a.metrics.reach)).slice(0,10);
   return `
     <div class="pills" style="margin:14px 0">
-      ${["",...POST_FORMATS].map(f=>`<button class="pill ${IDEAS_UI.format===f?"on":""}" onclick="IDEAS_UI.format='${f}';renderIdeas()">${f||"Todos"}</button>`).join("")}
+      ${["",...POST_FORMATS].map((f,fk)=>`<button class="pill ${IDEAS_UI.format===f?"on":""}" onclick="IDEAS_UI.format=${fk?`POST_FORMATS[${fk-1}]`:"''"};renderIdeas()">${esc(f)||"Todos"}</button>`).join("")}
     </div>
     <div class="kanban">${cols}</div>
     <div class="card" style="margin-top:18px">
@@ -2411,8 +2532,8 @@ function ideasInstagramHTML(){
 function postCardHTML(i){
   const pr=i.projectId?projectById(i.projectId):null;
   return `<div class="kcard" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${i.id}')" onclick="openIdeaModal('${i.id}')">
-    <div class="ktitle">${esc(i.title)}</div>
-    <div class="kmeta"><span class="fmt fmt-${esc(i.format)}">${esc(i.format)}</span>${i.date?`<span>📅 ${fmtDateShort(i.date)}${i.time?" "+esc(i.time):""}</span>`:""}${Number(i.metrics?.reach)?`<span>👁️ ${esc(i.metrics.reach)}</span>`:""}</div>
+    <div class="ktitle-row"><div class="ktitle" ondblclick="editPostTitle(event,'${i.id}')">${esc(i.title||"Sem título")}</div><button class="edit-ic" onclick="editPostTitle(event,'${i.id}')" title="Editar título">✏️</button></div>
+    <div class="kmeta"><span class="fmt ${fmtCls(i.format)}">${esc(i.format)}</span>${i.date?`<span>📅 ${fmtDateShort(i.date)}${i.time?" "+esc(i.time):""}</span>`:""}${Number(i.metrics?.reach)?`<span>👁️ ${esc(i.metrics.reach)}</span>`:""}</div>
     ${pr?`<div class="kproj">🚀 ${esc(pr.name)}</div>`:""}
   </div>`;
 }
@@ -2420,7 +2541,7 @@ function dropPostStage(ev,stage){
   ev.preventDefault();
   const id=ev.dataTransfer.getData("text/plain"); const i=DB.ideas.find(x=>x.id===id); if(!i||i.stage===stage) return;
   i.stage=stage; save(); renderIdeas(); syncPost(i);
-  if(stage==="Postado" && !Number(i.metrics?.reach)) setTimeout(()=>openIdeaModal(i.id,{focusMetrics:true}),50);
+  if(stage===postedStage() && !Number(i.metrics?.reach)) setTimeout(()=>openIdeaModal(i.id,{focusMetrics:true}),50);
 }
 
 /* ---------- Calendário ---------- */
@@ -2437,12 +2558,12 @@ function ideasCalendarHTML(){
     const items=(byDate[iso]||[]).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
     cells+=`<div class="cday ${iso===today?"today":""}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropPostDate(event,'${iso}');this.classList.remove('over')" onclick="if(event.target===this||event.target.classList.contains('dnum'))openIdeaModal(null,{date:'${iso}'})">
       <span class="dnum">${d}</span>
-      ${items.map(i=>`<div class="cchip st-${esc(i.stage)}" draggable="true" ondragstart="event.stopPropagation();event.dataTransfer.setData('text/plain','${i.id}')" onclick="event.stopPropagation();openIdeaModal('${i.id}')" title="${esc(i.stage)} · ${esc(i.format)}">${i.stage==="Postado"?"✓ ":""}${esc(i.format)} · ${esc(i.title)}</div>`).join("")}
+      ${items.map(i=>`<div class="cchip ${stageCls(i.stage)}" draggable="true" ondragstart="event.stopPropagation();event.dataTransfer.setData('text/plain','${i.id}')" onclick="event.stopPropagation();openIdeaModal('${i.id}')" title="${esc(i.stage)} · ${esc(i.format)}">${isPosted(i)?"✓ ":""}${esc(i.format)} · ${esc(i.title)}</div>`).join("")}
     </div>`;
   }
   const monthItems=DB.ideas.filter(i=>(i.date||"").startsWith(IDEAS_UI.month));
   const byObj=Object.fromEntries(POST_OBJECTIVES.map(o=>[o,monthItems.filter(i=>i.objective===o).length]));
-  const unscheduled=DB.ideas.filter(i=>!i.date && i.stage!=="Postado");
+  const unscheduled=DB.ideas.filter(i=>!i.date && !isPosted(i));
   return `
     <div class="cal-wrap">
       <div class="card" style="flex:1;min-width:0">
@@ -2456,7 +2577,7 @@ function ideasCalendarHTML(){
           <div class="muted small">Clique num dia para agendar · arraste os posts para mudar a data</div>
         </div>
         <div class="cal-grid">${["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"].map(d=>`<div class="cwd">${d}</div>`).join("")}${cells}</div>
-        <div class="cal-legend">${POST_STAGES.map(s=>`<span><i class="st-${s}"></i>${s}</span>`).join("")}</div>
+        <div class="cal-legend">${POST_STAGES.map(s=>`<span><i class="${stageCls(s)}"></i>${esc(s)}</span>`).join("")}</div>
       </div>
       <div class="cal-side">
         <div class="card"><h3>Equilíbrio do mês</h3>
@@ -2465,7 +2586,7 @@ function ideasCalendarHTML(){
         </div>
         <div class="card" ondragover="event.preventDefault()" ondrop="dropPostDate(event,'')"><h3>Sem data (${unscheduled.length})</h3>
           <div class="muted small" style="margin-bottom:8px">Arraste para um dia do calendário.</div>
-          ${unscheduled.map(i=>`<div class="cchip st-${esc(i.stage)}" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${i.id}')" onclick="openIdeaModal('${i.id}')">${esc(i.format)} · ${esc(i.title)}</div>`).join("")||`<div class="muted small">Tudo agendado ✨</div>`}
+          ${unscheduled.map(i=>`<div class="cchip ${stageCls(i.stage)}" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${i.id}')" onclick="openIdeaModal('${i.id}')">${esc(i.format)} · ${esc(i.title)}</div>`).join("")||`<div class="muted small">Tudo agendado ✨</div>`}
         </div>
       </div>
     </div>`;
@@ -2479,20 +2600,20 @@ function dropPostDate(ev,iso){
 
 /* ---------- Banco de ideias (lista) ---------- */
 function ideasBankHTML(){
-  const counts=Object.fromEntries(POST_OBJECTIVES.map(o=>[o,DB.ideas.filter(i=>i.objective===o&&i.stage!=="Postado").length]));
+  const counts=Object.fromEntries(POST_OBJECTIVES.map(o=>[o,DB.ideas.filter(i=>i.objective===o&&!isPosted(i)).length]));
   const ym=todayISO().slice(0,7);
-  const postedMonth=DB.ideas.filter(i=>i.stage==="Postado"&&(i.date||"").startsWith(ym)).length;
+  const postedMonth=DB.ideas.filter(i=>isPosted(i)&&(i.date||"").startsWith(ym)).length;
   const f=IDEAS_UI.objective;
   const rows=DB.ideas.filter(i=>!f||i.objective===f);
   return `
   <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0">
-    ${POST_OBJECTIVES.map(o=>`<div class="card" style="cursor:pointer;${f===o?"outline:2px solid #dec9b9":""}" onclick="IDEAS_UI.objective=IDEAS_UI.objective==='${o}'?'':'${o}';renderIdeas()"><div class="muted"><b>${o}</b></div><div class="kpi">${counts[o]}</div><div class="muted small">${o==='Atrair'?'novos seguidores / alcance':o==='Engajar'?'comentários, salvamentos, enquetes':o==='Converter'?'gerar contato / matrícula':'alunos e quem já segue'}</div></div>`).join('')}
+    ${POST_OBJECTIVES.map((o,ok)=>`<div class="card" style="cursor:pointer;${f===o?"outline:2px solid #dec9b9":""}" onclick="IDEAS_UI.objective=IDEAS_UI.objective===POST_OBJECTIVES[${ok}]?'':POST_OBJECTIVES[${ok}];renderIdeas()"><div class="muted"><b>${esc(o)}</b></div><div class="kpi">${counts[o]}</div><div class="muted small">${o==='Atrair'?'novos seguidores / alcance':o==='Engajar'?'comentários, salvamentos, enquetes':o==='Converter'?'gerar contato / matrícula':o==='Fidelizar'?'alunos e quem já segue':'objetivo personalizado'}</div></div>`).join('')}
     <div class="card"><div class="muted"><b>Postados no mês</b></div><div class="kpi">${postedMonth}</div><div class="muted small">conteúdos publicados</div></div>
   </div>
   <div class="toolbar" style="flex-wrap:wrap;margin-bottom:12px"><input id="ideaSearch" placeholder="🔎 Buscar ideia..." oninput="filterIdeaList()" style="max-width:240px">
     <select id="ideaPillarFilter" onchange="filterIdeaList()" style="max-width:240px"><option value="">Todos os pilares</option>${POST_PILLARS.map(p=>`<option>${p}</option>`).join('')}</select>
     <select id="ideaFormatFilter" onchange="filterIdeaList()" style="max-width:200px"><option value="">Todos os formatos</option>${POST_FORMATS.map(x=>`<option>${x}</option>`).join('')}</select>
-    ${f?`<button class="btn small" onclick="IDEAS_UI.objective='';renderIdeas()">Objetivo: ${f} ✕</button>`:""}</div>
+    ${f?`<button class="btn small" onclick="IDEAS_UI.objective='';renderIdeas()">Objetivo: ${esc(f)} ✕</button>`:""}</div>
   <div class="card tablewrap"><table class="table"><thead><tr><th>Ideia</th><th>Pilar</th><th>Formato</th><th>Objetivo</th><th>Nível</th><th>Etapa</th><th>Data</th><th>Projeto</th></tr></thead><tbody id="ideasRows">
     ${rows.map(i=>`<tr style="cursor:pointer" onclick="openIdeaModal('${i.id}')" data-pillar="${esc(i.pillar||"")}" data-format="${esc(i.format)}"><td><b>${esc(i.title)}</b>${i.notes?`<div class="muted small">${esc(i.notes.slice(0,120))}</div>`:''}</td><td>${esc(i.pillar||"")}</td><td>${esc(i.format)}</td><td>${esc(i.objective||"")}</td><td>${esc(i.level||'Todos')}</td><td>${esc(i.stage)}</td><td>${i.date?fmtDateShort(i.date):'—'}</td><td>${i.projectId&&projectById(i.projectId)?esc(projectById(i.projectId).name):'—'}</td></tr>`).join('')||`<tr><td colspan="8" class="muted">Nenhuma ideia ainda. Clique em “+ Novo post / ideia”.</td></tr>`}
   </tbody></table></div>`;
@@ -2505,10 +2626,10 @@ function ideaFilter(o){ IDEAS_UI.view="ideias"; IDEAS_UI.objective=o; renderIdea
 
 /* ---------- Modal do post (usado pelas 3 visões e pelos Projetos) ---------- */
 function openIdeaModal(id=null,preset={}){
-  const i=id?DB.ideas.find(x=>x.id===id):{stage:"Ideia",format:"Reels",pillar:POST_PILLARS[0],objective:"Atrair",level:"Todos",metrics:{},...preset};
+  const i=id?DB.ideas.find(x=>x.id===id):{stage:POST_STAGES[0],format:POST_FORMATS[0],pillar:POST_PILLARS[0],objective:POST_OBJECTIVES[0],level:"Todos",metrics:{},...preset};
   if(!i) return;
   const m=i.metrics||{};
-  const opts=(arr,val)=>arr.map(x=>`<option ${x===val?'selected':''}>${x}</option>`).join('');
+  const opts=(arr,val)=>(val&&!arr.includes(val)?[...arr,val]:arr).map(x=>`<option ${x===val?'selected':''}>${esc(x)}</option>`).join('');
   const projOpts=`<option value="">— nenhum —</option>`+(DB.projects||[]).map(p=>`<option value="${esc(p.id)}" ${p.id===i.projectId?"selected":""}>${esc(p.name)}</option>`).join("");
   showModal(`<div class="modalhead"><div><h2>${id?'Editar post / ideia':'Novo post / ideia'}</h2><div class="muted small">Aparece no Instagram, no Calendário e no Banco de ideias.</div></div><button class="btn" onclick="closeModal()">Fechar</button></div>
   <div class="formgrid">
@@ -3431,7 +3552,7 @@ function autoPendencias(){
   const wr=(DB.wrappeds||[]).filter(w=>!w.sent).length; if(wr) out.push({ic:"🎁",t:`${wr} Wrapped(s) ainda não enviado(s)`,go:"wrapped"});
   let rp=0; (DB.meetingNotes||[]).forEach(n=>Object.values(n.reports||{}).forEach(r=>{ if(!r.sentAt) rp++; })); if(rp) out.push({ic:"📊",t:`${rp} relatório(s) de aula não enviado(s)`,go:"meeting"});
   const inc=incompleteRegs(); if(inc.length){ const f=inc.filter(x=>x.noFee).length, b=inc.filter(x=>x.noBday).length; out.push({ic:"🧾",t:`Cadastros incompletos: ${f} sem mensalidade · ${b} sem aniversário`,go:"__incomplete"}); }
-  const posts=(DB.ideas||[]).filter(i=>i.date===todayISO()&&i.stage!=="Postado").length; if(posts) out.push({ic:"📱",t:`${posts} post(s) agendado(s) para hoje`,go:"ideas"});
+  const posts=(DB.ideas||[]).filter(i=>i.date===todayISO()&&!isPosted(i)).length; if(posts) out.push({ic:"📱",t:`${posts} post(s) agendado(s) para hoje`,go:"ideas"});
   return out;
 }
 function pendOpen(){ return (DB.pendencias||[]).filter(p=>!p.done).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")||PEND_PRI.indexOf(a.pri)-PEND_PRI.indexOf(b.pri)); }
@@ -3956,10 +4077,6 @@ function renderLista(){
 }
 
 /* ================= Projetos 2027 ================= */
-const PROJ_TYPES=["🎬 Clube cultural","🎤 Palestra / convidados","📚 Curso","🛍️ Produto","📅 Evento","✨ Outro"];
-const PROJ_STATUS=["💡 Ideia","🗺️ Planejando","🚧 Em andamento","🚀 Lançado","⏸️ Pausado"];
-const PROJ_QUARTERS=["Sem data","Q1 2027","Q2 2027","Q3 2027","Q4 2027"];
-const GUEST_STATUS=["A convidar","Convidado","Confirmado","Realizado","Não pode"];
 var PROJ_UI={status:""};
 
 function ensureProjects(){
@@ -3979,32 +4096,34 @@ function projPosts(p){ return (DB.ideas||[]).filter(i=>i.projectId===p.id); }
 
 function renderProjects(){
   const box=document.getElementById("projects"); if(!box) return;
-  ensureProjects();
+  ensureProjects(); applyContentCfg();
+  const Q0=PROJ_QUARTERS[0];
   const all=DB.projects;
   const list=all.filter(p=>!PROJ_UI.status||p.status===PROJ_UI.status);
-  const guestsOk=all.reduce((a,p)=>a+(p.guests||[]).filter(g=>g.status==="Confirmado"||g.status==="Realizado").length,0);
+  const guestsOk=all.reduce((a,p)=>a+(p.guests||[]).filter(g=>(GUEST_STATUS[2]&&g.status===GUEST_STATUS[2])||(GUEST_STATUS[3]&&g.status===GUEST_STATUS[3])).length,0);
   const postsCount=all.reduce((a,p)=>a+projPosts(p).length,0);
-  const byQ=PROJ_QUARTERS.map(q=>[q,list.filter(p=>(p.quarter||"Sem data")===q)]).filter(([,arr])=>arr.length);
+  const orphan=list.filter(p=>p.quarter&&!PROJ_QUARTERS.includes(p.quarter)); orphan.forEach(p=>p.quarter=Q0);
+  const byQ=PROJ_QUARTERS.map((q,qk)=>[q,list.filter(p=>(p.quarter||Q0)===q),qk]).filter(([,arr])=>arr.length);
   box.innerHTML=`
   <div class="toolbar" style="justify-content:space-between;align-items:flex-end;margin-bottom:16px">
     <div class="muted">Ideias e projetos para 2027 — do rascunho ao lançamento, com convidados e posts de divulgação ligados ao Instagram.</div>
-    <button class="btn primary" onclick="newProject()">+ Novo projeto</button>
+    <div class="toolbar" style="gap:8px"><button class="btn" onclick="openContentCfg('projects')" title="Renomear tipos, status, períodos e status dos convidados">⚙️ Personalizar</button><button class="btn primary" onclick="newProject()">+ Novo projeto</button></div>
   </div>
   <div class="grid" style="margin-bottom:14px">
     <div class="card span3"><div class="muted small">Projetos</div><div class="kpi">${all.length}</div></div>
-    <div class="card span3"><div class="muted small">Em andamento</div><div class="kpi">${all.filter(p=>p.status==="🚧 Em andamento").length}</div></div>
+    <div class="card span3"><div class="muted small">${esc(String(PROJ_STATUS[2]||PROJ_STATUS[0]).replace(/^[^A-Za-zÀ-ú0-9]+/,""))}</div><div class="kpi">${all.filter(p=>p.status===(PROJ_STATUS[2]||PROJ_STATUS[0])).length}</div></div>
     <div class="card span3"><div class="muted small">Convidados confirmados</div><div class="kpi">${guestsOk}</div></div>
     <div class="card span3"><div class="muted small">Posts de divulgação</div><div class="kpi">${postsCount}</div></div>
   </div>
-  <div class="pills" style="margin-bottom:14px">${["",...PROJ_STATUS].map(s=>`<button class="pill ${PROJ_UI.status===s?"on":""}" onclick="PROJ_UI.status='${s}';renderProjects()">${s||"Todos"}</button>`).join("")}</div>
-  ${byQ.length?byQ.map(([q,arr])=>`<h3 style="margin:18px 0 10px">${q==="Sem data"?"📌 Sem data definida":"🗓️ "+q}</h3><div class="grid">${arr.map(projCardHTML).join("")}</div>`).join(""):`<div class="card muted">Nenhum projeto ${PROJ_UI.status?"com esse status":"ainda"}.</div>`}`;
+  <div class="pills" style="margin-bottom:14px">${["",...PROJ_STATUS].map((s,sk)=>`<button class="pill ${PROJ_UI.status===s?"on":""}" onclick="PROJ_UI.status=${sk?`PROJ_STATUS[${sk-1}]`:"''"};renderProjects()">${esc(s)||"Todos"}</button>`).join("")}</div>
+  ${byQ.length?byQ.map(([q,arr,qk])=>`<div class="q-head"><h3 style="margin:18px 0 10px">${qk===0?"📌 ":"🗓️ "}<span class="q-name" ondblclick="editQuarterTitle(event,${qk})" title="Clique duas vezes para renomear">${esc(q)}</span></h3><button class="edit-ic" onclick="editQuarterTitle(event,${qk})" title="Renomear período">✏️</button></div><div class="grid">${arr.map(projCardHTML).join("")}</div>`).join(""):`<div class="card muted">Nenhum projeto ${PROJ_UI.status?"com esse status":"ainda"}.</div>`}`;
 }
 function projCardHTML(p){
   const prog=projProgress(p), posts=projPosts(p), guests=p.guests||[];
   const next=(p.steps||[]).filter(s=>!s.done).slice(0,3);
   return `<div class="card span6 proj-card" onclick="openProject('${p.id}')">
     <div class="toolbar" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap">
-      <div><h3 style="margin:0 0 6px;font-size:17px">${esc(p.name)}</h3><span class="tag">${esc(p.type)}</span> <span class="tag soft">${esc(p.status)}</span></div>
+      <div><div class="ktitle-row"><h3 style="margin:0 0 6px;font-size:17px" ondblclick="editProjTitle(event,'${p.id}')">${esc(p.name||"Projeto sem título")}</h3><button class="edit-ic" onclick="editProjTitle(event,'${p.id}')" title="Editar título">✏️</button></div><span class="tag">${esc(p.type)}</span> <span class="tag soft">${esc(p.status)}</span></div>
       <div class="ring" style="--p:${prog}"><span>${prog}%</span></div>
     </div>
     ${p.description?`<div class="muted small" style="margin-top:10px;line-height:1.5">${esc(p.description)}</div>`:""}
@@ -4014,27 +4133,28 @@ function projCardHTML(p){
 }
 function newProject(){
   ensureProjects();
-  const p={id:"proj_"+Date.now(),name:"Novo projeto",type:"✨ Outro",status:"💡 Ideia",quarter:"Sem data",targetDate:"",description:"",goal:"",notes:"",steps:[],guests:[]};
+  applyContentCfg();
+  const p={id:"proj_"+Date.now(),name:"",type:PROJ_TYPES[PROJ_TYPES.length-1],status:PROJ_STATUS[0],quarter:PROJ_QUARTERS[0],targetDate:"",description:"",goal:"",notes:"",steps:[],guests:[]};
   DB.projects.unshift(p); save(); renderProjects(); openProject(p.id,true);
 }
 var PROJ_OPEN=null;
 function openProject(id,isNew){
   const p=projectById(id); if(!p) return;
-  PROJ_OPEN=id;
-  const opts=(arr,val)=>arr.map(x=>`<option ${x===val?'selected':''}>${x}</option>`).join('');
+  PROJ_OPEN=id; applyContentCfg();
+  const opts=(arr,val)=>(val&&!arr.includes(val)?[...arr,val]:arr).map(x=>`<option ${x===val?'selected':''}>${esc(x)}</option>`).join('');
   const posts=projPosts(p);
-  showModal(`<div class="modalhead"><div><input class="title-input" value="${esc(p.name)}" oninput="projSet('name',this.value)" ${isNew?"autofocus":""}><div class="muted small">${projProgress(p)}% concluído · salva automaticamente</div></div><button class="btn" onclick="closeModal()">Concluir</button></div>
+  showModal(`<div class="modalhead"><div><label class="small muted" style="display:block;margin-bottom:2px">Título do card ✏️</label><input class="title-input" id="projTitleInput" value="${esc(p.name||"")}" placeholder="Dê um título ao projeto..." oninput="projSet('name',this.value)"><div class="muted small">${projProgress(p)}% concluído · salva automaticamente</div></div><button class="btn" onclick="closeModal()">Concluir</button></div>
   <div class="formgrid">
     <div><label>Tipo</label><select onchange="projSet('type',this.value)">${opts(PROJ_TYPES,p.type)}</select></div>
     <div><label>Status</label><select onchange="projSet('status',this.value)">${opts(PROJ_STATUS,p.status)}</select></div>
-    <div><label>Quando (2027)</label><select onchange="projSet('quarter',this.value)">${opts(PROJ_QUARTERS,p.quarter||"Sem data")}</select></div>
+    <div><label>Quando (2027)</label><select onchange="projSet('quarter',this.value)">${opts(PROJ_QUARTERS,p.quarter||PROJ_QUARTERS[0])}</select></div>
     <div><label>Data alvo</label><input type="date" value="${esc(p.targetDate||"")}" onchange="projSet('targetDate',this.value)"></div>
     <div class="full"><label>Descrição / ideia</label><textarea rows="3" oninput="projSet('description',this.value)" placeholder="O que é, como funciona...">${esc(p.description||"")}</textarea></div>
     <div class="full"><label>Público e objetivo</label><textarea rows="2" oninput="projSet('goal',this.value)" placeholder="Para quem é? O que você quer alcançar (alunos novos, renda extra, comunidade...)?">${esc(p.goal||"")}</textarea></div>
   </div>
   <div class="hr"></div>
   <h3>✅ Próximos passos</h3>
-  <div class="steps">${(p.steps||[]).map(s=>`<div class="step"><label class="homework-check" style="font-size:13px"><input type="checkbox" ${s.done?"checked":""} onchange="projStep('${s.id}','toggle')"><span style="${s.done?"text-decoration:line-through;opacity:.6":""}">${esc(s.text)}</span></label><button class="btn small" onclick="projStep('${s.id}','del')" title="Remover">✕</button></div>`).join("")||`<div class="muted small">Nenhum passo ainda.</div>`}</div>
+  <div class="steps">${(p.steps||[]).map(s=>`<div class="step"><label class="homework-check" style="font-size:13px"><input type="checkbox" ${s.done?"checked":""} onchange="projStep('${s.id}','toggle')"></label><input class="step-text" value="${esc(s.text)}" style="${s.done?"text-decoration:line-through;opacity:.6":""}" onchange="projStepText('${s.id}',this.value)"><button class="btn small" onclick="projStep('${s.id}','del')" title="Remover">✕</button></div>`).join("")||`<div class="muted small">Nenhum passo ainda.</div>`}</div>
   <div class="toolbar" style="margin-top:8px;flex-wrap:nowrap"><input id="newStep" placeholder="Novo passo... (Enter para adicionar)" onkeydown="if(event.key==='Enter')projStep(null,'add')"><button class="btn small" onclick="projStep(null,'add')">Adicionar</button></div>
   <div class="hr"></div>
   <h3>🎤 Convidados / palestrantes / parceiros</h3>
@@ -4043,7 +4163,7 @@ function openProject(id,isNew){
       <input value="${esc(g.topic||"")}" placeholder="Área / tema" oninput="projGuest('${g.id}','topic',this.value)">
       <input value="${esc(g.contact||"")}" placeholder="@ / contato" oninput="projGuest('${g.id}','contact',this.value)">
       <input type="date" value="${esc(g.date||"")}" onchange="projGuest('${g.id}','date',this.value)">
-      <select onchange="projGuest('${g.id}','status',this.value)">${opts(GUEST_STATUS,g.status||"A convidar")}</select>
+      <select onchange="projGuest('${g.id}','status',this.value)">${opts(GUEST_STATUS,g.status||GUEST_STATUS[0])}</select>
       <button class="btn small" onclick="projGuest('${g.id}','del')">✕</button></div>`).join("")||`<div class="muted small">Adicione as pessoas do mundo do inglês que você quer convidar.</div>`}</div>
   <button class="btn small" style="margin-top:8px" onclick="projGuest(null,'add')">+ Convidado</button>
   <div class="hr"></div>
@@ -4052,7 +4172,8 @@ function openProject(id,isNew){
   <div class="hr"></div>
   <label>📝 Anotações livres</label><textarea rows="3" oninput="projSet('notes',this.value)">${esc(p.notes||"")}</textarea>
   <div class="toolbar" style="justify-content:space-between;margin-top:14px"><button class="btn danger" onclick="deleteProject('${p.id}')">Excluir projeto</button><button class="btn primary" onclick="closeModal()">Concluir</button></div>`);
-  window.__onModalClose=()=>{ const pr=projectById(id); if(pr){ renderProjects(); Cloud.enqueue("upsertProject",{project:pr}); } PROJ_OPEN=null; };
+  if(isNew) setTimeout(()=>{ const t=document.getElementById("projTitleInput"); t?.focus(); },40);
+  window.__onModalClose=()=>{ const pr=projectById(id); if(pr){ if(!String(pr.name||"").trim()){ pr.name="Projeto sem título"; save(); } renderProjects(); Cloud.enqueue("upsertProject",{project:pr}); } PROJ_OPEN=null; };
 }
 function projSet(field,value){ const p=projectById(PROJ_OPEN); if(!p) return; p[field]=value; save(); }
 function projStep(sid,action){
@@ -4063,9 +4184,10 @@ function projStep(sid,action){
   save(); reopenProject();
   if(action==="add") setTimeout(()=>document.getElementById("newStep")?.focus(),30);
 }
+function projStepText(sid,v){ const p=projectById(PROJ_OPEN); const st=p&&(p.steps||[]).find(x=>x.id===sid); if(!st) return; v=String(v||"").trim(); if(!v){ projStep(sid,"del"); return; } st.text=v; save(); }
 function projGuest(gid,field,value){
   const p=projectById(PROJ_OPEN); if(!p) return; p.guests=p.guests||[];
-  if(field==="add"){ p.guests.push({id:"g"+Date.now(),name:"",topic:"",contact:"",date:"",status:"A convidar"}); save(); reopenProject(); return; }
+  if(field==="add"){ p.guests.push({id:"g"+Date.now(),name:"",topic:"",contact:"",date:"",status:GUEST_STATUS[0]}); save(); reopenProject(); return; }
   if(field==="del"){ p.guests=p.guests.filter(g=>g.id!==gid); save(); reopenProject(); return; }
   const g=p.guests.find(x=>x.id===gid); if(g){ g[field]=value; save(); }
 }
