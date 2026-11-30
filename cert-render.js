@@ -51,7 +51,7 @@ body{display:flex;align-items:center;justify-content:center;min-height:100vh;fon
 .logo b{display:block;font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:7mm;line-height:1;letter-spacing:-.1mm}
 .logo span{display:block;font-size:2.6mm;letter-spacing:.6mm;text-transform:uppercase;color:${t.mute};margin-top:1mm}
 .code{position:absolute;right:22mm;top:19mm;border:.35mm solid ${t.line};border-radius:20mm;padding:2.2mm 5mm;font-size:2.8mm;font-weight:700;letter-spacing:.5mm;color:${t.soft}}
-.center{position:absolute;left:0;right:0;top:42mm;text-align:center;padding:0 40mm}
+.center{position:absolute;left:0;right:0;top:${(c.hours||c.period)?38:42}mm;text-align:center;padding:0 40mm}
 .kicker{font-size:4mm;font-weight:700;letter-spacing:2.2mm;text-transform:uppercase;color:${t.or}}
 .given{margin-top:7mm;font-size:3.9mm;color:${t.soft}}
 .name{margin-top:3mm;font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:${(c.name || "").length > 26 ? 12 : 15}mm;line-height:1.08;letter-spacing:-.2mm}
@@ -61,6 +61,9 @@ body{display:flex;align-items:center;justify-content:center;min-height:100vh;fon
 .badge .big{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:12mm;line-height:1;min-width:18mm;text-align:center}
 .badge .sep{width:.3mm;align-self:stretch;background:rgba(255,255,255,.45)}
 .badge .tt{text-align:left}.badge .tt b{display:block;font-size:5mm;font-weight:700}.badge .tt span{display:block;margin-top:1mm;font-size:2.6mm;letter-spacing:.7mm;text-transform:uppercase;opacity:.85}
+.extra{margin-top:5mm;display:flex;justify-content:center;gap:4mm;flex-wrap:wrap}
+.extra span{border:.3mm solid ${t.line};border-radius:20mm;padding:1.6mm 4.5mm;font-size:3.2mm;color:${t.soft}}
+.extra b{color:${t.ink};font-weight:700}
 .foot{position:absolute;left:28mm;right:28mm;bottom:22mm;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;text-align:center}
 .foot .val{font-size:4mm;font-weight:700;padding-bottom:2mm}
 .foot .ln{height:.3mm;background:${t.line};margin:0 6mm}
@@ -90,6 +93,7 @@ ${opts.tools?"@media screen and (max-width:1150px){body{align-items:flex-start;p
     <div class="rule"></div>
     <div class="text">${esc(body)}</div>
     <div class="badge"><div class="big">${badgeBig}</div><div class="sep"></div><div class="tt"><b>${badgeTitle}</b><span>${badgeSub}</span></div></div>
+    ${(isLevel&&c.hours)||c.period?`<div class="extra">${isLevel&&c.hours?`<span><b>${esc(c.hours)} horas</b> de carga horária</span>`:""}${c.period?`<span>Período: <b>${esc(c.period)}</b></span>`:""}</div>`:""}
   </div>
   <div class="foot">
     <div><div class="val">${esc(dateLong(c.date))}</div><div class="ln"></div><div class="lb">Data de emissão</div></div>

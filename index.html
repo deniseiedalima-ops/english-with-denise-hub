@@ -3847,8 +3847,10 @@ function renderCertificados(){
       <label>Aluno</label><select onchange="certSet('member',this.value)"><option value="">— escolher —</option>${names.map(x=>`<option ${d.member===x.n?"selected":""}>${esc(x.n)}</option>`).join("")}</select>
       <label>Nome completo no certificado</label><input value="${esc(d.name)}" oninput="certSet('name',this.value)" placeholder="Ex.: Ana Karolina Souza">
       <label>Tipo</label><select onchange="certSet('type',this.value)"><option value="conclusao" ${d.type!=="participacao"?"selected":""}>Conclusão de nível</option><option value="participacao" ${d.type==="participacao"?"selected":""}>Participação (curso / desafio)</option></select>
-      ${d.type==="participacao"?`<label>Curso / programa</label><input value="${esc(d.program)}" oninput="certSet('program',this.value)" placeholder="Ex.: 30-Day English Challenge"><label>Carga horária (opcional)</label><input value="${esc(d.hours)}" oninput="certSet('hours',this.value)" placeholder="Ex.: 20">`
+      ${d.type==="participacao"?`<label>Curso / programa</label><input value="${esc(d.program)}" oninput="certSet('program',this.value)" placeholder="Ex.: 30-Day English Challenge"><label>Carga horária (opcional)</label><input value="${esc(d.hours)}" oninput="certSet('hours',this.value)" placeholder="Ex.: 20" type="number" min="1">`
       :`<label>Nível</label><select onchange="certSet('level',this.value)">${lvOpts}</select><label>Descrição do nível</label><input value="${esc(d.levelDesc)}" oninput="certSet('levelDesc',this.value)">`}
+      ${d.type!=="participacao"?`<label>Carga horária (opcional)</label><input type="number" min="1" value="${esc(d.hours)}" oninput="certSet('hours',this.value)" placeholder="Ex.: 40 — para a faculdade">`:""}
+      <label>Período do curso (opcional)</label><input value="${esc(d.period||"")}" oninput="certSet('period',this.value)" placeholder="Ex.: março a novembro de 2026">
       <label>Data de emissão</label><input type="date" value="${esc(d.date)}" onchange="certSet('date',this.value)">
       <label>Visual</label><div class="pills"><button class="pill ${d.theme!=="claro"?"on":""}" onclick="certSet('theme','noite')">🌙 Escuro</button><button class="pill ${d.theme==="claro"?"on":""}" onclick="certSet('theme','claro')">☀️ Claro</button></div>
       <details style="margin-top:10px"><summary class="small">Personalizar textos</summary>
@@ -3868,7 +3870,7 @@ function renderCertificados(){
       <div class="muted small" style="margin-top:8px">Pré-visualização. Ao abrir, use <b>Salvar PDF</b> (A4 deitado) ou <b>Baixar imagem</b> para mandar no WhatsApp.</div></div>
     <div class="card span12 tablewrap"><h3 style="margin-top:0">Certificados emitidos <span class="pill-count">${list.length}</span></h3>
       <table class="table"><thead><tr><th>Aluno</th><th>Certificado</th><th>Data</th><th>Código</th><th></th></tr></thead><tbody>
-      ${list.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${c.type==="participacao"?esc(c.program||"Participação"):`Conclusão ${esc(c.level)}`}</td><td>${dateBR(c.date)}</td><td class="muted small">${esc(c.code)}</td>
+      ${list.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${c.type==="participacao"?esc(c.program||"Participação"):`Conclusão ${esc(c.level)}`}${c.hours?` · ${esc(c.hours)}h`:""}</td><td>${dateBR(c.date)}</td><td class="muted small">${esc(c.code)}</td>
         <td style="white-space:nowrap"><button class="btn small primary" onclick='certOpen((DB.certificates||[]).find(x=>x.id===${c.id}))'>Abrir</button> <button class="btn small" onclick="certSend(${c.id})">💬</button> <button class="btn small" onclick="certEdit(${c.id})">✏️</button> <button class="btn small danger" onclick="certDel(${c.id})">✕</button></td></tr>`).join("")||`<tr><td colspan="5" class="muted">Nenhum certificado emitido ainda.</td></tr>`}
       </tbody></table></div>
   </div>`;
