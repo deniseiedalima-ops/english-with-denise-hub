@@ -1415,7 +1415,23 @@ function saveManualMakeup(){
 const SALDO_HOLIDAYS_2026A=["2026-01-01","2026-02-16","2026-02-17","2026-04-03","2026-04-21","2026-05-01","2026-06-04"];
 const SALDO_HOLIDAYS_DEFAULT=[...SALDO_HOLIDAYS_2026A,"2026-09-07","2026-10-12","2026-11-02","2026-11-15","2026-11-20","2026-12-25","2027-01-01"];
 function saldoCfg(){ DB.saldoCfg=DB.saldoCfg||{}; const c=DB.saldoCfg; if(!c.end) c.end="2027-01-31"; if(!c.from) c.from="2026-01-01"; if(!c.startOverride) c.startOverride={}; if(!Array.isArray(c.holidays)) c.holidays=[...SALDO_HOLIDAYS_DEFAULT]; if(c.fullFirst===undefined) c.fullFirst=false; if(!c.perMonth) c.perMonth=4; if(!Array.isArray(c.vacations)) c.vacations=[{from:"2027-01-02",to:"2027-01-10"}]; if(!c.yearMig){ c.yearMig=1; if(c.from==="2026-08-01") c.from="2026-01-01"; c.holidays=[...new Set([...c.holidays,...SALDO_HOLIDAYS_2026A])].sort(); }
-  if(!c.vacMig){ c.vacMig=1; if(c.end==="2026-12-31") c.end="2027-01-31"; } return c; }
+  if(!c.vacMig){ c.vacMig=1; if(c.end==="2026-12-31") c.end="2027-01-31"; }
+  if(c.plusJan===undefined) c.plusJan=(c.end||"").slice(5)==="01-31"; return c; }
+const BR_HOLIDAYS={
+  2025:["2025-01-01","2025-03-03","2025-03-04","2025-04-18","2025-04-21","2025-05-01","2025-06-19","2025-09-07","2025-10-12","2025-11-02","2025-11-15","2025-11-20","2025-12-25"],
+  2026:["2026-01-01","2026-02-16","2026-02-17","2026-04-03","2026-04-21","2026-05-01","2026-06-04","2026-09-07","2026-10-12","2026-11-02","2026-11-15","2026-11-20","2026-12-25"],
+  2027:["2027-01-01","2027-02-08","2027-02-09","2027-03-26","2027-04-21","2027-05-01","2027-05-27","2027-09-07","2027-10-12","2027-11-02","2027-11-15","2027-11-20","2027-12-25"],
+  2028:["2028-01-01","2028-02-28","2028-02-29","2028-04-14","2028-04-21","2028-05-01","2028-06-15","2028-09-07","2028-10-12","2028-11-02","2028-11-15","2028-11-20","2028-12-25"]
+};
+function saldoYear(){ const c=saldoCfg(); return Number((c.from||"2026").slice(0,4)); }
+function saldoSetYear(y){
+  y=Number(y); const c=saldoCfg();
+  c.from=`${y}-01-01`; c.end=c.plusJan?`${y+1}-01-31`:`${y}-12-31`;
+  c.holidays=[...new Set([...(c.holidays||[]),...(BR_HOLIDAYS[y]||[]),...(c.plusJan?(BR_HOLIDAYS[y+1]||[]).filter(d=>d<=`${y+1}-01-31`):[])])].sort();
+  MAKEUP_YEAR=String(y); save(); renderMakeups();
+}
+function saldoPlusJan(v){ const c=saldoCfg(); c.plusJan=!!v; saldoSetYear(saldoYear()); }
+var MAKEUP_YEAR="";
 function saldoStart(n,v){ const c=saldoCfg(); if(v) c.startOverride[n]=v; else delete c.startOverride[n]; save(); renderMakeups(); }
 function saldoVac(i,k,v){ const c=saldoCfg(); if(k==="add") c.vacations.push({from:"",to:""}); else if(k==="del") c.vacations.splice(i,1); else c.vacations[i][k]=v; save(); renderMakeups(); }
 function inVacation(iso){ return saldoCfg().vacations.some(r=>r.from&&iso>=r.from&&iso<=(r.to||r.from)); }
@@ -1449,6 +1465,13 @@ function saldoHTML(){
   return `<div class="card" style="margin-bottom:16px">
     <div class="toolbar" style="justify-content:space-between;align-items:flex-start"><div><h3 style="margin:0">📊 Saldo de aulas até ${dateBR(c.end)}</h3><div class="muted small">Conta as aulas de cada aluno (pelo dia da semana da turma) desde a entrada até a data final, tira feriados e férias e compara com ${c.perMonth} aulas pagas por mês. Negativo = falta aula → reposição.</div></div>
       <div class="kpi" style="font-size:26px">${owe.length}<span class="muted small" style="font-size:12px;display:block">aluno(s) com reposição</span></div></div>
+    <div class="toolbar" style="margin-top:12px;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="small muted"><b>Ano:</b></span>
+      <button class="btn small" onclick="saldoSetYear(${saldoYear()-1})" title="Ano anterior">‹</button>
+      ${[2025,2026,2027,2028].map(y=>`<button class="pill ${saldoYear()===y?"on":""}" onclick="saldoSetYear(${y})">${y}</button>`).join("")}
+      <button class="btn small" onclick="saldoSetYear(${saldoYear()+1})" title="Próximo ano">›</button>
+      <label style="display:flex;gap:6px;align-items:center;margin:0 0 0 10px" class="small"><input type="checkbox" style="width:auto" ${c.plusJan?"checked":""} onchange="saldoPlusJan(this.checked)"> incluir janeiro do ano seguinte (férias)</label>
+    </div>
     <div class="formgrid" style="margin-top:10px">
       <div><label>Contar a partir de (início do ano letivo)</label><input type="date" value="${c.from}" onchange="saldoSet('from',this.value)"></div>
       <div><label>Até (último dia de aula)</label><input type="date" value="${c.end}" onchange="saldoSet('end',this.value)"></div>
@@ -1466,9 +1489,13 @@ function saldoHTML(){
     </tbody></table></div></div>`;
 }
 function renderMakeups(){
-  const rec=(DB.records||[]).filter(r=>r.status.includes("Rep."));
+  if(!MAKEUP_YEAR) MAKEUP_YEAR=String(saldoYear());
+  const allRec=(DB.records||[]).filter(r=>r.status.includes("Rep."));
+  const yrs=[...new Set([...allRec.map(r=>(r.makeupDate||r.date||"").slice(0,4)).filter(Boolean),MAKEUP_YEAR])].sort();
+  const rec=allRec.filter(r=>!MAKEUP_YEAR||MAKEUP_YEAR==="all"||(r.makeupDate||r.date||"").startsWith(MAKEUP_YEAR));
   makeups.innerHTML=`<div class="toolbar" style="margin-bottom:14px;justify-content:space-between"><div><h2 style="margin:0">Reposições</h2><div class="muted small">Agende reposições manualmente e registre qual aula será trabalhada.</div></div><button class="btn primary" onclick="openAddMakeup()">+ Adicionar reposição</button></div>
   ${saldoHTML()}
+  <div class="toolbar" style="gap:8px;margin:6px 0 10px;align-items:center"><h3 style="margin:0">Reposições registradas</h3><span class="muted small">ano:</span>${[...yrs,"all"].map(y=>`<button class="pill ${MAKEUP_YEAR===y?"on":""}" onclick="MAKEUP_YEAR='${y}';renderMakeups()">${y==="all"?"Todos":y} <span class="muted small">${y==="all"?allRec.length:allRec.filter(r=>(r.makeupDate||r.date||"").startsWith(y)).length}</span></button>`).join("")}</div>
   <div class="card tablewrap"><table class="table"><thead><tr><th>Data</th><th>Aluno</th><th>Status</th><th>Lição da reposição</th><th>Observação</th><th></th></tr></thead><tbody>
   ${rec.map(r=>`<tr><td>${dateBR(r.makeupDate||r.date)}</td><td>${esc(r.student)}</td><td>${esc(r.status)}</td><td>${esc(r.lesson||"")}</td><td>${esc(r.note||"")}</td><td>${r.status==="🔄 Rep. Pendente"?`<button class="btn small" onclick="completeMakeup(${r.id})">Marcar rep. feita</button>`:""}</td></tr>`).join("")||`<tr><td colspan="6" class="muted">Nenhuma reposição registrada.</td></tr>`}
   </tbody></table></div>`;
