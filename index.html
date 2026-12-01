@@ -802,13 +802,24 @@ function load(){
   save(data,{touch:false}); return data;
 }
 let DB = load();
+/* ---- marcação de quais partes mudaram (para sincronizar celular ⇄ computador sem perder nada) ---- */
+const SYNC_SKIP=new Set(["updatedAt","_kts","_fromInitial","sitePublic"]);
+var __keySig={};
+function keySigs(d){ const o={}; Object.keys(d||{}).forEach(k=>{ if(SYNC_SKIP.has(k)) return; try{ o[k]=JSON.stringify(d[k]); }catch(e){} }); return o; }
+function markChangedKeys(d){
+  const now=Date.now(), sig=keySigs(d); d._kts=d._kts||{};
+  Object.keys(sig).forEach(k=>{ if(__keySig[k]!==sig[k]) d._kts[k]=now; });
+  Object.keys(__keySig).forEach(k=>{ if(!(k in sig)) d._kts[k]=now; });
+  __keySig=sig;
+}
+__keySig=keySigs(DB);
 if(!DB.weeklyPlanning) DB.weeklyPlanning = {};
 if(!DB.meetingNotes) DB.meetingNotes = [];
 if(!DB.ideas) DB.ideas = [];
 function save(data=DB,opts={}){
   ensureGroupData(data);
   const touch = opts.touch!==false;
-  if(touch){ data.updatedAt = Date.now(); delete data._fromInitial; }
+  if(touch){ data.updatedAt = Date.now(); delete data._fromInitial; if(data===DB) markChangedKeys(data); }
   try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(data)); }
   catch(e){
     // Navegador sem espaço: encurta transcrições antigas que já estão salvas no Notion.
@@ -817,7 +828,7 @@ function save(data=DB,opts={}){
   }
   if(touch && typeof Cloud!=="undefined") Cloud.schedulePush();
 }
-function esc(s=""){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#994200;"}[m]))}
+function esc(s=""){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
 function badge(level){return `<span class="badge ${level.toLowerCase()}">${esc(level)}</span>`}
 function allLessons(){return [...DB.lessons,...(DB.customLessons||[])]}
 function studentKey(s){return `${s.name}|${s.day}|${s.time}`}
@@ -1838,6 +1849,57 @@ function deleteMeetingNote(id){
 }
 
 /* ================= Sincronização com o Notion (via funções seguras da Vercel) ================= */
+function syncItemKey(x){
+  if(x===null||typeof x!=="object") return "v:"+String(x);
+  if(x.id!=null) return "id:"+x.id;
+  if(x.level&&x.code!=null) return `L:${x.level}|${x.code}`;
+  if(x.name!=null&&x.day!=null) return `S:${x.name}|${x.day}|${x.time||""}`;
+  if(x.name!=null) return "N:"+x.name;
+  if(x.ref!=null) return "R:"+x.ref;
+  return "J:"+JSON.stringify(x);
+}
+function unionMerge(primary,secondary){ // junta os dois lados sem perder nada; em caso de diferença, vale o "primary" (o mais recente)
+  if(Array.isArray(primary)&&Array.isArray(secondary)){
+    const out=deepClone(primary), idx=new Map(out.map((x,i)=>[syncItemKey(x),i]));
+    secondary.forEach(x=>{ const k=syncItemKey(x); if(!idx.has(k)){ out.push(deepClone(x)); idx.set(k,out.length-1); } else { const cur=out[idx.get(k)]; if(cur&&typeof cur==="object"&&x&&typeof x==="object"&&!Array.isArray(cur)) fillBlanks(cur,deepClone(x)); } });
+    return out;
+  }
+  if(primary&&secondary&&typeof primary==="object"&&typeof secondary==="object"&&!Array.isArray(primary)&&!Array.isArray(secondary)){
+    const out=deepClone(primary);
+    Object.keys(secondary).forEach(k=>{ out[k]=(k in out)?unionMerge(out[k],secondary[k]):deepClone(secondary[k]); });
+    return out;
+  }
+  return primary===undefined?deepClone(secondary):deepClone(primary);
+}
+function syncMerge(local,remote,st){
+  // st = {baseLocal, baseSaved, remoteSaved}: quando este aparelho sincronizou pela última vez
+  const out=deepClone(local); out._kts={...(local._kts||{})};
+  const lk=local._kts||{}, rk=remote._kts||{};
+  const first=!st.baseSaved, remoteNew=st.remoteSaved>st.baseSaved;
+  const keys=new Set([...Object.keys(local),...Object.keys(remote)].filter(k=>!SYNC_SKIP.has(k)));
+  let changedLocal=false, conflicts=0;
+  keys.forEach(k=>{
+    const L=local[k], R=remote[k];
+    if(JSON.stringify(L)===JSON.stringify(R)) return;
+    const lt=lk[k]||0, rt=rk[k]||0;
+    const lCh=first||lt>st.baseLocal;
+    if(R===undefined){ return; }                       // só existe aqui → fica e sobe
+    if(L===undefined||(!lCh&&remoteNew)){ out[k]=deepClone(R); out._kts[k]=rt||Date.now(); changedLocal=true; return; } // só o outro aparelho mexeu
+    if(!remoteNew) return;                             // só este aparelho mexeu → sobe
+    const rCh=first||rt>st.baseLocal-120000;
+    if(!rCh) return;
+    conflicts++;                                       // os dois mexeram → junta tudo
+    const m=rt>lt?unionMerge(R,L):unionMerge(L,R);
+    if(JSON.stringify(m)!==JSON.stringify(L)){ out[k]=m; changedLocal=true; }
+    out._kts[k]=Date.now();
+  });
+  return {data:out,changedLocal,conflicts};
+}
+function userIsEditing(){
+  const a=document.activeElement;
+  if(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT"||a.isContentEditable)) return true;
+  return document.getElementById("modalBack")?.classList.contains("show");
+}
 var Cloud = {
   pw: localStorage.getItem("ewd_cloud_pw")||"",
   state:"off", msg:"", lastPing:null,
@@ -1878,8 +1940,55 @@ var Cloud = {
     if(!this.enabled()) return;
     clearTimeout(this.pushTimer);
     this.setState("busy","Alterações pendentes…");
-    this.pushTimer=setTimeout(()=>this.push(),2500);
+    this.pushTimer=setTimeout(()=>this.sync("save"),2500);
   },
+  syncing:false, syncAgain:false, lastSync:0,
+  syncState(){ return {baseLocal:Number(localStorage.getItem("ewd_sync_base_local")||0), baseSaved:Number(localStorage.getItem("ewd_sync_base_saved")||0)}; },
+  setBase(saved){ localStorage.setItem("ewd_sync_base_local",String(Date.now())); localStorage.setItem("ewd_sync_base_saved",String(saved||0)); this.lastSync=Date.now(); },
+  // Sincronização nos dois sentidos: baixa o que o outro aparelho salvou, junta com o que tem aqui e sobe o resultado.
+  async sync(reason){
+    if(!this.enabled()) return;
+    if(this.syncing){ this.syncAgain=true; return; }
+    if(reason!=="save"&&userIsEditing()) return;      // não troca os dados enquanto você digita
+    this.syncing=true; this.setState("busy","Sincronizando…");
+    try{
+      const r=await this.notion("load");
+      const st={...this.syncState(),remoteSaved:Number(r.savedAt||0)};
+      if(!r.data){ const o=await this.notion("save",{data:this.snapshot(),expect:r.savedAt||0}); if(o.conflict){ this.syncing=false; setTimeout(()=>this.sync("save"),500); return; } this.setBase(o.savedAt); this.setState("ok","Salvo no Notion"); }
+      else if(DB._fromInitial){
+        await this.applyRemote(r.data); this.setBase(r.savedAt); this.setState("ok","Dados carregados do Notion");
+      } else {
+        const {data,changedLocal,conflicts}=syncMerge(DB,r.data,st);
+        if(changedLocal){
+          if(reason!=="save"&&userIsEditing()){ this.syncing=false; this.setState("busy","Atualização do outro aparelho aguardando você terminar de digitar"); return; }
+          data.updatedAt=Math.max(Number(DB.updatedAt||0),Number(r.data.updatedAt||0));
+          this.applyMerged(data);
+        }
+        const strip=d=>{ const c={...d}; SYNC_SKIP.forEach(k=>delete c[k]); return JSON.stringify(c); };
+        let saved=r.savedAt;
+        const snap=this.snapshot();
+        if(strip(snap)!==strip(r.data)){
+          const o=await this.notion("save",{data:snap,expect:r.savedAt});
+          if(o.conflict){ this.syncing=false; this.retries=(this.retries||0)+1; if(this.retries<=4){ setTimeout(()=>this.sync("save"),400+Math.random()*800); return; } throw new Error("Outro aparelho está salvando ao mesmo tempo. Tente de novo."); }
+          saved=o.savedAt;
+        }
+        this.retries=0;
+        this.setBase(saved);
+        const t=new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+        this.setState(this.queue.length?"busy":"ok",(changedLocal?"Recebi alterações do outro aparelho · ":"")+"Sincronizado às "+t+(conflicts?` (${conflicts} parte(s) juntadas)`:""));
+      }
+    }catch(e){ this.setState("err",e.message); }
+    this.syncing=false;
+    if(this.syncAgain){ this.syncAgain=false; setTimeout(()=>this.sync("save"),300); }
+  },
+  applyMerged(data){
+    const localNotes=new Map((DB.meetingNotes||[]).map(n=>[n.id,n]));
+    (data.meetingNotes||[]).forEach(n=>{ const l=localNotes.get(n.id); if(l && !n.transcript && l.transcript) n.transcript=l.transcript; });
+    const d=applyCurriculum(ensureGroupData(data));
+    d.weeklyPlanning=d.weeklyPlanning||{}; d.meetingNotes=d.meetingNotes||[]; d.ideas=d.ideas||[];
+    DB=d; save(DB,{touch:false}); __keySig=keySigs(DB); renderAll();
+  },
+  async applyRemote(remote){ const d=deepClone(remote); this.applyMerged(d); },
   async push(){
     if(!this.enabled()) return;
     if(this.pushing){ this.pushAgain=true; return; }
@@ -1901,32 +2010,15 @@ var Cloud = {
     const data=applyCurriculum(ensureGroupData(r.data));
     data.weeklyPlanning=data.weeklyPlanning||{}; data.meetingNotes=data.meetingNotes||[]; data.ideas=data.ideas||[];
     data.updatedAt=remoteTs;
-    DB=data; save(DB,{touch:false}); renderAll();
+    DB=data; save(DB,{touch:false}); __keySig=keySigs(DB); renderAll(); this.setBase(r.savedAt);
     return "pulled";
   },
   async init(){
     if(!this.enabled()){ this.setState("off","Clique para conectar ao Notion"); return; }
-    this.setState("busy","Conectando ao Notion…");
-    try{
-      // Primeiro contato deste aparelho com o Notion: nunca sobrescrever sem perguntar
-      if(!localStorage.getItem("ewd_cloud_synced_v1")){
-        const r=await this.notion("load");
-        if(r.data && !DB._fromInitial && Number(r.data.updatedAt||0)!==Number(DB.updatedAt||0)){
-          const info=d=>`${(d.students||[]).length} turmas · ${(d.records||[]).length} aulas registradas · atualizado em ${d.updatedAt?new Date(Number(d.updatedAt)).toLocaleString("pt-BR"):"—"}`;
-          const useRemote=confirm(`Este aparelho está se conectando ao Notion pela primeira vez.\n\n☁️ No Notion: ${info(r.data)}\n📱 Neste aparelho: ${info(DB)}\n\nOK = usar os dados do Notion neste aparelho (recomendado no celular)\nCancelar = manter os dados deste aparelho e enviá-los ao Notion`);
-          localStorage.setItem("ewd_cloud_synced_v1","1");
-          if(useRemote){ await this.pull(true); this.setState("ok","Dados carregados do Notion"); }
-          else { await this.push(); }
-          this.processQueue(); return;
-        }
-        localStorage.setItem("ewd_cloud_synced_v1","1");
-      }
-      const res=await this.pull(false);
-      if(res==="empty" && DB._fromInitial){ this.setState("err","O Notion ainda está vazio e este navegador só tem a base inicial. Importe seu backup JSON (⬆️ Importar)."); this.processQueue(); return; }
-      if(res==="empty"||res==="local-newer") await this.push();
-      else this.setState("ok", res==="pulled"?"Dados atualizados a partir do Notion":"Sincronizado com o Notion");
-      this.processQueue();
-    }catch(e){ this.setState("err",e.message); }
+    localStorage.setItem("ewd_cloud_synced_v1","1");
+    await this.sync("init");
+    if(DB._fromInitial&&this.state!=="err") this.setState("err","O Notion ainda está vazio e este navegador só tem a base inicial. Importe seu backup JSON (⬆️ Importar).");
+    this.processQueue();
   },
   enqueue(action,payload){
     if(!this.enabled()) return;
@@ -1973,6 +2065,10 @@ var Cloud = {
   }
 };
 setInterval(()=>Cloud.processQueue(),60*1000);
+// busca o que foi salvo no outro aparelho: a cada 30 s com o site aberto e sempre que você volta para a aba
+setInterval(()=>{ if(document.visibilityState==="visible") Cloud.sync("poll"); },30*1000);
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&Date.now()-Cloud.lastSync>5000) Cloud.sync("focus"); });
+window.addEventListener("focus",()=>{ if(Date.now()-Cloud.lastSync>5000) Cloud.sync("focus"); });
 
 function openCloudSettings(){
   showModal(`<div class="modalhead"><div><h2>☁️ Conexão com o Notion</h2><div class="muted">Tudo o que você registra no painel é salvo no Notion: turmas, aulas, reposições, planning e meeting notes com transcrição.</div></div><button class="btn" onclick="closeModal()">Fechar</button></div>
@@ -1983,7 +2079,8 @@ function openCloudSettings(){
     <input id="cloudPw" type="password" value="${esc(Cloud.pw)}" placeholder="Digite a senha do painel" autocomplete="current-password">
     <div class="toolbar" style="margin-top:12px">
       <button class="btn primary" onclick="cloudConnect()">Conectar e testar</button>
-      ${Cloud.enabled()?`<button class="btn" onclick="cloudPullNow()">⬇️ Puxar dados do Notion</button>
+      ${Cloud.enabled()?`<button class="btn primary" onclick="Cloud.sync('manual').then(()=>{document.getElementById('cloudTest').textContent=Cloud.msg})">🔄 Sincronizar agora</button>
+      <button class="btn" onclick="cloudPullNow()">⬇️ Substituir pelo Notion</button>
       <button class="btn" onclick="Cloud.syncAll()">⬆️ Enviar tudo para o Notion</button>
       <button class="btn danger" onclick="cloudDisconnect()">Desconectar este navegador</button>`:""}
     </div>

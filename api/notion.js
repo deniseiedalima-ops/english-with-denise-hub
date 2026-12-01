@@ -19,7 +19,7 @@ async function loadSnapshot() {
   return { data: null, savedAt: 0 };
 }
 
-async function saveSnapshot(data) {
+async function saveSnapshot(data, expect) {
   const json = JSON.stringify(data);
   if (json.length > 1_800_000) throw new Error("Backup grande demais para o Notion. Exporte um backup JSON e limpe transcrições antigas.");
   const stamp = String(Date.now());
@@ -29,10 +29,22 @@ async function saveSnapshot(data) {
     children.push({ object: "block", type: "code", code: { language: "json", caption: L.rt(stamp, 1), rich_text: L.rt(json.slice(i, i + perBlock), 100) } });
   }
   const before = await L.listChildren(IDS.snapshot);
+  if (expect != null) {
+    // Só grava se ninguém salvou depois da cópia que este aparelho leu (evita um aparelho apagar o que o outro acabou de salvar)
+    const stamps = before.filter((b) => b.type === "code").map((b) => Number((b.code.caption || []).map((x) => x.plain_text).join("") || 0));
+    const current = stamps.length ? Math.max(...stamps) : 0;
+    if (current !== Number(expect)) return { conflict: true, savedAt: current };
+  }
   await L.appendChildren(IDS.snapshot, children);
   // Remove previous copies only after the new one is written.
   for (const b of before) {
     if (b.type === "code") await notion(`/blocks/${b.id}`, "DELETE").catch(() => {});
+  }
+  if (expect != null) {
+    // Outro aparelho gravou ao mesmo tempo? Avisa para este aparelho juntar de novo.
+    const after = await L.listChildren(IDS.snapshot);
+    const newer = after.some((b) => b.type === "code" && Number((b.code.caption || []).map((x) => x.plain_text).join("") || 0) > Number(stamp));
+    if (newer) return { conflict: true, savedAt: Number(stamp) };
   }
   return { savedAt: Number(stamp), bytes: json.length };
 }
@@ -253,7 +265,7 @@ async function ping() {
   return { ok: true, page: p.url, transcription: !!process.env.OPENAI_API_KEY };
 }
 
-const ACTIONS = { ping, load: loadSnapshot, save: ({ data }) => saveSnapshot(data), upsertStudent, upsertRecord, saveMeeting, deleteMeeting, publishReport, unpublishReport, upsertProject, upsertPost, deleteItem };
+const ACTIONS = { ping, load: loadSnapshot, save: ({ data, expect }) => saveSnapshot(data, expect), upsertStudent, upsertRecord, saveMeeting, deleteMeeting, publishReport, unpublishReport, upsertProject, upsertPost, deleteItem };
 
 module.exports = async (req, res) => {
   if (!L.checkAuth(req, res)) return;
