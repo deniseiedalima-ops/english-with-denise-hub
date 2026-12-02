@@ -2873,15 +2873,15 @@ const SITE_PRODUCTS=[
 const SITE_FONTS=[["nunito","Nunito","Nunito"],["quicksand","Quicksand","Quicksand"],["fredoka","Fredoka","Fredoka"],["varela","Varela Round","Varela Round"],["mplus","M PLUS Rounded 1c","M PLUS Rounded"]];
 const SITE_DEFAULT_SECTIONS=[{id:"sec_products",kind:"products",visible:true},{id:"sec_testimonials",kind:"testimonials",visible:true},{id:"sec_contact",kind:"contact",visible:true,title:"Fale comigo",sub:"Me chama em qualquer um desses canais 💜"}];
 const SECTION_KINDS={enroll:"📝 Pré-inscrição",feature:"✨ Produto em destaque",products:"🛍️ Produtos",testimonials:"🎥 Depoimentos",contact:"💬 Fale comigo (contatos)",text:"📝 Texto",links:"🔗 Lista de links",message:"📣 Mensagem em destaque"};
-function enrollDefault(){ return {id:"sec_enroll",kind:"enroll",visible:true,brand:"English with Denise",label:"PRÉ-INSCRIÇÃO",title:"vagas abertas para o",titleEm:"1º semestre",startLabel:"começando em",startHi:"janeiro de 2027",slotsTitle:"Horários disponíveis",
-  slots:[{id:"s1",day:"Segunda-feira",time:"12h–13h",note:"nova turma"},{id:"s2",day:"Quarta-feira",time:"11h–12h",note:"nova turma"},{id:"s3",day:"Quinta-feira",time:"15h–16h",note:"nova turma"}],
+function enrollDefault(){ return {id:"sec_enroll",kind:"enroll",visible:true,brand:"English with Denise",label:"PRÉ-INSCRIÇÃO",title:"vagas abertas para o",titleEm:"1º semestre",startLabel:"começando em",startHi:"janeiro de 2027",slotsTitle:"Sugestão de horários",
+  slots:[{id:"s1",day:"Segunda-feira",time:"12h–13h",note:""},{id:"s2",day:"Quarta-feira",time:"11h–12h",note:""},{id:"s3",day:"Quinta-feira",time:"15h–16h",note:""}],
   photo:"/pre-foto.jpg",caption:"see you in class?",showInfo:true,showPass:true,
   passLabel:"YOUR CLASS PASS",passTitle:"tudo o que o seu",passTitleEm:"pass",passTitle2:"inclui",passName:"English with Denise · Class pass 2027",
   passRows:[{id:"r1",k:"Onde",v:"online, ao vivo"},{id:"r2",k:"Quando",v:"1 aula por semana"},{id:"r3",k:"Duração",v:"1 hora"},{id:"r4",k:"Turma",v:"2 a 4 alunos"},{id:"r5",k:"Material",v:"gratuito"},{id:"r6",k:"App",v:"app de estudos"},{id:"r7",k:"Culture Club",v:"2 sessões gratuitas/mês*",hi:true},{id:"r8",k:"Open Doors",v:"cupom em todos",hi:true}],
   passNote:"*sessões extras sujeitas à venda, caso queira mais.",passCur:"R$",passPrice:"295",passUnit:"por aluno / mês",passHand:"faz sentido pra você?",
   info:"Turminhas de 2 a 4 alunos, no máximo\nAulas online e ao vivo, 1x por semana (1h)\nMaterial e app de estudos (Beaky) inclusos\n2 sessões de Culture Club por mês + cupom nos Open Doors",
-  price:"R$ 295 por aluno/mês",ctaLabel:"fazer minha pré-inscrição",ctaHint:"Toque num horário ou no botão: você fala direto comigo no WhatsApp.",formUrl:"",
-  waMsg:"Oi, Denise! Quero fazer minha pré-inscrição para o 1º semestre de 2027 ✨",slotMsg:"Oi, Denise! Quero fazer minha pré-inscrição na turma de {dia}, {horario} ✨",motto:"Dedication · Hard work · Culture"}; }
+  price:"R$ 295 por aluno/mês",ctaLabel:"fazer minha pré-inscrição",ctaHint:"Os horários são sugestões — depois da pré-inscrição eu confirmo a turma com você pelo WhatsApp.",formUrl:"",
+  waMsg:"Oi, Denise! Quero fazer minha pré-inscrição para o 1º semestre de 2027 ✨",slotMsg:"Oi, Denise! Quero fazer minha pré-inscrição. O horário de {dia}, {horario}, seria ótimo pra mim ✨",motto:"Dedication · Hard work · Culture"}; }
 function featureDefaults(){ return [
   {id:"sec_culture",kind:"feature",visible:false,tone:"lilas",kicker:"Novo em 2027",title:"Culture Club",tagline:"Séries, filmes, livros e desenhos em inglês — com hora marcada para conversar sobre eles.",
    body:"Encontros organizados, em horários variados, alternando séries, filmes, livros e desenhos. Para quem ama cultura em inglês, mas não tem tempo (ou disciplina) de assistir sem hora marcada.",
@@ -2897,6 +2897,15 @@ function ensureSite(){
     DB.site.popupMigrated=true; save();
   }
   if(DB.site && !Array.isArray(DB.site.sections)){ DB.site.sections=SITE_DEFAULT_SECTIONS.map(x=>({...x})); DB.site.contactTop=false; save(); }
+  if(DB.site && Array.isArray(DB.site.sections) && !DB.site.slotsSuggestV1){
+    (DB.site.sections||[]).filter(x=>x.kind==="enroll").forEach(e=>{
+      if(!e.slotsTitle||e.slotsTitle==="Horários disponíveis") e.slotsTitle="Sugestão de horários";
+      if(e.slotMsg==="Oi, Denise! Quero fazer minha pré-inscrição na turma de {dia}, {horario} ✨") e.slotMsg="Oi, Denise! Quero fazer minha pré-inscrição. O horário de {dia}, {horario}, seria ótimo pra mim ✨";
+      if(e.ctaHint==="Toque num horário ou no botão: você fala direto comigo no WhatsApp.") e.ctaHint="Os horários são sugestões — depois da pré-inscrição eu confirmo a turma com você pelo WhatsApp.";
+      (e.slots||[]).forEach(t=>{ if(t.note==="nova turma") t.note=""; });
+    });
+    DB.site.slotsSuggestV1=true; save();
+  }
   if(DB.site && Array.isArray(DB.site.sections) && DB.site.enrollV1 && !DB.site.passV1){
     const e=DB.site.sections.find(x=>x.kind==="enroll"); const d=enrollDefault();
     if(e) Object.keys(d).filter(k=>k.startsWith("pass")||k==="showPass").forEach(k=>{ if(e[k]===undefined) e[k]=deepClone(d[k]); });
@@ -3152,6 +3161,7 @@ function openSiteSection(id){
     ${F("Etiqueta","label","PRÉ-INSCRIÇÃO")}${F("Marca (linha do topo)","brand","English with Denise")}
     ${F("Título","title","vagas abertas para o")}${F("Título em itálico","titleEm","1º semestre")}
     ${F("Começando em (texto)","startLabel","começando em")}${F("Destaque laranja","startHi","janeiro de 2027")}
+    ${F("Título da lista de horários","slotsTitle","Sugestão de horários",true)}
     <div class="full"><label>🕒 Horários</label>${(x.slots||[]).map(t=>`<div class="site-item-row" style="margin-bottom:6px"><input value="${esc(t.day||"")}" placeholder="Segunda-feira" oninput="enrollSlot('${id}','${t.id}','day',this.value)"><input value="${esc(t.time||"")}" placeholder="12h–13h" style="max-width:120px" oninput="enrollSlot('${id}','${t.id}','time',this.value)"><input value="${esc(t.note||"")}" placeholder="nova turma" style="max-width:140px" oninput="enrollSlot('${id}','${t.id}','note',this.value)"><button class="btn small danger" onclick="enrollSlot('${id}','${t.id}','del')">✕</button></div>`).join("")}<button class="btn small" onclick="enrollSlot('${id}',null,'add')">+ Horário</button></div>
     <div class="full"><label>📷 Foto da polaroid</label><div class="toolbar" style="align-items:center">${x.photo?`<img src="${esc(x.photo)}" style="width:70px;height:78px;object-fit:cover;filter:grayscale(1);border:6px solid #f3f0ea;box-shadow:0 4px 10px #0002">`:""}<label class="btn small" style="margin:0">Trocar foto<input type="file" accept="image/*" style="display:none" onchange="siteImage(this,'sec:${id}','',520)"></label>${x.photo?`<button class="btn small" onclick="secSet('${id}','photo','');openSiteSection('${id}')">Remover</button>`:""}</div></div>
     ${F("Legenda da polaroid","caption","see you in class?",true)}

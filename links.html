@@ -313,7 +313,7 @@ function enrollHTML(x){
     <h2 class="en-title">${esc(x.title||"")}${x.titleEm?`<br><em>${esc(x.titleEm)}</em>`:""}</h2>
     ${x.startLabel||x.startHi?`<div class="en-start">${esc(x.startLabel||"")} ${x.startHi?`<mark>${esc(x.startHi)}</mark>`:""}</div>`:""}
     <div class="en-grid">
-      <div class="en-slots">${slots.length?`<div class="en-sh">${esc(x.slotsTitle||"Horários disponíveis")}</div>`:""}
+      <div class="en-slots">${slots.length?`<div class="en-sh">${esc(x.slotsTitle||"Sugestão de horários")}</div>`:""}
         ${slots.map(t=>{const u=safeUrl(t.url);return `<${u?`a href="${esc(u)}" target="_blank" rel="noopener"`:"div"} class="en-slot"><div><div class="en-day">${esc(t.day||"")}</div>${t.note?`<span class="en-note">✦ ${esc(t.note)}</span>`:""}</div><div class="en-time">${esc(t.time||"")}</div>${u?`<span class="en-go">→</span>`:""}</${u?"a":"div"}>`;}).join("")}
       </div>
       ${x.photo?`<figure class="polaroid"><img src="${esc(x.photo)}" alt="" loading="lazy">${x.caption?`<figcaption>${esc(x.caption)}</figcaption>`:"<figcaption>&nbsp;</figcaption>"}</figure>`:""}
