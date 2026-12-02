@@ -2060,7 +2060,7 @@ var Cloud = {
     (DB.meetingNotes||[]).filter(n=>!n.notionUrl).forEach(n=>this.queue.push({action:"saveMeeting",payload:deepClone({meeting:n}),tries:0}));
     (DB.projects||[]).forEach(p=>this.queue.push({action:"upsertProject",payload:deepClone({project:p}),tries:0}));
     (DB.ideas||[]).forEach(i=>this.queue.push({action:"upsertPost",payload:deepClone({post:i}),tries:0}));
-    this.persistQueue(); this.push(); this.processQueue();
+    this.persistQueue(); this.sync("save"); this.processQueue();
     alert(`${this.queue.length} item(ns) na fila para o Notion. Pode continuar usando o painel enquanto envia.`);
   }
 };
@@ -2872,7 +2872,23 @@ const SITE_PRODUCTS=[
 ];
 const SITE_FONTS=[["nunito","Nunito","Nunito"],["quicksand","Quicksand","Quicksand"],["fredoka","Fredoka","Fredoka"],["varela","Varela Round","Varela Round"],["mplus","M PLUS Rounded 1c","M PLUS Rounded"]];
 const SITE_DEFAULT_SECTIONS=[{id:"sec_products",kind:"products",visible:true},{id:"sec_testimonials",kind:"testimonials",visible:true},{id:"sec_contact",kind:"contact",visible:true,title:"Fale comigo",sub:"Me chama em qualquer um desses canais 💜"}];
-const SECTION_KINDS={products:"🛍️ Produtos",testimonials:"🎥 Depoimentos",contact:"💬 Fale comigo (contatos)",text:"📝 Texto",links:"🔗 Lista de links",message:"📣 Mensagem em destaque"};
+const SECTION_KINDS={enroll:"📝 Pré-inscrição",feature:"✨ Produto em destaque",products:"🛍️ Produtos",testimonials:"🎥 Depoimentos",contact:"💬 Fale comigo (contatos)",text:"📝 Texto",links:"🔗 Lista de links",message:"📣 Mensagem em destaque"};
+function enrollDefault(){ return {id:"sec_enroll",kind:"enroll",visible:true,brand:"English with Denise",label:"PRÉ-INSCRIÇÃO",title:"vagas abertas para o",titleEm:"1º semestre",startLabel:"começando em",startHi:"janeiro de 2027",slotsTitle:"Horários disponíveis",
+  slots:[{id:"s1",day:"Segunda-feira",time:"12h–13h",note:"nova turma"},{id:"s2",day:"Quarta-feira",time:"11h–12h",note:"nova turma"},{id:"s3",day:"Quinta-feira",time:"15h–16h",note:"nova turma"}],
+  photo:"/pre-foto.jpg",caption:"see you in class?",showInfo:true,showPass:true,
+  passLabel:"YOUR CLASS PASS",passTitle:"tudo o que o seu",passTitleEm:"pass",passTitle2:"inclui",passName:"English with Denise · Class pass 2027",
+  passRows:[{id:"r1",k:"Onde",v:"online, ao vivo"},{id:"r2",k:"Quando",v:"1 aula por semana"},{id:"r3",k:"Duração",v:"1 hora"},{id:"r4",k:"Turma",v:"2 a 4 alunos"},{id:"r5",k:"Material",v:"gratuito"},{id:"r6",k:"App",v:"app de estudos"},{id:"r7",k:"Culture Club",v:"2 sessões gratuitas/mês*",hi:true},{id:"r8",k:"Open Doors",v:"cupom em todos",hi:true}],
+  passNote:"*sessões extras sujeitas à venda, caso queira mais.",passCur:"R$",passPrice:"295",passUnit:"por aluno / mês",passHand:"faz sentido pra você?",
+  info:"Turminhas de 2 a 4 alunos, no máximo\nAulas online e ao vivo, 1x por semana (1h)\nMaterial e app de estudos (Beaky) inclusos\n2 sessões de Culture Club por mês + cupom nos Open Doors",
+  price:"R$ 295 por aluno/mês",ctaLabel:"fazer minha pré-inscrição",ctaHint:"Toque num horário ou no botão: você fala direto comigo no WhatsApp.",formUrl:"",
+  waMsg:"Oi, Denise! Quero fazer minha pré-inscrição para o 1º semestre de 2027 ✨",slotMsg:"Oi, Denise! Quero fazer minha pré-inscrição na turma de {dia}, {horario} ✨",motto:"Dedication · Hard work · Culture"}; }
+function featureDefaults(){ return [
+  {id:"sec_culture",kind:"feature",visible:false,tone:"lilas",kicker:"Novo em 2027",title:"Culture Club",tagline:"Séries, filmes, livros e desenhos em inglês — com hora marcada para conversar sobre eles.",
+   body:"Encontros organizados, em horários variados, alternando séries, filmes, livros e desenhos. Para quem ama cultura em inglês, mas não tem tempo (ou disciplina) de assistir sem hora marcada.",
+   bullets:"Séries, filmes, livros e desenhos alternados\nHorários variados ao longo do mês\nAberto a alunos e não alunos",badge:"Alunos EWD: 2 sessões grátis por mês",btnLabel:"Quero participar",btnUrl:""},
+  {id:"sec_opendoors",kind:"feature",visible:false,tone:"laranja",kicker:"Novo em 2027",title:"Open Doors",tagline:"Conversas com pessoas que abriram portas com o inglês.",
+   body:"Encontros com quem alavancou a carreira, trabalha remoto, fez intercâmbio ou vive em outro país — para você ouvir de perto como foi e o que o inglês mudou.",
+   bullets:"Convidados com histórias reais\nCarreira, trabalho remoto, intercâmbio e vida fora\nAberto a todos os públicos",badge:"Alunos EWD têm cupom de desconto",btnLabel:"Quero participar",btnUrl:""}]; }
 function ensureSite(){
   if(DB.site && !DB.site.popupMigrated){
     const g=(DB.site.products||[]).find(p=>p.id==="p_guided");
@@ -2881,6 +2897,15 @@ function ensureSite(){
     DB.site.popupMigrated=true; save();
   }
   if(DB.site && !Array.isArray(DB.site.sections)){ DB.site.sections=SITE_DEFAULT_SECTIONS.map(x=>({...x})); DB.site.contactTop=false; save(); }
+  if(DB.site && Array.isArray(DB.site.sections) && DB.site.enrollV1 && !DB.site.passV1){
+    const e=DB.site.sections.find(x=>x.kind==="enroll"); const d=enrollDefault();
+    if(e) Object.keys(d).filter(k=>k.startsWith("pass")||k==="showPass").forEach(k=>{ if(e[k]===undefined) e[k]=deepClone(d[k]); });
+    DB.site.passV1=true; save();
+  }
+  if(DB.site && Array.isArray(DB.site.sections) && !DB.site.enrollV1){
+    DB.site.sections=DB.site.sections.filter(x=>x.id!=="sec_enroll"&&x.id!=="sec_culture"&&x.id!=="sec_opendoors");
+    DB.site.sections.unshift(enrollDefault(),...featureDefaults()); DB.site.enrollV1=true; DB.site.passV1=true; save();
+  }
   if(DB.site && DB.site.productsVersion!==2){ DB.site.products=SITE_PRODUCTS.map(p=>({...p})); DB.site.productsVersion=2; save(); }
   if(DB.site){
     // Preenche os depoimentos se a página já existia com os campos vazios.
@@ -2927,6 +2952,15 @@ function sitePublicData(){
   s.links.forEach(l=>l.url=fixWa(l.url));
   s.products.forEach(p=>{ p.url=fixWa(p.url); (p.popupLinks||[]).forEach(x=>x.url=fixWa(x.url)); });
   const w=DB.site.links.find(l=>l.type==="whatsapp"&&l.url&&l.visible!==false);
+  const waBase=w?fixWa(siteLinkUrl({...w,message:""}).split("?")[0]):"";
+  (s.sections||[]).forEach(x=>{
+    if(x.kind==="enroll"){
+      const form=String(x.formUrl||"").trim();
+      x.ctaUrl=form||(waBase?waBase+"?text="+encodeURIComponent(x.waMsg||"Oi, Denise! Quero fazer minha pré-inscrição ✨"):"");
+      (x.slots||[]).forEach(t=>{ t.url=form||(waBase?waBase+"?text="+encodeURIComponent(String(x.slotMsg||"").replace(/\{dia\}/g,(t.day||"").toLowerCase()).replace(/\{horario\}/g,t.time||"")):""); });
+    }
+    if(x.kind==="feature"&&!String(x.btnUrl||"").trim()&&waBase) x.btnUrl=waBase+"?text="+encodeURIComponent(`Oi, Denise! Quero saber mais sobre o ${x.title} ✨`);
+  });
   if(w){ const base=siteLinkUrl({...w,message:""}).split("?")[0];
     s.products.forEach(p=>{ if(!p.url) p.url=base+"?text="+encodeURIComponent(`Oi Denise! Quero saber mais sobre: ${p.title}`); }); }
   return s;
@@ -2940,7 +2974,7 @@ function siteUrl(){ return location.origin.startsWith("http") ? location.origin+
 function copySiteUrl(){ const u=siteUrl(); navigator.clipboard.writeText(u).then(()=>alert("Link copiado: "+u)).catch(()=>prompt("Copie o link:",u)); }
 async function sitePublishNow(){
   if(!Cloud.enabled()){ alert("Conecte o Notion (☁️ no topo) para publicar a página."); openCloudSettings(); return; }
-  clearTimeout(Cloud.pushTimer); await Cloud.push();
+  clearTimeout(Cloud.pushTimer); await Cloud.sync("save");
   alert(Cloud.state==="err" ? "Não foi possível publicar: "+Cloud.msg : "Publicado! A página atualiza em até 1 minuto.");
 }
 
@@ -2953,6 +2987,7 @@ function siteImage(input,target,id,maxW){
       c.width=Math.round(img.width*scale); c.height=Math.round(img.height*scale);
       c.getContext("2d").drawImage(img,0,0,c.width,c.height);
       const data=c.toDataURL("image/jpeg",.78);
+      if(target.startsWith("sec:")){ const sid=target.slice(4); secSet(sid,"photo",data); openSiteSection(sid); return; }
       if(target==="photo") siteSet("photo",data); else siteListSet("products",id,"image",data);
       if(target==="photo") renderSite(); else openSiteProduct(id);
     }; img.src=fr.result; };
@@ -2997,10 +3032,10 @@ function renderSite(){
       <div class="card"><h3 style="margin:0 0 4px">🧩 Seções da página</h3>
         <div class="muted small" style="margin-bottom:10px">A ordem aqui é a ordem na página. Crie blocos novos quando quiser.</div>
         ${s.sections.map((x,k)=>`<div class="prod-row ${x.visible===false?"off":""}" onclick="openSiteSection('${x.id}')">
-          <div class="main" style="flex:1;min-width:0"><b>${esc(SECTION_KINDS[x.kind]||x.kind)}</b>${["text","links","message"].includes(x.kind)||x.kind==="contact"?`<div class="meta">${esc(x.title||"(sem título)")}</div>`:""}</div>
+          <div class="main" style="flex:1;min-width:0"><b>${esc(SECTION_KINDS[x.kind]||x.kind)}</b>${["text","links","message","feature"].includes(x.kind)||x.kind==="contact"?`<div class="meta">${esc(x.title||"(sem título)")}${x.visible===false?" · oculta":""}</div>`:x.kind==="enroll"?`<div class="meta">${esc([x.titleEm,x.startHi].filter(Boolean).join(" · "))} · ${(x.slots||[]).length} horário(s)</div>`:""}</div>
           <div class="mini-actions" onclick="event.stopPropagation()"><button class="btn small" onclick="siteMove('sections','${x.id}',-1)" ${k?"":"disabled"}>↑</button><button class="btn small" onclick="siteMove('sections','${x.id}',1)" ${k<s.sections.length-1?"":"disabled"}>↓</button><button class="btn small" title="${x.visible===false?"Mostrar":"Ocultar"}" onclick="siteListSet('sections','${x.id}','visible',${x.visible===false});renderSite()">${x.visible===false?"🙈":"👁️"}</button>${["text","links","message"].includes(x.kind)?`<button class="btn small danger" onclick="siteRemove('sections','${x.id}')">✕</button>`:""}</div>
         </div>`).join("")}
-        <div class="toolbar" style="margin-top:6px"><button class="btn small" onclick="siteAddSection('text')">+ Texto</button><button class="btn small" onclick="siteAddSection('links')">+ Lista de links</button><button class="btn small" onclick="siteAddSection('message')">+ Mensagem em destaque</button></div>
+        <div class="toolbar" style="margin-top:6px"><button class="btn small" onclick="siteAddSection('text')">+ Texto</button><button class="btn small" onclick="siteAddSection('links')">+ Lista de links</button><button class="btn small" onclick="siteAddSection('message')">+ Mensagem em destaque</button><button class="btn small" onclick="siteAddSection('enroll')">+ Pré-inscrição</button><button class="btn small" onclick="siteAddSection('feature')">+ Produto em destaque</button></div>
       </div>
 
       <div class="card"><div class="toolbar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🔗 Botões de contato</h3><button class="btn small" onclick="siteAddLink()">+ Botão</button></div>
@@ -3051,12 +3086,26 @@ function siteAddSection(kind){
   const base={id:"sec_"+Date.now(),kind,visible:true};
   if(kind==="text") Object.assign(base,{title:"Novo texto",sub:"",body:"",align:"left"});
   if(kind==="links") Object.assign(base,{title:"Links úteis",sub:"",items:[{id:"i"+Date.now(),label:"",url:""}]});
+  if(kind==="enroll"){ Object.assign(base,enrollDefault(),{id:base.id}); DB.site.sections.unshift(base); siteChanged(true); openSiteSection(base.id); return; }
+  if(kind==="feature") Object.assign(base,{tone:"lilas",kicker:"Novo",title:"Novo produto",tagline:"",body:"",bullets:"",badge:"",btnLabel:"Quero participar",btnUrl:""});
   if(kind==="message") Object.assign(base,{emoji:"📣",title:"Inscrições abertas!",body:"",tone:"lilas",btnLabel:"",btnUrl:""});
   const cIdx=DB.site.sections.findIndex(x=>x.kind==="contact");
   if(cIdx>=0) DB.site.sections.splice(cIdx,0,base); else DB.site.sections.push(base);
   siteChanged(true); openSiteSection(base.id);
 }
 function secSet(id,field,value){ siteListSet("sections",id,field,value); }
+function passRow(id,rid,field,value){
+  const x=DB.site.sections.find(y=>y.id===id); if(!x) return; x.passRows=x.passRows||[];
+  if(field==="add"){ x.passRows.push({id:"r"+Date.now(),k:"",v:""}); siteChanged(false); openSiteSection(id); return; }
+  if(field==="del"){ x.passRows=x.passRows.filter(r=>r.id!==rid); siteChanged(false); openSiteSection(id); return; }
+  const r=x.passRows.find(r=>r.id===rid); if(r){ r[field]=value; siteChanged(false); }
+}
+function enrollSlot(id,sid,field,value){
+  const x=DB.site.sections.find(y=>y.id===id); if(!x) return; x.slots=x.slots||[];
+  if(field==="add"){ x.slots.push({id:"s"+Date.now(),day:"",time:"",note:"nova turma"}); siteChanged(false); openSiteSection(id); return; }
+  if(field==="del"){ x.slots=x.slots.filter(t=>t.id!==sid); siteChanged(false); openSiteSection(id); return; }
+  const t=x.slots.find(t=>t.id===sid); if(t){ t[field]=value; siteChanged(false); }
+}
 function secItem(id,iid,field,value){
   const x=DB.site.sections.find(y=>y.id===id); if(!x) return; x.items=x.items||[];
   if(field==="add"){ x.items.push({id:"i"+Date.now(),label:"",url:""}); siteChanged(false); openSiteSection(id); return; }
@@ -3077,8 +3126,36 @@ function openSiteSection(id){
     <div class="full"><label>Título</label><input value="${esc(x.title||"")}" oninput="secSet('${id}','title',this.value)" placeholder="Ex.: Inscrições abertas para o 30-Day Challenge!"></div>
     <div class="full"><label>Mensagem</label><textarea rows="4" oninput="secSet('${id}','body',this.value)" placeholder="Um aviso, novidade ou recado para quem visita a página.">${esc(x.body||"")}</textarea></div>
     <div><label>Botão (opcional)</label><input value="${esc(x.btnLabel||"")}" placeholder="Quero participar" oninput="secSet('${id}','btnLabel',this.value)"></div><div><label>Link do botão</label><input value="${esc(x.btnUrl||"")}" placeholder="https://..." oninput="secSet('${id}','btnUrl',this.value)"></div></div>`;
-  showModal(`<div class="modalhead"><div><h2>${esc(SECTION_KINDS[x.kind])}</h2><div class="muted small">Aparece na página na posição definida em “Seções da página”.</div></div><button class="btn" onclick="closeModal()">Concluir</button></div>${body}
-    <div class="toolbar" style="justify-content:space-between;margin-top:16px">${["text","links","message"].includes(x.kind)?`<button class="btn danger" onclick="closeModal();siteRemove('sections','${id}')">Excluir seção</button>`:"<span></span>"}<button class="btn primary" onclick="closeModal()">Concluir</button></div>`);
+  const F=(lab,f,ph="",full=false)=>`<div class="${full?"full":""}"><label>${lab}</label><input value="${esc(x[f]||"")}" placeholder="${esc(ph)}" oninput="secSet('${id}','${f}',this.value)"></div>`;
+  const T=(lab,f,rows=3,ph="")=>`<div class="full"><label>${lab}</label><textarea rows="${rows}" placeholder="${esc(ph)}" oninput="secSet('${id}','${f}',this.value)">${esc(x[f]||"")}</textarea></div>`;
+  if(x.kind==="enroll") body=`<div class="formgrid">
+    ${F("Etiqueta","label","PRÉ-INSCRIÇÃO")}${F("Marca (linha do topo)","brand","English with Denise")}
+    ${F("Título","title","vagas abertas para o")}${F("Título em itálico","titleEm","1º semestre")}
+    ${F("Começando em (texto)","startLabel","começando em")}${F("Destaque laranja","startHi","janeiro de 2027")}
+    <div class="full"><label>🕒 Horários</label>${(x.slots||[]).map(t=>`<div class="site-item-row" style="margin-bottom:6px"><input value="${esc(t.day||"")}" placeholder="Segunda-feira" oninput="enrollSlot('${id}','${t.id}','day',this.value)"><input value="${esc(t.time||"")}" placeholder="12h–13h" style="max-width:120px" oninput="enrollSlot('${id}','${t.id}','time',this.value)"><input value="${esc(t.note||"")}" placeholder="nova turma" style="max-width:140px" oninput="enrollSlot('${id}','${t.id}','note',this.value)"><button class="btn small danger" onclick="enrollSlot('${id}','${t.id}','del')">✕</button></div>`).join("")}<button class="btn small" onclick="enrollSlot('${id}',null,'add')">+ Horário</button></div>
+    <div class="full"><label>📷 Foto da polaroid</label><div class="toolbar" style="align-items:center">${x.photo?`<img src="${esc(x.photo)}" style="width:70px;height:78px;object-fit:cover;filter:grayscale(1);border:6px solid #f3f0ea;box-shadow:0 4px 10px #0002">`:""}<label class="btn small" style="margin:0">Trocar foto<input type="file" accept="image/*" style="display:none" onchange="siteImage(this,'sec:${id}','',520)"></label>${x.photo?`<button class="btn small" onclick="secSet('${id}','photo','');openSiteSection('${id}')">Remover</button>`:""}</div></div>
+    ${F("Legenda da polaroid","caption","see you in class?",true)}
+    <div class="full"><label class="homework-check"><input type="checkbox" ${x.showPass?"checked":""} onchange="secSet('${id}','showPass',this.checked);openSiteSection('${id}')"><span>🎟️ Mostrar o Class Pass (ingresso com o que está incluso e o valor)</span></label></div>
+    ${x.showPass?`${F("Etiqueta do pass","passLabel","YOUR CLASS PASS")}${F("Nome no ingresso","passName","English with Denise · Class pass 2027")}
+    ${F("Título","passTitle","tudo o que o seu")}${F("Palavra em itálico","passTitleEm","pass")}${F("Fim do título","passTitle2","inclui")}${F("Frase à mão no final","passHand","faz sentido pra você?")}
+    <div class="full"><label>Linhas do ingresso (marque ★ para destacar em laranja)</label>${(x.passRows||[]).map(r=>`<div class="site-item-row" style="margin-bottom:6px"><input value="${esc(r.k||"")}" placeholder="Onde" style="max-width:160px" oninput="passRow('${id}','${r.id}','k',this.value)"><input value="${esc(r.v||"")}" placeholder="online, ao vivo" oninput="passRow('${id}','${r.id}','v',this.value)"><label class="btn small" style="margin:0" title="Destacar"><input type="checkbox" style="width:auto" ${r.hi?"checked":""} onchange="passRow('${id}','${r.id}','hi',this.checked)"> ★</label><button class="btn small danger" onclick="passRow('${id}','${r.id}','del')">✕</button></div>`).join("")}<button class="btn small" onclick="passRow('${id}',null,'add')">+ Linha</button></div>
+    ${F("Moeda","passCur","R$")}${F("Valor","passPrice","295")}${F("Abaixo do valor","passUnit","por aluno / mês")}${F("Observação (rodapé do ingresso)","passNote","",true)}`
+    :`<div class="full"><label class="homework-check"><input type="checkbox" ${x.showInfo?"checked":""} onchange="secSet('${id}','showInfo',this.checked)"><span>Mostrar detalhes e valor em lista simples</span></label></div>
+    ${T("Detalhes (um por linha)","info",4)}${F("Valor","price","R$ 295 por aluno/mês",true)}`}
+    ${F("Texto do botão","ctaLabel","fazer minha pré-inscrição")}${F("Frase abaixo do botão","ctaHint","")}
+    ${F("Link de formulário (opcional — se vazio, vai para o seu WhatsApp)","formUrl","https://forms.gle/...",true)}
+    ${T("Mensagem pronta do botão (WhatsApp)","waMsg",2)}${T("Mensagem pronta de cada horário — use {dia} e {horario}","slotMsg",2)}
+    ${F("Frase do rodapé","motto","Dedication · Hard work · Culture",true)}
+  </div>`;
+  if(x.kind==="feature") body=`<div class="formgrid">
+    <div class="full"><label>Cor</label><div class="swatches">${[["lilas","#7a5fa6"],["laranja","#c4661a"],["verde","#2f8a5f"],["rosa","#b8326b"],["amarelo","#d4a91a"]].map(([k,c])=>`<button class="sw ${(x.tone||"lilas")===k?"on":""}" style="background:${c}" title="${k}" onclick="secSet('${id}','tone','${k}');openSiteSection('${id}')"></button>`).join("")}</div></div>
+    ${F("Linha pequena de cima","kicker","Novo em 2027")}${F("Nome do produto","title","Culture Club")}
+    ${F("Frase de destaque (itálico)","tagline","",true)}${T("Descrição","body",4)}
+    ${T("Itens com estrelinha (um por linha)","bullets",4)}${F("Selo (ex.: vantagem para alunos)","badge","",true)}
+    ${F("Texto do botão","btnLabel","Quero participar")}${F("Link do botão (vazio = seu WhatsApp)","btnUrl","https://...")}
+  </div>`;
+  showModal(`<div class="modalhead"><div><h2>${esc(SECTION_KINDS[x.kind])}</h2><div class="muted small">Aparece na página na posição definida em “Seções da página”.${x.visible===false?" <b>Esta seção está oculta</b> — use o 👁️ na lista para mostrar.":""}</div></div><button class="btn" onclick="closeModal()">Concluir</button></div>${body}
+    <div class="toolbar" style="justify-content:space-between;margin-top:16px">${["text","links","message","enroll","feature"].includes(x.kind)?`<button class="btn danger" onclick="closeModal();siteRemove('sections','${id}')">Excluir seção</button>`:"<span></span>"}<button class="btn primary" onclick="closeModal()">Concluir</button></div>`);
   window.__onModalClose=()=>renderSite();
 }
 function siteNewProduct(){

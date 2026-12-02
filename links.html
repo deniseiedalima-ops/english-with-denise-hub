@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link id="fontLink" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Special+Elite&family=Caveat:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{--font:"Nunito",system-ui,sans-serif;--hw:800;--bg:#ffffff;--card:#fffefa;--ink:#2f2a3a;--muted:#857d8f;--line:#ece5df;--accent:#7a5fa6;--accent2:#e8821e;--soft:#f0eaf7;--shadow:0 14px 40px rgba(60,42,80,.09)}
 *{box-sizing:border-box}
@@ -123,6 +124,71 @@ h2{font-family:var(--font);font-weight:var(--hw);font-size:30px;margin:0;letter-
 .pop-link:hover{transform:translateY(-1px);border-color:var(--c)}
 .pop-link.first{background:var(--c);color:#fff;border-color:var(--c)}
 button.cta{border:0;cursor:pointer;font-family:var(--font)}
+/* Pré-inscrição (estilo do post) */
+.enroll .en-card{--paper:#e9e3d8;--ink:#262320;--rust:#a3401b;--hi:#ecb487;--violet:#5a4a9c;background:var(--paper);color:var(--ink);border-radius:28px;padding:34px clamp(20px,5vw,56px) 30px;box-shadow:0 18px 50px rgba(60,42,30,.12);position:relative;overflow:hidden}
+.en-brand{display:flex;align-items:center;gap:16px;font:800 13px/1 system-ui,sans-serif;letter-spacing:.14em;justify-content:center;text-transform:uppercase}
+.en-brand span{flex:1;height:1.5px;background:var(--ink);max-width:220px}
+.en-label{display:table;margin:26px auto 14px;background:#211e1b;color:#f2ece2;font:16px 'Special Elite',monospace;letter-spacing:.18em;padding:8px 16px;transform:rotate(-1.2deg)}
+.en-title{font-family:'Fraunces',Georgia,serif;font-weight:400;font-size:clamp(34px,7vw,60px);line-height:1.04;text-align:center;margin:0;letter-spacing:-.015em}
+.en-title em{font-style:italic;font-weight:500}
+.en-start{text-align:center;margin-top:10px;font:15px 'Special Elite',monospace;letter-spacing:.2em;text-transform:uppercase;color:#4a443d}
+.en-start mark{background:var(--hi);color:var(--ink);padding:2px 8px}
+.en-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,44px);align-items:center;margin-top:34px}
+.en-sh{font:13px 'Special Elite',monospace;letter-spacing:.2em;text-transform:uppercase;color:#4a443d;padding-bottom:10px;border-bottom:1.5px solid var(--ink)}
+.en-slot{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px dashed #9b9388;text-decoration:none;color:inherit;transition:background .15s}
+.en-slot:hover{background:#00000008}
+.en-day{font-family:'Fraunces',Georgia,serif;font-size:clamp(21px,3.2vw,28px);line-height:1.1}
+.en-note{display:block;font:11.5px 'Special Elite',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--violet);margin-top:3px}
+.en-time{margin-left:auto;font-family:'Fraunces',Georgia,serif;font-style:italic;font-size:clamp(21px,3.2vw,28px);color:var(--rust);white-space:nowrap}
+.en-go{font-size:15px;color:#8a8175;width:18px;text-align:right}
+.polaroid{margin:0;background:#f3f0ea;padding:14px 14px 0;box-shadow:0 14px 30px rgba(40,30,20,.22);transform:rotate(-2.4deg);position:relative;max-width:330px;justify-self:center}
+.polaroid::before{content:"";position:absolute;top:-12px;left:22%;width:42%;height:26px;background:#b9a6e6cc;transform:rotate(1deg)}
+.polaroid img{display:block;width:100%;aspect-ratio:9/10;object-fit:cover;filter:grayscale(1)}
+.polaroid figcaption{font:500 clamp(22px,3vw,27px) 'Caveat',cursive;text-align:center;padding:12px 0 14px;color:#2b2724;transform:rotate(-2deg)}
+.en-info{list-style:none;padding:0;margin:30px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 22px}
+.en-info li{font-size:15px;line-height:1.5;padding-left:20px;position:relative;color:#3b3530}
+.en-info li::before{content:"✦";position:absolute;left:0;color:var(--violet);font-size:12px;top:2px}
+.en-price{text-align:center;margin-top:18px;font-family:'Fraunces',Georgia,serif;font-size:22px}
+.en-cta-wrap{text-align:center;margin-top:30px}
+.en-cta{display:inline-flex;align-items:center;gap:14px;background:var(--hi);color:var(--ink);text-decoration:none;font-family:'Fraunces',Georgia,serif;font-size:clamp(26px,4.4vw,40px);padding:10px 26px 12px;transition:transform .15s}
+.en-cta:hover{transform:translateY(-2px) rotate(-.6deg)}
+.en-hint{display:block;margin-top:10px;font-size:13px;color:#6b6358}
+.en-motto{text-align:center;margin-top:30px;font:13px 'Special Elite',monospace;letter-spacing:.2em;text-transform:uppercase;color:#4a443d}
+@media(max-width:700px){.en-grid{grid-template-columns:1fr}.polaroid{max-width:250px;order:-1}}
+/* Class pass (ingresso) */
+.pass{margin-top:22px;background:#d6cce3;border-radius:28px;padding:34px clamp(18px,5vw,56px) 30px;color:#211e1b}
+.pass-label{display:inline-block;background:#211e1b;color:#f2ece2;font:16px 'Special Elite',monospace;letter-spacing:.18em;padding:8px 16px}
+.pass-title{font-family:'Fraunces',Georgia,serif;font-weight:400;font-size:clamp(34px,6.5vw,58px);line-height:1.02;margin:18px 0 26px;letter-spacing:-.015em}
+.pass-title em{font-style:italic;font-weight:500}
+.ticket{display:grid;grid-template-columns:minmax(0,1fr) 190px;background:#e9e3d8;box-shadow:0 18px 40px rgba(40,30,60,.18);transform:rotate(-.6deg)}
+.tk-main{padding:28px clamp(16px,4vw,40px) 22px}
+.tk-name{font:800 14px system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding-bottom:10px;border-bottom:1.5px solid #211e1b}
+.tk-row{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:12px 0 8px;border-bottom:1px dashed #9b9388}
+.tk-k{font:13px 'Special Elite',monospace;letter-spacing:.2em;text-transform:uppercase;color:#4a443d;white-space:nowrap}
+.tk-v{font-family:'Fraunces',Georgia,serif;font-size:clamp(19px,2.8vw,26px);text-align:right;line-height:1.15}
+.tk-v.hi{background:#ecb487;padding:1px 10px}
+.tk-note{font-size:12.5px;color:#5b544b;margin-top:14px}
+.tk-stub{border-left:3px dotted #6b6358;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 10px;text-align:center}
+.tk-cur{font-family:'Fraunces',Georgia,serif;font-size:30px;color:#a3401b}
+.tk-price{font-family:'Fraunces',Georgia,serif;font-size:clamp(58px,8vw,84px);line-height:.95;color:#a3401b;letter-spacing:-.02em}
+.tk-unit{font:12.5px 'Special Elite',monospace;letter-spacing:.16em;text-transform:uppercase;color:#4a443d;margin-top:6px;max-width:130px}
+.pass-hand{text-align:right;font:500 clamp(28px,4.6vw,40px) 'Caveat',cursive;margin-top:22px;transform:rotate(-2deg)}
+@media(max-width:640px){.ticket{grid-template-columns:1fr}.tk-stub{border-left:0;border-top:3px dotted #6b6358;flex-direction:row;gap:10px;flex-wrap:wrap}.tk-unit{max-width:none}}
+/* Produto em destaque com seção própria (Culture Club, Open Doors…) */
+.feature .ft-card{--fc:#7a5fa6;--fbg:#f3edfa;background:#fffdf9;border:1px solid color-mix(in srgb,var(--fc) 22%,#fff);border-radius:28px;padding:clamp(24px,5vw,44px);box-shadow:0 14px 40px rgba(60,42,80,.08);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(18px,4vw,40px);align-items:start;position:relative;overflow:hidden}
+.feature .ft-card::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:var(--fbg);z-index:0}
+.ft-card>*{position:relative;z-index:1}
+.ft-kicker{display:inline-block;font:13px 'Special Elite',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--fc);margin-bottom:8px}
+.ft-title{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:clamp(34px,6vw,52px);line-height:1.02;margin:0 0 10px;letter-spacing:-.015em;color:#221d2b}
+.ft-tag{font-family:'Fraunces',Georgia,serif;font-style:italic;font-size:clamp(18px,2.6vw,22px);line-height:1.35;color:#4b4255;margin:0 0 14px}
+.ft-body{color:#5d5568;font-size:15.5px;line-height:1.65;white-space:pre-line}
+.ft-list{list-style:none;margin:0;padding:18px 20px;background:var(--fbg);border-radius:20px;display:flex;flex-direction:column;gap:10px}
+.ft-list li{display:flex;gap:10px;font-size:15px;line-height:1.45;color:#3b3445}
+.ft-list li::before{content:"★";color:var(--fc);font-size:13px;margin-top:2px}
+.ft-badge{display:inline-block;margin-top:14px;background:var(--fc);color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:7px 14px}
+.ft-btn{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:13px 20px;border-radius:14px;background:#221d2b;color:#fff;text-decoration:none;font-weight:700;font-size:15px}
+.ft-btn:hover{background:var(--fc)}
+@media(max-width:700px){.feature .ft-card{grid-template-columns:1fr}}
 footer{text-align:center;color:#a79fb2;font-size:12px;margin-top:60px}
 footer b{font-family:var(--font);font-weight:var(--hw);color:var(--accent);font-size:16px;display:block;margin-bottom:4px}
 .empty{color:var(--muted);text-align:center;padding:40px 0}
@@ -202,6 +268,8 @@ function render(site){
     </section>`:"",
     text:(x)=>(x.title||x.body)?`<section class="block-text ${x.align==="center"?"center":""}">${secHead(x.title,x.sub)}${x.body?`<div class="text-body">${esc(x.body)}</div>`:""}</section>`:"",
     links:(x)=>{const it=(x.items||[]).filter(i=>i.label&&safeUrl(i.url)); return it.length?`<section class="block-links">${secHead(x.title,x.sub)}<div class="links" style="margin-top:0;max-width:none">${it.map(i=>linkBtn({...i,type:"outro"},false)).join("")}</div></section>`:"";},
+    enroll:(x)=>enrollHTML(x),
+    feature:(x)=>featureHTML(x),
     message:(x)=>{if(!x.title&&!x.body) return ""; const t=TONES[x.tone]||TONES.lilas; return `<section><div class="msg" style="--mbg:${t[0]};--mfg:${t[1]}">${x.emoji?`<div class="msg-emoji">${esc(x.emoji)}</div>`:""}<div class="msg-main">${x.title?`<h3>${esc(x.title)}</h3>`:""}${x.body?`<p>${esc(x.body)}</p>`:""}</div>${x.btnLabel&&safeUrl(x.btnUrl)?`<a class="msg-btn" href="${esc(safeUrl(x.btnUrl))}" target="_blank" rel="noopener">${esc(x.btnLabel)} →</a>`:""}</div></section>`;}
   };
   app.innerHTML=`
@@ -215,6 +283,54 @@ function render(site){
     ${sections.map(x=>(R[x.kind]||(()=>""))(x)).join("")}
     <footer><b>${esc(site.footer||"English with Denise")}</b>© ${new Date().getFullYear()}</footer>`;
   watchSlides();
+}
+function enrollHTML(x){
+  const slots=(x.slots||[]).filter(t=>t.day||t.time);
+  const info=x.showInfo?(x.info||"").split("\n").map(t=>t.trim()).filter(Boolean):[];
+  const cta=safeUrl(x.ctaUrl);
+  return `<section class="enroll" id="${esc(x.anchor||"pre-inscricao")}"><div class="en-card">
+    <div class="en-brand"><span></span>${esc(x.brand||"English with Denise")}<span></span></div>
+    ${x.label?`<div class="en-label">${esc(x.label)}</div>`:""}
+    <h2 class="en-title">${esc(x.title||"")}${x.titleEm?`<br><em>${esc(x.titleEm)}</em>`:""}</h2>
+    ${x.startLabel||x.startHi?`<div class="en-start">${esc(x.startLabel||"")} ${x.startHi?`<mark>${esc(x.startHi)}</mark>`:""}</div>`:""}
+    <div class="en-grid">
+      <div class="en-slots">${slots.length?`<div class="en-sh">${esc(x.slotsTitle||"Horários disponíveis")}</div>`:""}
+        ${slots.map(t=>{const u=safeUrl(t.url);return `<${u?`a href="${esc(u)}" target="_blank" rel="noopener"`:"div"} class="en-slot"><div><div class="en-day">${esc(t.day||"")}</div>${t.note?`<span class="en-note">✦ ${esc(t.note)}</span>`:""}</div><div class="en-time">${esc(t.time||"")}</div>${u?`<span class="en-go">→</span>`:""}</${u?"a":"div"}>`;}).join("")}
+      </div>
+      ${x.photo?`<figure class="polaroid"><img src="${esc(x.photo)}" alt="" loading="lazy">${x.caption?`<figcaption>${esc(x.caption)}</figcaption>`:"<figcaption>&nbsp;</figcaption>"}</figure>`:""}
+    </div>
+    ${!x.showPass&&info.length?`<ul class="en-info">${info.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`:""}
+    ${!x.showPass&&x.showInfo&&x.price?`<div class="en-price">${esc(x.price)}</div>`:""}
+    ${x.showPass?"":ctaHTML(x,cta)}
+    ${x.motto?`<div class="en-motto">${esc(x.motto)}</div>`:""}
+  </div>
+  ${x.showPass?passHTML(x)+`<div class="en-card" style="margin-top:22px;padding:28px 20px">${ctaHTML(x,cta)}${x.motto?`<div class="en-motto">${esc(x.motto)}</div>`:""}</div>`:""}
+  </section>`;
+}
+function ctaHTML(x,cta){ return cta&&x.ctaLabel?`<div class="en-cta-wrap" style="margin-top:0"><a class="en-cta" href="${esc(cta)}" target="_blank" rel="noopener">${esc(x.ctaLabel)} <span>↗</span></a>${x.ctaHint?`<span class="en-hint">${esc(x.ctaHint)}</span>`:""}</div>`:""; }
+function passHTML(x){
+  const rows=(x.passRows||[]).filter(r=>r.k||r.v);
+  return `<div class="pass">
+    ${x.passLabel?`<span class="pass-label">${esc(x.passLabel)}</span>`:""}
+    <h3 class="pass-title">${esc(x.passTitle||"")}${x.passTitleEm?` <em>${esc(x.passTitleEm)}</em>`:""}${x.passTitle2?`<br>${esc(x.passTitle2)}`:""}</h3>
+    <div class="ticket"><div class="tk-main">
+      ${x.passName?`<div class="tk-name">${esc(x.passName)}</div>`:""}
+      ${rows.map(r=>`<div class="tk-row"><span class="tk-k">${esc(r.k||"")}</span><span class="tk-v ${r.hi?"hi":""}">${esc(r.v||"")}</span></div>`).join("")}
+      ${x.passNote?`<div class="tk-note">${esc(x.passNote)}</div>`:""}
+    </div>
+    ${x.passPrice?`<div class="tk-stub"><div class="tk-cur">${esc(x.passCur||"R$")}</div><div class="tk-price">${esc(x.passPrice)}</div><div class="tk-unit">${esc(x.passUnit||"")}</div></div>`:""}
+    </div>
+    ${x.passHand?`<div class="pass-hand">${esc(x.passHand)}</div>`:""}
+  </div>`;
+}
+const FT_TONES={lilas:["#7a5fa6","#f3edfa"],laranja:["#c4661a","#fdf0e4"],verde:["#2f8a5f","#e9f6ef"],rosa:["#b8326b","#fcebf2"],amarelo:["#9a7a10","#fdf6dc"]};
+function featureHTML(x){
+  if(!x.title) return "";
+  const t=FT_TONES[x.tone]||FT_TONES.lilas, items=(x.bullets||"").split("\n").map(s=>s.trim()).filter(Boolean), u=safeUrl(x.btnUrl);
+  return `<section class="feature" id="${esc((x.title||"").toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-"))}"><div class="ft-card" style="--fc:${t[0]};--fbg:${t[1]}">
+    <div>${x.kicker?`<span class="ft-kicker">${esc(x.kicker)}</span>`:""}<h2 class="ft-title">${esc(x.title)}</h2>${x.tagline?`<p class="ft-tag">${esc(x.tagline)}</p>`:""}${x.body?`<div class="ft-body">${esc(x.body)}</div>`:""}</div>
+    <div>${items.length?`<ul class="ft-list">${items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`:""}${x.badge?`<span class="ft-badge">${esc(x.badge)}</span>`:""}${u&&x.btnLabel?`<div><a class="ft-btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(x.btnLabel)} →</a></div>`:""}</div>
+  </div></section>`;
 }
 function starSVG(color,k){
   const g="g"+k;
