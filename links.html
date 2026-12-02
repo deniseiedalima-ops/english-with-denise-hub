@@ -88,6 +88,23 @@ h2{font-family:var(--font);font-weight:var(--hw);font-size:30px;margin:0;letter-
 .vcap{padding:12px 14px}
 .vcap b{display:block;font-size:14px}
 .vcap span{color:var(--muted);font-size:13px;line-height:1.45;display:block;margin-top:3px}
+/* Mensagens e feedbacks escritos */
+.fb-wrap{margin-top:26px}
+.fb-title{font-family:var(--font);font-weight:var(--hw);font-size:20px;margin:0 0 12px}
+.fbs{columns:3 260px;column-gap:14px}
+.fb{break-inside:avoid;margin:0 0 14px;background:#fff;border:1px solid #efe9f3;border-radius:20px;padding:18px 18px 14px;box-shadow:0 8px 24px rgba(60,42,80,.06);position:relative}
+.fb-q{font-family:Georgia,serif;font-size:54px;line-height:.6;color:var(--accent);opacity:.35;height:22px}
+.fb blockquote{margin:0;color:#3d3547;font-size:15px;line-height:1.6;white-space:pre-line}
+.fb figcaption{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px}
+.fb figcaption small{display:block;color:var(--muted);font-size:12.5px}
+.fb-av{width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 auto}
+.fb-stars{margin-left:auto;color:#f2a93b;letter-spacing:1px;font-size:13px}
+.fb-att{width:100%;border-radius:12px;margin-top:12px;cursor:zoom-in;display:block}
+.fb-img{padding:8px}
+.fb-img img{width:100%;border-radius:14px;display:block;cursor:zoom-in}
+.fb-img figcaption{margin:8px 6px 4px;display:block;color:var(--muted)}
+.fb-img figcaption b{color:var(--ink)}
+@media(max-width:640px){.fbs{columns:1}}
 /* Contato no fim + blocos personalizados */
 .contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
 .cbtn{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:24px 16px;border-radius:22px;background:#fff;border:1px solid #efe9f3;box-shadow:0 8px 24px rgba(60,42,80,.06);text-decoration:none;transition:transform .2s,box-shadow .2s}
@@ -247,6 +264,7 @@ function render(site){
   const links=(site.links||[]).filter(l=>l.visible!==false && safeUrl(l.url));
   const products=(site.products||[]).filter(p=>p.visible!==false && p.title);
   const vids=(site.testimonials||[]).filter(t=>ytId(t.url));
+  const fbs=(site.feedbacks||[]).filter(f=>f.visible!==false&&(f.text||f.image));
   const initials=(site.name||"D").trim().charAt(0).toUpperCase();
   const sections=(Array.isArray(site.sections)&&site.sections.length?site.sections:DEFAULT_SECTIONS).filter(x=>x.visible!==false);
   const R={
@@ -258,9 +276,10 @@ function render(site){
       </div>
       ${products.length>1?`<div class="dots" id="dots">${products.map((_,k)=>`<i class="${k?"":"on"}"></i>`).join("")}</div>`:""}
     </section>`:"",
-    testimonials:()=>vids.length?`<section id="depoimentos">
+    testimonials:()=>(vids.length||fbs.length)?`<section id="depoimentos">
       ${secHead(site.testimonialsTitle||"O que meus alunos dizem",site.testimonialsSub)}
       <div class="videos">${vids.map(t=>{const id=ytId(t.url),short=isShort(t.url)||t.vertical;return `<article class="video"><div class="vframe ${short?"":"wide"}" onclick="playVid(this,'${id}')" role="button" aria-label="Assistir depoimento"><img loading="lazy" src="https://i.ytimg.com/vi/${id}/${short?"oar2":"hqdefault"}.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${id}/hqdefault.jpg'" alt=""><span class="play"></span></div>${t.name||t.quote?`<div class="vcap">${t.name?`<b>${esc(t.name)}</b>`:""}${t.quote?`<span>${esc(t.quote)}</span>`:""}</div>`:""}</article>`}).join("")}</div>
+      ${fbs.length?`<div class="fb-wrap">${site.feedbacksTitle?`<h3 class="fb-title">${esc(site.feedbacksTitle)}</h3>`:""}<div class="fbs">${fbs.map(feedbackHTML).join("")}</div></div>`:""}
     </section>`:"",
     contact:(x)=>links.length?`<section id="contato" class="contact">
       ${secHead(x.title,x.sub)}
@@ -332,6 +351,13 @@ function featureHTML(x){
     <div>${items.length?`<ul class="ft-list">${items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`:""}${x.badge?`<span class="ft-badge">${esc(x.badge)}</span>`:""}${u&&x.btnLabel?`<div><a class="ft-btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(x.btnLabel)} →</a></div>`:""}</div>
   </div></section>`;
 }
+function feedbackHTML(f){
+  if(f.image&&!f.text) return `<figure class="fb fb-img"><img src="${esc(f.image)}" alt="Mensagem de ${esc(f.name||"aluno")}" loading="lazy" onclick="zoomImg(this.src)">${f.name?`<figcaption><b>${esc(f.name)}</b>${f.detail?` · ${esc(f.detail)}`:""}</figcaption>`:""}</figure>`;
+  const ini=(f.name||"?").trim().charAt(0).toUpperCase();
+  return `<figure class="fb"><div class="fb-q">“</div><blockquote>${esc(f.text)}</blockquote>${f.image?`<img class="fb-att" src="${esc(f.image)}" alt="" loading="lazy" onclick="zoomImg(this.src)">`:""}
+    <figcaption><span class="fb-av">${esc(ini)}</span><span><b>${esc(f.name||"Aluno(a)")}</b>${f.detail?`<small>${esc(f.detail)}</small>`:""}</span>${f.stars?`<span class="fb-stars">${"★".repeat(Math.min(5,Number(f.stars)||5))}</span>`:""}</figcaption></figure>`;
+}
+function zoomImg(src){ const b=document.getElementById("pop"); b.innerHTML=`<div class="pop-card" style="padding:14px;width:min(520px,100%)"><button class="pop-x" aria-label="Fechar" onclick="closePopup()">✕</button><img src="${esc(src)}" style="width:100%;border-radius:14px;display:block"></div>`; b.classList.add("show"); document.body.style.overflow="hidden"; }
 function starSVG(color,k){
   const g="g"+k;
   return `<svg class="star-art" viewBox="0 0 320 150" aria-hidden="true">
