@@ -197,6 +197,21 @@ button.cta{border:0;cursor:pointer;font-family:var(--font)}
 .tk-unit{font:12.5px 'Special Elite',monospace;letter-spacing:.16em;text-transform:uppercase;color:#4a443d;margin-top:6px;max-width:130px}
 .pass-hand{text-align:right;font:500 clamp(28px,4.6vw,40px) 'Caveat',cursive;margin-top:22px;transform:rotate(-2deg)}
 @media(max-width:640px){.ticket{grid-template-columns:1fr}.tk-stub{border-left:0;border-top:3px dotted #6b6358;flex-direction:row;gap:10px;flex-wrap:wrap}.tk-unit{max-width:none}}
+/* Eventos (fotos + texto) */
+.events{color:#2e2a33;padding:0 clamp(4px,2vw,12px)}
+.ev-title{font-family:var(--font);font-weight:400;font-size:clamp(40px,7.5vw,72px);line-height:1;letter-spacing:-.035em;margin:0 0 26px}
+.ev-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,5vw,64px);align-items:start}
+.ev-grid.nophoto{grid-template-columns:minmax(0,1fr)}
+.ev-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.6vw,18px)}
+.ev-photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:22px;display:block;cursor:zoom-in;background:#f3ede6}
+.ev-text{padding-top:clamp(0px,3vw,44px);max-width:520px}
+.ev-body{font-size:clamp(16px,1.9vw,18px);line-height:1.65;margin:0;color:#3d3747}
+.ev-btn{display:inline-block;margin-top:26px;border:2px solid #2e2a33;border-radius:999px;padding:13px 32px;font-weight:800;font-size:17px;color:#2e2a33;text-decoration:none;box-shadow:0 4px 0 #2e2a33;transition:transform .12s,box-shadow .12s;background:#fff}
+.ev-btn:hover{transform:translateY(2px);box-shadow:0 2px 0 #2e2a33;background:var(--soft)}
+.ev-how{margin-top:30px}
+.ev-how b{display:block;font-size:clamp(17px,2vw,19px);font-weight:800}
+.ev-how p{margin:4px 0 0;font-size:clamp(16px,1.9vw,18px);line-height:1.6;color:#3d3747}
+@media(max-width:700px){.ev-grid{grid-template-columns:1fr}.ev-photos{grid-template-columns:repeat(3,minmax(0,1fr))}.ev-photos img{border-radius:16px}.ev-text{padding-top:0}}
 /* Serviço com preços (ex.: acompanhamento de speaking) */
 .pricing{color:#2e2a33;padding:0 clamp(4px,2vw,12px)}
 .pricing .pr-sub,.pricing .pr-body{max-width:720px}
@@ -228,6 +243,15 @@ button.cta{border:0;cursor:pointer;font-family:var(--font)}
 .ft-btn{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:13px 20px;border-radius:14px;background:#221d2b;color:#fff;text-decoration:none;font-weight:700;font-size:15px}
 .ft-btn:hover{background:var(--fc)}
 @media(max-width:700px){.feature .ft-card{grid-template-columns:1fr}}
+/* Menu do topo */
+.topnav{position:sticky;top:10px;z-index:30;margin:4px auto 30px;display:flex;justify-content:center}
+.tn-in{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;max-width:100%;background:rgba(255,255,255,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #efe7f2;border-radius:999px;padding:5px;box-shadow:0 8px 24px rgba(60,42,80,.08)}
+.tn-in::-webkit-scrollbar{display:none}
+.topnav a{flex:0 0 auto;white-space:nowrap;text-decoration:none;color:#4b4255;font-weight:700;font-size:13.5px;padding:8px 14px;border-radius:999px;transition:background .15s,color .15s}
+.topnav a:hover{background:var(--soft)}
+.topnav a.on{background:var(--accent);color:#fff}
+@media(max-width:640px){.topnav{margin:0 -20px 22px;padding:0 12px;top:6px}.tn-in{border-radius:18px}}
+section{scroll-margin-top:80px}
 footer{text-align:center;color:#a79fb2;font-size:12px;margin-top:60px}
 footer b{font-family:var(--font);font-weight:var(--hw);color:var(--accent);font-size:16px;display:block;margin-bottom:4px}
 .empty{color:var(--muted);text-align:center;padding:40px 0}
@@ -312,8 +336,22 @@ function render(site){
     enroll:(x)=>enrollHTML(x),
     feature:(x)=>featureHTML(x),
     pricing:(x)=>pricingHTML(x),
+    events:(x)=>eventsHTML(x),
     message:(x)=>{if(!x.title&&!x.body) return ""; const t=TONES[x.tone]||TONES.lilas; return `<section><div class="msg" style="--mbg:${t[0]};--mfg:${t[1]}">${x.emoji?`<div class="msg-emoji">${esc(x.emoji)}</div>`:""}<div class="msg-main">${x.title?`<h3>${esc(x.title)}</h3>`:""}${x.body?`<p>${esc(x.body)}</p>`:""}</div>${x.btnLabel&&safeUrl(x.btnUrl)?`<a class="msg-btn" href="${esc(safeUrl(x.btnUrl))}" target="_blank" rel="noopener">${esc(x.btnLabel)} →</a>`:""}</div></section>`;}
   };
+  const used=new Set();
+  const built=sections.map(x=>{
+    let html=(R[x.kind]||(()=>""))(x); if(!html||!html.trim()) return null;
+    const auto={enroll:"Pré-inscrição",products:site.productsTitle||"Produtos",testimonials:"Depoimentos",contact:"Contato",events:"Eventos"}[x.kind];
+    let label=String(x.navLabel||auto||x.title||"").trim();
+    if(x.kind==="events"&&x.title&&!x.navLabel) label=x.title;
+    label=label.charAt(0).toUpperCase()+label.slice(1);
+    let m=html.match(/^\s*<section[^>]*\sid="([^"]+)"/), id=m?m[1]:"";
+    if(!id){ id=(label||x.kind).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||x.kind; }
+    let base=id,k=2; while(used.has(id)) id=base+"-"+(k++); used.add(id);
+    if(m&&id!==m[1]) html=html.replace(`id="${m[1]}"`,`id="${id}"`); else if(!m) html=html.replace(/<section/,`<section id="${id}"`);
+    return {id,label,html,hide:x.navHide===true};
+  }).filter(Boolean);
   app.innerHTML=`
     <header class="hero">
       ${site.photo?`<img class="avatar" src="${esc(site.photo)}" alt="${esc(site.name)}">`:`<div class="avatar">${esc(initials)}</div>`}
@@ -322,9 +360,22 @@ function render(site){
       ${site.bio?`<p class="bio">${esc(site.bio)}</p>`:""}
       ${site.contactTop&&links.length?`<nav class="links">${links.map((l,k)=>linkBtn(l,k===0&&site.highlightFirst!==false)).join("")}</nav>`:""}
     </header>
-    ${sections.map(x=>(R[x.kind]||(()=>""))(x)).join("")}
+    ${navHTML(built)}
+    ${built.map(b=>b.html).join("")}
     <footer><b>${esc(site.footer||"English with Denise")}</b>© ${new Date().getFullYear()}</footer>`;
-  watchSlides();
+  watchSlides(); watchNav();
+}
+function navHTML(built){
+  const items=built.filter(b=>b.label&&!b.hide); if(items.length<2) return "";
+  return `<nav class="topnav" id="topnav" aria-label="Seções"><div class="tn-in">${items.map(b=>`<a href="#${esc(b.id)}" data-id="${esc(b.id)}" onclick="return goSec(event,'${esc(b.id)}')">${esc(b.label)}</a>`).join("")}</div></nav>`;
+}
+function goSec(e,id){ const el=document.getElementById(id); if(!el) return true; e.preventDefault(); const nav=document.getElementById("topnav"); const y=el.getBoundingClientRect().top+scrollY-((nav?nav.offsetHeight:0)+14); scrollTo({top:y,behavior:"smooth"}); history.replaceState(null,"","#"+id); return false; }
+var __navObs;
+function watchNav(){
+  const nav=document.getElementById("topnav"); if(!nav) return; if(__navObs) __navObs.disconnect();
+  const links=[...nav.querySelectorAll("a")], secs=links.map(a=>document.getElementById(a.dataset.id)).filter(Boolean);
+  __navObs=new IntersectionObserver(es=>{ es.forEach(en=>{ if(en.isIntersecting){ links.forEach(a=>a.classList.toggle("on",a.dataset.id===en.target.id)); const on=nav.querySelector("a.on"); if(on) on.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"}); } }); },{rootMargin:"-30% 0px -60% 0px"});
+  secs.forEach(sx=>__navObs.observe(sx));
 }
 function enrollHTML(x){
   const slots=(x.slots||[]).filter(t=>t.day||t.time);
@@ -380,6 +431,21 @@ function pricingHTML(x){
       ${p.desc?`<p class="pr-desc">${esc(p.desc)}</p>`:""}
       ${u&&x.btnLabel?`<a class="pr-btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(x.btnLabel)} →</a>`:""}
     </div>`;}).join("")}</div>`:""}
+  </section>`;
+}
+function eventsHTML(x){
+  const ph=(x.photos||[]).filter(Boolean).slice(0,6), u=safeUrl(x.btnUrl);
+  if(!x.title&&!ph.length&&!x.body) return "";
+  return `<section class="events" id="eventos">
+    ${x.title?`<h2 class="ev-title">${esc(x.title)}</h2>`:""}
+    <div class="ev-grid ${ph.length?"":"nophoto"}">
+      ${ph.length?`<div class="ev-photos">${ph.map(p=>`<img src="${esc(p)}" alt="" loading="lazy" onclick="zoomImg(this.src)">`).join("")}</div>`:""}
+      <div class="ev-text">
+        ${x.body?`<p class="ev-body">${esc(x.body)}</p>`:""}
+        ${u&&x.btnLabel?`<a class="ev-btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(x.btnLabel)}</a>`:""}
+        ${x.howTitle||x.howText?`<div class="ev-how">${x.howTitle?`<b>${esc(x.howTitle)}</b>`:""}${x.howText?`<p>${esc(x.howText)}</p>`:""}</div>`:""}
+      </div>
+    </div>
   </section>`;
 }
 function featureHTML(x){
