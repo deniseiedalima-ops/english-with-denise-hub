@@ -2872,7 +2872,7 @@ const SITE_PRODUCTS=[
 ];
 const SITE_FONTS=[["nunito","Nunito","Nunito"],["quicksand","Quicksand","Quicksand"],["fredoka","Fredoka","Fredoka"],["varela","Varela Round","Varela Round"],["mplus","M PLUS Rounded 1c","M PLUS Rounded"]];
 const SITE_DEFAULT_SECTIONS=[{id:"sec_products",kind:"products",visible:true},{id:"sec_testimonials",kind:"testimonials",visible:true},{id:"sec_contact",kind:"contact",visible:true,title:"Fale comigo",sub:"Me chama em qualquer um desses canais 💜"}];
-const SECTION_KINDS={enroll:"📝 Pré-inscrição",feature:"✨ Produto em destaque",pricing:"💬 Serviço com preços",events:"📸 Eventos (fotos + texto)",products:"🛍️ Produtos",testimonials:"🎥 Depoimentos",contact:"💬 Fale comigo (contatos)",text:"📝 Texto",links:"🔗 Lista de links",message:"📣 Mensagem em destaque"};
+const SECTION_KINDS={enroll:"📝 Pré-inscrição",feature:"✨ Produto em destaque",pricing:"💬 Serviço com preços",events:"📸 Eventos (fotos + texto)",how:"🧭 Como funciona (passo a passo)",products:"🛍️ Produtos",testimonials:"🎥 Depoimentos",contact:"💬 Fale comigo (contatos)",text:"📝 Texto",links:"🔗 Lista de links",message:"📣 Mensagem em destaque"};
 function enrollDefault(){ return {id:"sec_enroll",kind:"enroll",visible:true,brand:"English with Denise",label:"PRÉ-INSCRIÇÃO",title:"vagas abertas para o",titleEm:"1º semestre",startLabel:"começando em",startHi:"janeiro de 2027",slotsTitle:"Sugestão de horários",
   slots:[{id:"s1",day:"Segunda-feira",time:"12h–13h",note:""},{id:"s2",day:"Quarta-feira",time:"11h–12h",note:""},{id:"s3",day:"Quinta-feira",time:"15h–16h",note:""}],
   photo:"/pre-foto.jpg",caption:"see you in class?",showInfo:true,showPass:true,
@@ -2889,6 +2889,29 @@ function pricingDefault(){ return {id:"sec_speaking",kind:"pricing",visible:fals
   plansTitle:"Valores e duração",btnLabel:"Quero agendar",
   plans:[{id:"p1",name:"60 min",price:"R$ 100",unit:"por sessão",desc:"Prática geral, conversação e preparação pontual.",tone:"pessego"},
          {id:"p2",name:"90 min",price:"R$ 140",unit:"por sessão",desc:"Entrevistas, apresentações, simulações mais longas e feedback detalhado.",tone:"lilas"}]}; }
+const HOW_STEPS_V2=[{id:"h1",title:"Me conta sobre você",text:"Você faz a pré-inscrição pelo WhatsApp e me conta seu nível, seus objetivos e os horários que funcionam pra você."},
+  {id:"h2",title:"Teste de nivelamento",text:"Fazemos um teste de nível para eu entender de onde você está partindo e o que precisa ganhar força."},
+  {id:"h3",title:"Sua turminha",text:"Você entra numa turma de 2 a 4 alunos do mesmo nível. Tudo o que combinamos fica registrado em contrato."},
+  {id:"h4",title:"Inglês na sua rotina",text:"Uma aula por semana, de 1 hora, online e ao vivo — com material e app de estudos inclusos."}];
+const HOW_BAND_V2={bandKicker:"O aprendizado continua entre as aulas",bandTitle:"Seu inglês tem acompanhamento de perto.",
+  band:[{id:"b1",lead:"App de estudos.",text:"Materiais, atividades e gravações no app para você praticar durante a semana."},
+        {id:"b2",lead:"Culture Club e Open Doors.",text:"Sessões extras com séries, filmes, livros e conversas com convidados para viver o inglês fora da aula."}]};
+function howDefault(){ return {id:"sec_how",kind:"how",visible:true,title:"como funciona",intro:"",steps:deepClone(HOW_STEPS_V2),...deepClone(HOW_BAND_V2),btnLabel:""}; }
+function howBand(id,bid,field,value){
+  const x=DB.site.sections.find(y=>y.id===id); if(!x) return; x.band=x.band||[];
+  if(field==="add"){ x.band.push({id:"b"+Date.now(),lead:"",text:""}); siteChanged(false); openSiteSection(id); return; }
+  const i=x.band.findIndex(t=>t.id===bid); if(i<0) return;
+  if(field==="del"){ x.band.splice(i,1); siteChanged(false); openSiteSection(id); return; }
+  x.band[i][field]=value; siteChanged(false);
+}
+function howStep(id,sid,field,value){
+  const x=DB.site.sections.find(y=>y.id===id); if(!x) return; x.steps=x.steps||[];
+  if(field==="add"){ x.steps.push({id:"h"+Date.now(),title:"",text:""}); siteChanged(false); openSiteSection(id); return; }
+  const i=x.steps.findIndex(t=>t.id===sid); if(i<0) return;
+  if(field==="del"){ x.steps.splice(i,1); siteChanged(false); openSiteSection(id); return; }
+  if(field==="up"){ if(i>0){ [x.steps[i-1],x.steps[i]]=[x.steps[i],x.steps[i-1]]; siteChanged(false); openSiteSection(id); } return; }
+  x.steps[i][field]=value; siteChanged(false);
+}
 function eventsDefault(){ return {id:"sec_events",kind:"events",visible:true,title:"eventos",photos:[],
   body:"Além das aulas, também organizo encontros para praticar o inglês fora da sala de aula — com jogos, conversa e muita gente legal.",
   btnLabel:"próximos eventos",btnUrl:"",howTitle:"Como participar?",howText:"Fique de olho no meu Instagram para saber a data e o local do próximo evento."}; }
@@ -2935,6 +2958,19 @@ function ensureSite(){
       DB.site.sections.splice(i<0?DB.site.sections.length:i,0,pricingDefault());
     }
     DB.site.pricingV1=true; save();
+  }
+  if(DB.site && Array.isArray(DB.site.sections) && DB.site.howV1 && !DB.site.howV2){
+    const x=DB.site.sections.find(y=>y.id==="sec_how");
+    if(x){ if((x.steps||[]).length===5&&(x.steps[0]||{}).title==="Pré-inscrição"){ x.steps=deepClone(HOW_STEPS_V2); if(x.intro==="Do primeiro contato até a sua primeira aula — simples assim:") x.intro=""; if(x.btnLabel==="quero ter aulas") x.btnLabel=""; }
+      Object.keys(HOW_BAND_V2).forEach(k=>{ if(x[k]===undefined) x[k]=deepClone(HOW_BAND_V2[k]); }); }
+    DB.site.howV2=true; save();
+  }
+  if(DB.site && Array.isArray(DB.site.sections) && !DB.site.howV1){
+    if(!DB.site.sections.some(x=>x.kind==="how")){
+      const i=DB.site.sections.findIndex(x=>x.kind==="enroll");
+      DB.site.sections.splice(i<0?0:i+1,0,howDefault());
+    }
+    DB.site.howV1=true; DB.site.howV2=true; save();
   }
   if(DB.site && Array.isArray(DB.site.sections) && !DB.site.eventsV1){
     if(!DB.site.sections.some(x=>x.kind==="events")){
@@ -3045,6 +3081,7 @@ function siteImage(input,target,id,maxW){
       const data=c.toDataURL("image/jpeg",.78);
       if(target.startsWith("fb:")){ fbSet(target.slice(3),"image",data); renderSite(); return; }
       if(target.startsWith("sec:")){ const sid=target.slice(4); secSet(sid,"photo",data); openSiteSection(sid); return; }
+      if(target==="hero"){ siteSet("heroImage",data); renderSite(); return; }
       if(target==="photo") siteSet("photo",data); else siteListSet("products",id,"image",data);
       if(target==="photo") renderSite(); else openSiteProduct(id);
     }; img.src=fr.result; };
@@ -3086,13 +3123,26 @@ function renderSite(){
         </div>
       </div>
 
+      <div class="card"><div class="toolbar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🎨 Arte do topo — Sobre mim</h3><label class="homework-check" style="margin:0"><input type="checkbox" ${s.heroArt!==false?"checked":""} onchange="siteSet('heroArt',this.checked);renderSite()"><span>Usar</span></label></div>
+        <div class="muted small" style="margin:4px 0 10px">Banner grande no começo da página, com sua foto ao fundo, seu nome (campo “Nome / título”), a bio e um botão para as aulas. Se adapta ao computador e ao celular.</div>
+        ${s.heroArt!==false?`<div class="toolbar" style="align-items:center;gap:10px">${s.heroImage?`<img src="${esc(s.heroImage)}" style="width:120px;height:68px;object-fit:cover;border-radius:10px">`:`<div class="muted small">Sem foto: usa um fundo nas suas cores.</div>`}
+          <label class="btn small" style="margin:0">📷 ${s.heroImage?"Trocar foto de fundo":"Foto de fundo"}<input type="file" accept="image/*" style="display:none" onchange="siteImage(this,'hero','',1600)"></label>${s.heroImage?`<button class="btn small" onclick="siteSet('heroImage','');renderSite()">Remover</button>`:""}</div>
+        <div class="muted small" style="margin-top:6px">Dica: uma foto sua na horizontal, com você do lado direito.</div>
+        <div class="formgrid" style="margin-top:10px">
+          <div class="full"><label>Frase escrita à mão (aparece em lilás depois da bio)</label><input value="${esc(s.heroScript||"")}" placeholder="e na sua vida" oninput="siteSet('heroScript',this.value)"></div>
+          <div><label>Botão principal (leva para Aulas)</label><input value="${esc(s.heroCta??"quero ter aulas")}" placeholder="quero ter aulas" oninput="siteSet('heroCta',this.value)"></div>
+          <div><label>Link pequeno (leva para Eventos)</label><input value="${esc(s.heroEvents??"Eventos")}" placeholder="Eventos" oninput="siteSet('heroEvents',this.value)"></div>
+          <div><label>Nome no menu do topo</label><input value="${esc(s.heroNav||"")}" placeholder="Sobre mim" oninput="siteSet('heroNav',this.value)"></div>
+        </div>`:""}
+      </div>
+
       <div class="card"><h3 style="margin:0 0 4px">🧩 Seções da página</h3>
         <div class="muted small" style="margin-bottom:10px">A ordem aqui é a ordem na página. Crie blocos novos quando quiser.</div>
         ${s.sections.map((x,k)=>`<div class="prod-row ${x.visible===false?"off":""}" onclick="openSiteSection('${x.id}')">
-          <div class="main" style="flex:1;min-width:0"><b>${esc(SECTION_KINDS[x.kind]||x.kind)}</b>${["text","links","message","feature","pricing","events"].includes(x.kind)||x.kind==="contact"?`<div class="meta">${esc(x.title||"(sem título)")}${x.visible===false?" · oculta":""}</div>`:x.kind==="enroll"?`<div class="meta">${esc([x.titleEm,x.startHi].filter(Boolean).join(" · "))} · ${(x.slots||[]).length} horário(s)</div>`:""}</div>
+          <div class="main" style="flex:1;min-width:0"><b>${esc(SECTION_KINDS[x.kind]||x.kind)}</b>${["text","links","message","feature","pricing","events","how"].includes(x.kind)||x.kind==="contact"?`<div class="meta">${esc(x.title||"(sem título)")}${x.visible===false?" · oculta":""}</div>`:x.kind==="enroll"?`<div class="meta">${esc([x.titleEm,x.startHi].filter(Boolean).join(" · "))} · ${(x.slots||[]).length} horário(s)</div>`:""}</div>
           <div class="mini-actions" onclick="event.stopPropagation()"><button class="btn small" onclick="siteMove('sections','${x.id}',-1)" ${k?"":"disabled"}>↑</button><button class="btn small" onclick="siteMove('sections','${x.id}',1)" ${k<s.sections.length-1?"":"disabled"}>↓</button><button class="btn small" title="${x.visible===false?"Mostrar":"Ocultar"}" onclick="siteListSet('sections','${x.id}','visible',${x.visible===false});renderSite()">${x.visible===false?"🙈":"👁️"}</button>${["text","links","message"].includes(x.kind)?`<button class="btn small danger" onclick="siteRemove('sections','${x.id}')">✕</button>`:""}</div>
         </div>`).join("")}
-        <div class="toolbar" style="margin-top:6px"><button class="btn small" onclick="siteAddSection('text')">+ Texto</button><button class="btn small" onclick="siteAddSection('links')">+ Lista de links</button><button class="btn small" onclick="siteAddSection('message')">+ Mensagem em destaque</button><button class="btn small" onclick="siteAddSection('enroll')">+ Pré-inscrição</button><button class="btn small" onclick="siteAddSection('feature')">+ Produto em destaque</button><button class="btn small" onclick="siteAddSection('pricing')">+ Serviço com preços</button><button class="btn small" onclick="siteAddSection('events')">+ Eventos</button></div>
+        <div class="toolbar" style="margin-top:6px"><button class="btn small" onclick="siteAddSection('text')">+ Texto</button><button class="btn small" onclick="siteAddSection('links')">+ Lista de links</button><button class="btn small" onclick="siteAddSection('message')">+ Mensagem em destaque</button><button class="btn small" onclick="siteAddSection('enroll')">+ Pré-inscrição</button><button class="btn small" onclick="siteAddSection('feature')">+ Produto em destaque</button><button class="btn small" onclick="siteAddSection('pricing')">+ Serviço com preços</button><button class="btn small" onclick="siteAddSection('events')">+ Eventos</button><button class="btn small" onclick="siteAddSection('how')">+ Como funciona</button></div>
       </div>
 
       <div class="card"><div class="toolbar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🔗 Botões de contato</h3><button class="btn small" onclick="siteAddLink()">+ Botão</button></div>
@@ -3159,6 +3209,7 @@ function siteAddSection(kind){
   if(kind==="text") Object.assign(base,{title:"Novo texto",sub:"",body:"",align:"left"});
   if(kind==="links") Object.assign(base,{title:"Links úteis",sub:"",items:[{id:"i"+Date.now(),label:"",url:""}]});
   if(kind==="enroll"){ Object.assign(base,enrollDefault(),{id:base.id}); DB.site.sections.unshift(base); siteChanged(true); openSiteSection(base.id); return; }
+  if(kind==="how"){ Object.assign(base,howDefault(),{id:base.id}); }
   if(kind==="events"){ Object.assign(base,eventsDefault(),{id:base.id}); }
   if(kind==="pricing"){ Object.assign(base,pricingDefault(),{id:base.id,visible:true,title:"novo serviço"}); }
   if(kind==="feature") Object.assign(base,{tone:"lilas",kicker:"Novo",title:"Novo produto",tagline:"",body:"",bullets:"",badge:"",btnLabel:"Quero participar",btnUrl:""});
@@ -3230,6 +3281,14 @@ function openSiteSection(id){
     ${T("Mensagem pronta do botão (WhatsApp)","waMsg",2)}${T("Mensagem pronta de cada horário — use {dia} e {horario}","slotMsg",2)}
     ${F("Frase do rodapé","motto","Dedication · Hard work · Culture",true)}
   </div>`;
+  if(x.kind==="how") body=`<div class="formgrid">
+    ${F("Título","title","como funciona")}${F("Texto do botão no final (leva para Aulas; vazio = sem botão)","btnLabel","quero ter aulas")}
+    ${T("Frase de abertura","intro",2)}
+    <div class="full"><label>👣 Passos (numerados automaticamente)</label>${(x.steps||[]).map((t,k)=>`<div class="site-item" style="margin-bottom:8px"><div class="site-item-row"><b style="min-width:24px">${k+1}.</b><input value="${esc(t.title||"")}" placeholder="Título do passo" oninput="howStep('${id}','${t.id}','title',this.value)"><button class="btn small" onclick="howStep('${id}','${t.id}','up')">↑</button><button class="btn small danger" onclick="howStep('${id}','${t.id}','del')">✕</button></div><textarea rows="2" style="margin-top:6px" placeholder="Explicação" oninput="howStep('${id}','${t.id}','text',this.value)">${esc(t.text||"")}</textarea></div>`).join("")}<button class="btn small" onclick="howStep('${id}',null,'add')">+ Passo</button></div>
+    <div class="full" style="border-top:1px solid #f0e2d6;padding-top:12px"><label>🟫 Faixa escura embaixo (deixe o título vazio para não mostrar)</label></div>
+    ${F("Linha pequena (maiúsculas)","bandKicker","O aprendizado continua entre as aulas",true)}${F("Frase grande","bandTitle","Seu inglês tem acompanhamento de perto.",true)}
+    <div class="full"><label>Itens da direita (começo em negrito + texto)</label>${(x.band||[]).map(t=>`<div class="site-item" style="margin-bottom:8px"><div class="site-item-row"><input value="${esc(t.lead||"")}" placeholder="Começo em negrito" oninput="howBand('${id}','${t.id}','lead',this.value)"><button class="btn small danger" onclick="howBand('${id}','${t.id}','del')">✕</button></div><textarea rows="2" style="margin-top:6px" oninput="howBand('${id}','${t.id}','text',this.value)">${esc(t.text||"")}</textarea></div>`).join("")}<button class="btn small" onclick="howBand('${id}',null,'add')">+ Item</button></div>
+  </div>`;
   if(x.kind==="events") body=`<div class="formgrid">
     ${F("Título","title","eventos",true)}
     <div class="full"><label>📸 Fotos (até 6 — ficam quadradinhas, com cantos arredondados)</label>
@@ -3257,7 +3316,7 @@ function openSiteSection(id){
   </div>`;
   const navBox=`<div class="formgrid" style="margin-bottom:12px"><div><label>🧭 Nome no menu do topo</label><input value="${esc(x.navLabel||"")}" placeholder="automático (usa o título)" oninput="secSet('${id}','navLabel',this.value)"></div><div><label class="homework-check" style="margin-top:22px"><input type="checkbox" ${x.navHide?"checked":""} onchange="secSet('${id}','navHide',this.checked)"><span>Não mostrar no menu do topo</span></label></div></div>`;
   showModal(`<div class="modalhead"><div><h2>${esc(SECTION_KINDS[x.kind])}</h2><div class="muted small">Aparece na página na posição definida em “Seções da página”.${x.visible===false?" <b>Esta seção está oculta</b> — use o 👁️ na lista para mostrar.":""}</div></div><button class="btn" onclick="closeModal()">Concluir</button></div>${navBox}${body}
-    <div class="toolbar" style="justify-content:space-between;margin-top:16px">${["text","links","message","enroll","feature","pricing","events"].includes(x.kind)?`<button class="btn danger" onclick="closeModal();siteRemove('sections','${id}')">Excluir seção</button>`:"<span></span>"}<button class="btn primary" onclick="closeModal()">Concluir</button></div>`);
+    <div class="toolbar" style="justify-content:space-between;margin-top:16px">${["text","links","message","enroll","feature","pricing","events","how"].includes(x.kind)?`<button class="btn danger" onclick="closeModal();siteRemove('sections','${id}')">Excluir seção</button>`:"<span></span>"}<button class="btn primary" onclick="closeModal()">Concluir</button></div>`);
   window.__onModalClose=()=>renderSite();
 }
 function siteNewProduct(){
