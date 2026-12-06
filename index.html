@@ -2872,7 +2872,7 @@ const SITE_PRODUCTS=[
 ];
 const SITE_FONTS=[["nunito","Nunito","Nunito"],["quicksand","Quicksand","Quicksand"],["fredoka","Fredoka","Fredoka"],["varela","Varela Round","Varela Round"],["mplus","M PLUS Rounded 1c","M PLUS Rounded"]];
 const SITE_DEFAULT_SECTIONS=[{id:"sec_products",kind:"products",visible:true},{id:"sec_testimonials",kind:"testimonials",visible:true},{id:"sec_contact",kind:"contact",visible:true,title:"Fale comigo",sub:"Me chama em qualquer um desses canais 💜"}];
-const SECTION_KINDS={enroll:"📝 Pré-inscrição",feature:"✨ Produto em destaque",products:"🛍️ Produtos",testimonials:"🎥 Depoimentos",contact:"💬 Fale comigo (contatos)",text:"📝 Texto",links:"🔗 Lista de links",message:"📣 Mensagem em destaque"};
+const SECTION_KINDS={enroll:"📝 Pré-inscrição",feature:"✨ Produto em destaque",pricing:"💬 Serviço com preços",products:"🛍️ Produtos",testimonials:"🎥 Depoimentos",contact:"💬 Fale comigo (contatos)",text:"📝 Texto",links:"🔗 Lista de links",message:"📣 Mensagem em destaque"};
 function enrollDefault(){ return {id:"sec_enroll",kind:"enroll",visible:true,brand:"English with Denise",label:"PRÉ-INSCRIÇÃO",title:"vagas abertas para o",titleEm:"1º semestre",startLabel:"começando em",startHi:"janeiro de 2027",slotsTitle:"Sugestão de horários",
   slots:[{id:"s1",day:"Segunda-feira",time:"12h–13h",note:""},{id:"s2",day:"Quarta-feira",time:"11h–12h",note:""},{id:"s3",day:"Quinta-feira",time:"15h–16h",note:""}],
   photo:"/pre-foto.jpg",caption:"see you in class?",showInfo:true,showPass:true,
@@ -2882,6 +2882,13 @@ function enrollDefault(){ return {id:"sec_enroll",kind:"enroll",visible:true,bra
   info:"Turminhas de 2 a 4 alunos, no máximo\nAulas online e ao vivo, 1x por semana (1h)\nMaterial e app de estudos (Beaky) inclusos\n2 sessões de Culture Club por mês + cupom nos Open Doors",
   price:"R$ 295 por aluno/mês",ctaLabel:"fazer minha pré-inscrição",ctaHint:"Os horários são sugestões — depois da pré-inscrição eu confirmo a turma com você pelo WhatsApp.",formUrl:"",
   waMsg:"Oi, Denise! Quero fazer minha pré-inscrição para o 1º semestre de 2027 ✨",slotMsg:"Oi, Denise! Quero fazer minha pré-inscrição. O horário de {dia}, {horario}, seria ótimo pra mim ✨",motto:"Dedication · Hard work · Culture"}; }
+const PRICING_TONES={pessego:["#fbe3d1","#7a3d17"],lilas:["#e7ddf3","#4b3a6b"],creme:["#f4ede2","#4a3f33"],rosa:["#f8e1e7","#7a2e45"],salvia:["#e3ecdf","#34503a"]};
+function pricingDefault(){ return {id:"sec_speaking",kind:"pricing",visible:false,
+  title:"acompanhamento de speaking",subtitle:"Prática guiada para você falar inglês com mais segurança.",
+  body:"Sessões individuais focadas na sua fala em situações reais: conversas do dia a dia, entrevistas, reuniões e apresentações. A gente pratica junto, ajusta pronúncia e naturalidade e monta estratégias para você se sentir mais confiante ao falar.",
+  plansTitle:"Valores e duração",btnLabel:"Quero agendar",
+  plans:[{id:"p1",name:"60 min",price:"",unit:"por sessão",desc:"Prática geral, conversação e preparação pontual.",tone:"pessego"},
+         {id:"p2",name:"90 min",price:"",unit:"por sessão",desc:"Entrevistas, apresentações, simulações mais longas e feedback detalhado.",tone:"lilas"}]}; }
 function featureDefaults(){ return [
   {id:"sec_culture",kind:"feature",visible:false,tone:"lilas",kicker:"Novo em 2027",title:"Culture Club",tagline:"Séries, filmes, livros e desenhos em inglês — com hora marcada para conversar sobre eles.",
    body:"Encontros organizados, em horários variados, alternando séries, filmes, livros e desenhos. Para quem ama cultura em inglês, mas não tem tempo (ou disciplina) de assistir sem hora marcada.",
@@ -2905,6 +2912,13 @@ function ensureSite(){
       (e.slots||[]).forEach(t=>{ if(t.note==="nova turma") t.note=""; });
     });
     DB.site.slotsSuggestV1=true; save();
+  }
+  if(DB.site && Array.isArray(DB.site.sections) && !DB.site.pricingV1){
+    if(!DB.site.sections.some(x=>x.id==="sec_speaking")){
+      const i=DB.site.sections.findIndex(x=>x.kind==="products");
+      DB.site.sections.splice(i<0?DB.site.sections.length:i,0,pricingDefault());
+    }
+    DB.site.pricingV1=true; save();
   }
   if(DB.site && Array.isArray(DB.site.sections) && DB.site.enrollV1 && !DB.site.passV1){
     const e=DB.site.sections.find(x=>x.kind==="enroll"); const d=enrollDefault();
@@ -2972,6 +2986,7 @@ function sitePublicData(){
       x.ctaUrl=form||(waBase?waBase+"?text="+encodeURIComponent(x.waMsg||"Oi, Denise! Quero fazer minha pré-inscrição ✨"):"");
       (x.slots||[]).forEach(t=>{ t.url=form||(waBase?waBase+"?text="+encodeURIComponent(String(x.slotMsg||"").replace(/\{dia\}/g,(t.day||"").toLowerCase()).replace(/\{horario\}/g,t.time||"")):""); });
     }
+    if(x.kind==="pricing"&&waBase) (x.plans||[]).forEach(pl=>{ pl.url=waBase+"?text="+encodeURIComponent(`Oi, Denise! Quero agendar o ${x.title||"serviço"}${pl.name?` (${pl.name})`:""} ✨`); });
     if(x.kind==="feature"&&!String(x.btnUrl||"").trim()&&waBase) x.btnUrl=waBase+"?text="+encodeURIComponent(`Oi, Denise! Quero saber mais sobre o ${x.title} ✨`);
   });
   if(w){ const base=siteLinkUrl({...w,message:""}).split("?")[0];
@@ -3046,10 +3061,10 @@ function renderSite(){
       <div class="card"><h3 style="margin:0 0 4px">🧩 Seções da página</h3>
         <div class="muted small" style="margin-bottom:10px">A ordem aqui é a ordem na página. Crie blocos novos quando quiser.</div>
         ${s.sections.map((x,k)=>`<div class="prod-row ${x.visible===false?"off":""}" onclick="openSiteSection('${x.id}')">
-          <div class="main" style="flex:1;min-width:0"><b>${esc(SECTION_KINDS[x.kind]||x.kind)}</b>${["text","links","message","feature"].includes(x.kind)||x.kind==="contact"?`<div class="meta">${esc(x.title||"(sem título)")}${x.visible===false?" · oculta":""}</div>`:x.kind==="enroll"?`<div class="meta">${esc([x.titleEm,x.startHi].filter(Boolean).join(" · "))} · ${(x.slots||[]).length} horário(s)</div>`:""}</div>
+          <div class="main" style="flex:1;min-width:0"><b>${esc(SECTION_KINDS[x.kind]||x.kind)}</b>${["text","links","message","feature","pricing"].includes(x.kind)||x.kind==="contact"?`<div class="meta">${esc(x.title||"(sem título)")}${x.visible===false?" · oculta":""}</div>`:x.kind==="enroll"?`<div class="meta">${esc([x.titleEm,x.startHi].filter(Boolean).join(" · "))} · ${(x.slots||[]).length} horário(s)</div>`:""}</div>
           <div class="mini-actions" onclick="event.stopPropagation()"><button class="btn small" onclick="siteMove('sections','${x.id}',-1)" ${k?"":"disabled"}>↑</button><button class="btn small" onclick="siteMove('sections','${x.id}',1)" ${k<s.sections.length-1?"":"disabled"}>↓</button><button class="btn small" title="${x.visible===false?"Mostrar":"Ocultar"}" onclick="siteListSet('sections','${x.id}','visible',${x.visible===false});renderSite()">${x.visible===false?"🙈":"👁️"}</button>${["text","links","message"].includes(x.kind)?`<button class="btn small danger" onclick="siteRemove('sections','${x.id}')">✕</button>`:""}</div>
         </div>`).join("")}
-        <div class="toolbar" style="margin-top:6px"><button class="btn small" onclick="siteAddSection('text')">+ Texto</button><button class="btn small" onclick="siteAddSection('links')">+ Lista de links</button><button class="btn small" onclick="siteAddSection('message')">+ Mensagem em destaque</button><button class="btn small" onclick="siteAddSection('enroll')">+ Pré-inscrição</button><button class="btn small" onclick="siteAddSection('feature')">+ Produto em destaque</button></div>
+        <div class="toolbar" style="margin-top:6px"><button class="btn small" onclick="siteAddSection('text')">+ Texto</button><button class="btn small" onclick="siteAddSection('links')">+ Lista de links</button><button class="btn small" onclick="siteAddSection('message')">+ Mensagem em destaque</button><button class="btn small" onclick="siteAddSection('enroll')">+ Pré-inscrição</button><button class="btn small" onclick="siteAddSection('feature')">+ Produto em destaque</button><button class="btn small" onclick="siteAddSection('pricing')">+ Serviço com preços</button></div>
       </div>
 
       <div class="card"><div class="toolbar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🔗 Botões de contato</h3><button class="btn small" onclick="siteAddLink()">+ Botão</button></div>
@@ -3116,6 +3131,7 @@ function siteAddSection(kind){
   if(kind==="text") Object.assign(base,{title:"Novo texto",sub:"",body:"",align:"left"});
   if(kind==="links") Object.assign(base,{title:"Links úteis",sub:"",items:[{id:"i"+Date.now(),label:"",url:""}]});
   if(kind==="enroll"){ Object.assign(base,enrollDefault(),{id:base.id}); DB.site.sections.unshift(base); siteChanged(true); openSiteSection(base.id); return; }
+  if(kind==="pricing"){ Object.assign(base,pricingDefault(),{id:base.id,visible:true,title:"novo serviço"}); }
   if(kind==="feature") Object.assign(base,{tone:"lilas",kicker:"Novo",title:"Novo produto",tagline:"",body:"",bullets:"",badge:"",btnLabel:"Quero participar",btnUrl:""});
   if(kind==="message") Object.assign(base,{emoji:"📣",title:"Inscrições abertas!",body:"",tone:"lilas",btnLabel:"",btnUrl:""});
   const cIdx=DB.site.sections.findIndex(x=>x.kind==="contact");
@@ -3123,6 +3139,14 @@ function siteAddSection(kind){
   siteChanged(true); openSiteSection(base.id);
 }
 function secSet(id,field,value){ siteListSet("sections",id,field,value); }
+function planSet(id,pid,field,value){
+  const x=DB.site.sections.find(y=>y.id===id); if(!x) return; x.plans=x.plans||[];
+  if(field==="add"){ const tones=Object.keys(PRICING_TONES); x.plans.push({id:"p"+Date.now(),name:"",price:"",unit:"por sessão",desc:"",tone:tones[x.plans.length%tones.length]}); siteChanged(false); openSiteSection(id); return; }
+  const i=x.plans.findIndex(p=>p.id===pid); if(i<0) return;
+  if(field==="del"){ x.plans.splice(i,1); siteChanged(false); openSiteSection(id); return; }
+  if(field==="up"){ if(i>0){ [x.plans[i-1],x.plans[i]]=[x.plans[i],x.plans[i-1]]; siteChanged(false); openSiteSection(id); } return; }
+  x.plans[i][field]=value; siteChanged(false);
+}
 function passRow(id,rid,field,value){
   const x=DB.site.sections.find(y=>y.id===id); if(!x) return; x.passRows=x.passRows||[];
   if(field==="add"){ x.passRows.push({id:"r"+Date.now(),k:"",v:""}); siteChanged(false); openSiteSection(id); return; }
@@ -3177,6 +3201,15 @@ function openSiteSection(id){
     ${T("Mensagem pronta do botão (WhatsApp)","waMsg",2)}${T("Mensagem pronta de cada horário — use {dia} e {horario}","slotMsg",2)}
     ${F("Frase do rodapé","motto","Dedication · Hard work · Culture",true)}
   </div>`;
+  if(x.kind==="pricing") body=`<div class="formgrid">
+    ${F("Título grande","title","acompanhamento de speaking",true)}${F("Subtítulo (negrito)","subtitle","",true)}${T("Descrição","body",4)}
+    ${F("Título dos preços","plansTitle","Valores e duração")}${F("Texto do botão de cada cartão","btnLabel","Quero agendar")}
+    <div class="full"><label>💳 Cartões de preço</label>${(x.plans||[]).map(pl=>`<div class="site-item" style="margin-bottom:8px;background:${(PRICING_TONES[pl.tone]||PRICING_TONES.pessego)[0]}">
+      <div class="site-item-row"><input value="${esc(pl.name||"")}" placeholder="60 min" style="max-width:130px" oninput="planSet('${id}','${pl.id}','name',this.value)"><input value="${esc(pl.price||"")}" placeholder="R$ 180" style="max-width:140px" oninput="planSet('${id}','${pl.id}','price',this.value)"><input value="${esc(pl.unit||"")}" placeholder="por sessão" oninput="planSet('${id}','${pl.id}','unit',this.value)"></div>
+      <textarea rows="2" style="margin-top:6px" placeholder="Para que serve esse formato" oninput="planSet('${id}','${pl.id}','desc',this.value)">${esc(pl.desc||"")}</textarea>
+      <div class="toolbar" style="margin-top:6px;align-items:center;gap:6px"><span class="small muted">Cor:</span>${Object.entries(PRICING_TONES).map(([k,c])=>`<button class="sw ${pl.tone===k?"on":""}" style="background:${c[0]};border:1px solid #0001" title="${k}" onclick="planSet('${id}','${pl.id}','tone','${k}');openSiteSection('${id}')"></button>`).join("")}<span style="margin-left:auto"></span><button class="btn small" onclick="planSet('${id}','${pl.id}','up')">↑</button><button class="btn small danger" onclick="planSet('${id}','${pl.id}','del')">✕</button></div></div>`).join("")}
+      <button class="btn small" onclick="planSet('${id}',null,'add')">+ Cartão de preço</button></div>
+  </div>`;
   if(x.kind==="feature") body=`<div class="formgrid">
     <div class="full"><label>Cor</label><div class="swatches">${[["lilas","#7a5fa6"],["laranja","#c4661a"],["verde","#2f8a5f"],["rosa","#b8326b"],["amarelo","#d4a91a"]].map(([k,c])=>`<button class="sw ${(x.tone||"lilas")===k?"on":""}" style="background:${c}" title="${k}" onclick="secSet('${id}','tone','${k}');openSiteSection('${id}')"></button>`).join("")}</div></div>
     ${F("Linha pequena de cima","kicker","Novo em 2027")}${F("Nome do produto","title","Culture Club")}
@@ -3185,7 +3218,7 @@ function openSiteSection(id){
     ${F("Texto do botão","btnLabel","Quero participar")}${F("Link do botão (vazio = seu WhatsApp)","btnUrl","https://...")}
   </div>`;
   showModal(`<div class="modalhead"><div><h2>${esc(SECTION_KINDS[x.kind])}</h2><div class="muted small">Aparece na página na posição definida em “Seções da página”.${x.visible===false?" <b>Esta seção está oculta</b> — use o 👁️ na lista para mostrar.":""}</div></div><button class="btn" onclick="closeModal()">Concluir</button></div>${body}
-    <div class="toolbar" style="justify-content:space-between;margin-top:16px">${["text","links","message","enroll","feature"].includes(x.kind)?`<button class="btn danger" onclick="closeModal();siteRemove('sections','${id}')">Excluir seção</button>`:"<span></span>"}<button class="btn primary" onclick="closeModal()">Concluir</button></div>`);
+    <div class="toolbar" style="justify-content:space-between;margin-top:16px">${["text","links","message","enroll","feature","pricing"].includes(x.kind)?`<button class="btn danger" onclick="closeModal();siteRemove('sections','${id}')">Excluir seção</button>`:"<span></span>"}<button class="btn primary" onclick="closeModal()">Concluir</button></div>`);
   window.__onModalClose=()=>renderSite();
 }
 function siteNewProduct(){

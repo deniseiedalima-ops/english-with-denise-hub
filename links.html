@@ -191,6 +191,21 @@ button.cta{border:0;cursor:pointer;font-family:var(--font)}
 .tk-unit{font:12.5px 'Special Elite',monospace;letter-spacing:.16em;text-transform:uppercase;color:#4a443d;margin-top:6px;max-width:130px}
 .pass-hand{text-align:right;font:500 clamp(28px,4.6vw,40px) 'Caveat',cursive;margin-top:22px;transform:rotate(-2deg)}
 @media(max-width:640px){.ticket{grid-template-columns:1fr}.tk-stub{border-left:0;border-top:3px dotted #6b6358;flex-direction:row;gap:10px;flex-wrap:wrap}.tk-unit{max-width:none}}
+/* Serviço com preços (ex.: acompanhamento de speaking) */
+.pricing{color:#2e2a33}
+.pr-title{font-family:var(--font);font-weight:400;font-size:clamp(38px,7.5vw,72px);line-height:1.02;letter-spacing:-.035em;margin:0 0 26px;color:#2e2a33}
+.pr-sub{font-weight:700;font-size:clamp(17px,2.2vw,20px);margin:0 0 12px;color:#2e2a33}
+.pr-body{font-size:clamp(15.5px,1.9vw,17px);line-height:1.75;color:#4b4552;max-width:760px;margin:0}
+.pr-h{font-weight:700;font-size:clamp(18px,2.3vw,21px);margin:30px 0 14px}
+.pr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.pr-card{background:var(--pbg);color:var(--pfg);border-radius:26px;padding:26px 28px;display:flex;flex-direction:column}
+.pr-name{font-weight:800;font-size:clamp(22px,2.8vw,26px);letter-spacing:-.02em}
+.pr-price{display:flex;align-items:baseline;gap:8px;margin-top:12px;flex-wrap:wrap}
+.pr-price b{font-weight:800;font-size:clamp(34px,4.6vw,44px);letter-spacing:-.03em;line-height:1}
+.pr-price span{font-size:15px;opacity:.85}
+.pr-desc{font-size:15.5px;line-height:1.65;margin:16px 0 0;opacity:.92}
+.pr-btn{align-self:flex-start;margin-top:auto;padding-top:0;display:inline-flex;margin-top:18px;background:#ffffffb3;color:var(--pfg);text-decoration:none;font-weight:700;font-size:14px;border-radius:999px;padding:10px 16px}
+.pr-btn:hover{background:#fff}
 /* Produto em destaque com seção própria (Culture Club, Open Doors…) */
 .feature .ft-card{--fc:#7a5fa6;--fbg:#f3edfa;background:#fffdf9;border:1px solid color-mix(in srgb,var(--fc) 22%,#fff);border-radius:28px;padding:clamp(24px,5vw,44px);box-shadow:0 14px 40px rgba(60,42,80,.08);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(18px,4vw,40px);align-items:start;position:relative;overflow:hidden}
 .feature .ft-card::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:var(--fbg);z-index:0}
@@ -289,6 +304,7 @@ function render(site){
     links:(x)=>{const it=(x.items||[]).filter(i=>i.label&&safeUrl(i.url)); return it.length?`<section class="block-links">${secHead(x.title,x.sub)}<div class="links" style="margin-top:0;max-width:none">${it.map(i=>linkBtn({...i,type:"outro"},false)).join("")}</div></section>`:"";},
     enroll:(x)=>enrollHTML(x),
     feature:(x)=>featureHTML(x),
+    pricing:(x)=>pricingHTML(x),
     message:(x)=>{if(!x.title&&!x.body) return ""; const t=TONES[x.tone]||TONES.lilas; return `<section><div class="msg" style="--mbg:${t[0]};--mfg:${t[1]}">${x.emoji?`<div class="msg-emoji">${esc(x.emoji)}</div>`:""}<div class="msg-main">${x.title?`<h3>${esc(x.title)}</h3>`:""}${x.body?`<p>${esc(x.body)}</p>`:""}</div>${x.btnLabel&&safeUrl(x.btnUrl)?`<a class="msg-btn" href="${esc(safeUrl(x.btnUrl))}" target="_blank" rel="noopener">${esc(x.btnLabel)} →</a>`:""}</div></section>`;}
   };
   app.innerHTML=`
@@ -343,6 +359,22 @@ function passHTML(x){
   </div>`;
 }
 const FT_TONES={lilas:["#7a5fa6","#f3edfa"],laranja:["#c4661a","#fdf0e4"],verde:["#2f8a5f","#e9f6ef"],rosa:["#b8326b","#fcebf2"],amarelo:["#9a7a10","#fdf6dc"]};
+const PR_TONES={pessego:["#fbe3d1","#7a3d17"],lilas:["#e7ddf3","#4b3a6b"],creme:["#f4ede2","#4a3f33"],rosa:["#f8e1e7","#7a2e45"],salvia:["#e3ecdf","#34503a"]};
+function pricingHTML(x){
+  if(!x.title) return "";
+  const plans=(x.plans||[]).filter(p=>p.name||p.price||p.desc);
+  return `<section class="pricing" id="${esc((x.title||"").toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-"))}">
+    <h2 class="pr-title">${esc(x.title)}</h2>
+    ${x.subtitle?`<p class="pr-sub">${esc(x.subtitle)}</p>`:""}
+    ${x.body?`<p class="pr-body">${esc(x.body)}</p>`:""}
+    ${plans.length?`${x.plansTitle?`<h3 class="pr-h">${esc(x.plansTitle)}</h3>`:""}<div class="pr-grid">${plans.map(p=>{const t=PR_TONES[p.tone]||PR_TONES.pessego,u=safeUrl(p.url);return `<div class="pr-card" style="--pbg:${t[0]};--pfg:${t[1]}">
+      ${p.name?`<div class="pr-name">${esc(p.name)}</div>`:""}
+      ${p.price?`<div class="pr-price"><b>${esc(p.price)}</b>${p.unit?`<span>${esc(p.unit)}</span>`:""}</div>`:""}
+      ${p.desc?`<p class="pr-desc">${esc(p.desc)}</p>`:""}
+      ${u&&x.btnLabel?`<a class="pr-btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(x.btnLabel)} →</a>`:""}
+    </div>`;}).join("")}</div>`:""}
+  </section>`;
+}
 function featureHTML(x){
   if(!x.title) return "";
   const t=FT_TONES[x.tone]||FT_TONES.lilas, items=(x.bullets||"").split("\n").map(s=>s.trim()).filter(Boolean), u=safeUrl(x.btnUrl);
