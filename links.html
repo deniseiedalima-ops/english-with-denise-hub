@@ -171,6 +171,12 @@ button.cta{border:0;cursor:pointer;font-family:var(--font)}
 .en-cta:hover{transform:translateY(-2px) rotate(-.6deg)}
 .en-hint{display:block;margin-top:10px;font-size:13px;color:#6b6358}
 .en-motto{text-align:center;margin-top:30px;font:13px 'Special Elite',monospace;letter-spacing:.2em;text-transform:uppercase;color:#4a443d}
+.en-info{max-width:620px;margin:26px auto 0!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.en-price{margin:18px 0 6px!important}
+@media(max-width:560px){.en-info{grid-template-columns:1fr!important}}
+.en-grid.solo{grid-template-columns:minmax(0,1fr);max-width:620px;margin-left:auto;margin-right:auto}
+.en-slot{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;align-items:center;column-gap:16px}
+.en-slot .en-time{margin-left:0;text-align:right}
 @media(max-width:700px){.en-grid{grid-template-columns:1fr}.polaroid{max-width:250px;order:-1}}
 /* Class pass (ingresso) */
 .pass{margin-top:22px;background:#d6cce3;border-radius:28px;padding:34px clamp(18px,5vw,56px) 30px;color:#211e1b}
@@ -192,7 +198,8 @@ button.cta{border:0;cursor:pointer;font-family:var(--font)}
 .pass-hand{text-align:right;font:500 clamp(28px,4.6vw,40px) 'Caveat',cursive;margin-top:22px;transform:rotate(-2deg)}
 @media(max-width:640px){.ticket{grid-template-columns:1fr}.tk-stub{border-left:0;border-top:3px dotted #6b6358;flex-direction:row;gap:10px;flex-wrap:wrap}.tk-unit{max-width:none}}
 /* Serviço com preços (ex.: acompanhamento de speaking) */
-.pricing{color:#2e2a33}
+.pricing{color:#2e2a33;padding:0 clamp(4px,2vw,12px)}
+.pricing .pr-sub,.pricing .pr-body{max-width:720px}
 .pr-title{font-family:var(--font);font-weight:400;font-size:clamp(38px,7.5vw,72px);line-height:1.02;letter-spacing:-.035em;margin:0 0 26px;color:#2e2a33}
 .pr-sub{font-weight:700;font-size:clamp(17px,2.2vw,20px);margin:0 0 12px;color:#2e2a33}
 .pr-body{font-size:clamp(15.5px,1.9vw,17px);line-height:1.75;color:#4b4552;max-width:760px;margin:0}
@@ -328,7 +335,7 @@ function enrollHTML(x){
     ${x.label?`<div class="en-label">${esc(x.label)}</div>`:""}
     <h2 class="en-title">${esc(x.title||"")}${x.titleEm?`<br><em>${esc(x.titleEm)}</em>`:""}</h2>
     ${x.startLabel||x.startHi?`<div class="en-start">${esc(x.startLabel||"")} ${x.startHi?`<mark>${esc(x.startHi)}</mark>`:""}</div>`:""}
-    <div class="en-grid">
+    <div class="en-grid ${x.photo?"":"solo"}">
       <div class="en-slots">${slots.length?`<div class="en-sh">${esc(x.slotsTitle||"Sugestão de horários")}</div>`:""}
         ${slots.map(t=>{const u=safeUrl(t.url);return `<${u?`a href="${esc(u)}" target="_blank" rel="noopener"`:"div"} class="en-slot"><div><div class="en-day">${esc(t.day||"")}</div>${t.note?`<span class="en-note">✦ ${esc(t.note)}</span>`:""}</div><div class="en-time">${esc(t.time||"")}</div>${u?`<span class="en-go">→</span>`:""}</${u?"a":"div"}>`;}).join("")}
       </div>
