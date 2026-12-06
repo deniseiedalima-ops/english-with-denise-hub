@@ -2887,8 +2887,8 @@ function pricingDefault(){ return {id:"sec_speaking",kind:"pricing",visible:fals
   title:"acompanhamento de speaking",subtitle:"Prática guiada para você falar inglês com mais segurança.",
   body:"Sessões individuais focadas na sua fala em situações reais: conversas do dia a dia, entrevistas, reuniões e apresentações. A gente pratica junto, ajusta pronúncia e naturalidade e monta estratégias para você se sentir mais confiante ao falar.",
   plansTitle:"Valores e duração",btnLabel:"Quero agendar",
-  plans:[{id:"p1",name:"60 min",price:"",unit:"por sessão",desc:"Prática geral, conversação e preparação pontual.",tone:"pessego"},
-         {id:"p2",name:"90 min",price:"",unit:"por sessão",desc:"Entrevistas, apresentações, simulações mais longas e feedback detalhado.",tone:"lilas"}]}; }
+  plans:[{id:"p1",name:"60 min",price:"R$ 100",unit:"por sessão",desc:"Prática geral, conversação e preparação pontual.",tone:"pessego"},
+         {id:"p2",name:"90 min",price:"R$ 140",unit:"por sessão",desc:"Entrevistas, apresentações, simulações mais longas e feedback detalhado.",tone:"lilas"}]}; }
 function featureDefaults(){ return [
   {id:"sec_culture",kind:"feature",visible:false,tone:"lilas",kicker:"Novo em 2027",title:"Culture Club",tagline:"Séries, filmes, livros e desenhos em inglês — com hora marcada para conversar sobre eles.",
    body:"Encontros organizados, em horários variados, alternando séries, filmes, livros e desenhos. Para quem ama cultura em inglês, mas não tem tempo (ou disciplina) de assistir sem hora marcada.",
@@ -2919,6 +2919,11 @@ function ensureSite(){
       DB.site.sections.splice(i<0?DB.site.sections.length:i,0,pricingDefault());
     }
     DB.site.pricingV1=true; save();
+  }
+  if(DB.site && Array.isArray(DB.site.sections) && !DB.site.pricingV2){
+    const x=DB.site.sections.find(y=>y.id==="sec_speaking");
+    if(x){ x.visible=true; (x.plans||[]).forEach(pl=>{ if(/^60/.test(pl.name||"")) pl.price="R$ 100"; if(/^90/.test(pl.name||"")) pl.price="R$ 140"; }); }
+    DB.site.pricingV2=true; save();
   }
   if(DB.site && Array.isArray(DB.site.sections) && DB.site.enrollV1 && !DB.site.passV1){
     const e=DB.site.sections.find(x=>x.kind==="enroll"); const d=enrollDefault();
