@@ -258,30 +258,34 @@ button.cta{border:0;cursor:pointer;font-family:var(--font)}
 .ft-btn{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:13px 20px;border-radius:14px;background:#221d2b;color:#fff;text-decoration:none;font-weight:700;font-size:15px}
 .ft-btn:hover{background:var(--fc)}
 @media(max-width:700px){.feature .ft-card{grid-template-columns:1fr}}
-/* Arte do topo — Sobre mim */
-.hero-art{position:relative;width:100vw;margin:-44px 0 0 calc(50% - 50vw);min-height:min(88vh,760px);display:flex;align-items:center;color:#fff;overflow:hidden;
-  background:linear-gradient(90deg,rgba(40,28,23,.92) 0%,rgba(40,28,23,.78) 42%,rgba(40,28,23,.28) 100%),var(--hbg) right center/cover no-repeat,#3a2a22}
+/* Capa */
+.hero-art{position:relative;width:100vw;margin:-44px 0 0 calc(50% - 50vw);min-height:min(62vh,560px);display:flex;align-items:center;color:#fff;overflow:hidden;
+  background:linear-gradient(90deg,rgba(40,28,23,.9) 0%,rgba(40,28,23,.72) 45%,rgba(40,28,23,.25) 100%),var(--hbg) right center/cover no-repeat,#3a2a22}
 .hero-art.noimg{background:radial-gradient(circle at 82% 30%,#c9b6ea55 0,transparent 38%),radial-gradient(circle at 70% 85%,#e7894055 0,transparent 42%),linear-gradient(120deg,#2f221c 0%,#4a3027 55%,#7a4426 100%)}
-.ha-in{width:min(980px,100%);margin:0 auto;padding:110px clamp(22px,5vw,40px) 90px}
-.ha-kicker{font-size:clamp(13px,1.6vw,16px);letter-spacing:.32em;text-transform:uppercase;font-weight:500;opacity:.92;margin-bottom:10px}
-.ha-name{font-family:var(--font);font-weight:var(--hw);font-size:clamp(48px,9vw,104px);line-height:.95;letter-spacing:-.04em;margin:0;max-width:11ch;text-transform:lowercase}
-.ha-bio{position:relative;font-size:clamp(22px,3.3vw,38px);line-height:1.32;color:#f6dcc7;margin:28px 0 0;max-width:15em;letter-spacing:-.015em;white-space:normal}
-.ha-script{position:relative;display:inline-block;font-family:'Caveat',cursive;font-weight:500;font-size:1.25em;color:#cdbcf0;white-space:nowrap;padding-bottom:6px}
-.ha-script svg{position:absolute;left:0;bottom:-4px;width:100%;height:16px;color:#cdbcf0}
-.ha-star{width:clamp(40px,5vw,62px);height:auto;color:#cdbcf0;vertical-align:top;margin-left:12px;transform:rotate(12deg)}
-.ha-actions{display:flex;flex-direction:column;align-items:flex-start;gap:26px;margin-top:40px}
-.ha-cta{display:inline-block;background:#fff;color:#2b211c;text-decoration:none;font-weight:800;font-size:clamp(17px,2vw,21px);padding:17px clamp(40px,6vw,92px);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.18);transition:transform .15s}
-.ha-cta:hover{transform:translateY(-2px)}
-.ha-link{color:#f6dcc7;font-size:16px;text-decoration:none;border-bottom:1px solid #f6dcc788}
+.ha-in{width:min(980px,100%);margin:0 auto;padding:90px clamp(22px,5vw,40px) 80px}
+.ha-name{font-family:var(--font);font-weight:var(--hw);font-size:clamp(42px,7.4vw,84px);line-height:.98;letter-spacing:-.035em;margin:0;max-width:12ch}
+.ha-sub{font-family:'Caveat',cursive;font-weight:500;font-size:clamp(30px,4.4vw,46px);color:#f4c7a3;margin:10px 0 0;line-height:1}
+.cv-path{position:relative;width:min(420px,80%);height:80px;margin-top:14px;color:#cdbcf0}
+.cv-line{position:absolute;inset:0;width:100%;height:100%;opacity:.8}
+.cv-st{position:absolute;fill:#cdbcf0;animation:twinkle 3.2s ease-in-out infinite}
+.cv-st.s2{fill:#f4c7a3;animation-delay:.5s}.cv-st.s3{animation-delay:1s}.cv-st.s4{fill:#f4c7a3;animation-delay:1.5s}.cv-st.s5{fill:#fff;animation-delay:2s}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.45}}
+.ha-cta{display:inline-block;margin-top:26px;background:#fff;color:#2b211c;text-decoration:none;font-weight:800;font-size:17px;padding:15px 44px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .hero-art~.topnav{margin-top:-28px}
 @media(max-width:700px){
-  .hero-art{min-height:auto;align-items:flex-end;margin-top:-34px;background:linear-gradient(180deg,rgba(40,28,23,.15) 0%,rgba(40,28,23,.55) 38%,rgba(40,28,23,.95) 72%),var(--hbg) 70% top/cover no-repeat,#3a2a22}
+  .hero-art{min-height:auto;align-items:flex-end;margin-top:-34px;background:linear-gradient(180deg,rgba(40,28,23,.1) 0%,rgba(40,28,23,.5) 40%,rgba(40,28,23,.92) 78%),var(--hbg) 70% top/cover no-repeat,#3a2a22}
   .hero-art.noimg{background:radial-gradient(circle at 80% 18%,#c9b6ea55 0,transparent 40%),linear-gradient(160deg,#2f221c 0%,#4a3027 60%,#7a4426 100%)}
-  .ha-in{padding:min(68vw,320px) 22px 54px}
-  .ha-script{white-space:normal}
-  .ha-cta{width:100%;text-align:center;padding:16px 20px}
+  .ha-in{padding:min(58vw,260px) 22px 46px}
+  .cv-path{height:64px}
   .hero-art~.topnav{margin-top:-22px}
 }
+/* Sobre mim (foto + texto) */
+.about{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(22px,4.5vw,56px);align-items:center;color:#2e2a33;padding:0 clamp(4px,2vw,12px)}
+.about-ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:28px;display:block;box-shadow:0 16px 40px rgba(60,42,30,.12);background:#f3ede6}
+.about h2{font-family:var(--font);font-weight:800;font-size:clamp(30px,4.6vw,48px);letter-spacing:-.03em;line-height:1.05;margin:0 0 20px}
+.about-box{border:1.5px solid #d9c9bd;border-radius:26px;padding:clamp(20px,3.4vw,34px) clamp(20px,3.6vw,40px);font-size:clamp(15.5px,1.8vw,17.5px);line-height:1.85;white-space:pre-line;background:#fffdfa}
+.about-more{margin:22px 0 0;font-size:clamp(15.5px,1.8vw,17.5px);line-height:1.85;white-space:pre-line;color:#3d3747}
+@media(max-width:700px){.about{grid-template-columns:1fr}.about-ph{max-width:340px;margin:0 auto}}
 /* Menu do topo */
 .topnav{position:sticky;top:10px;z-index:30;margin:4px auto 30px;display:flex;justify-content:center}
 .tn-in{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;max-width:100%;background:rgba(255,255,255,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #efe7f2;border-radius:999px;padding:5px;box-shadow:0 8px 24px rgba(60,42,80,.08)}
@@ -377,12 +381,13 @@ function render(site){
     pricing:(x)=>pricingHTML(x),
     events:(x)=>eventsHTML(x),
     how:(x)=>howHTML(x),
+    about:(x)=>(x.title||x.box||x.more)?`<section class="about" id="sobre-mim">${x.photo?`<img class="about-ph" src="${esc(x.photo)}" alt="">`:""}<div style="${x.photo?"":"grid-column:1/-1;max-width:760px"}">${x.title?`<h2>${esc(x.title)}</h2>`:""}${x.box?`<div class="about-box">${esc(x.box)}</div>`:""}${x.more?`<p class="about-more">${esc(x.more)}</p>`:""}</div></section>`:"",
     message:(x)=>{if(!x.title&&!x.body) return ""; const t=TONES[x.tone]||TONES.lilas; return `<section><div class="msg" style="--mbg:${t[0]};--mfg:${t[1]}">${x.emoji?`<div class="msg-emoji">${esc(x.emoji)}</div>`:""}<div class="msg-main">${x.title?`<h3>${esc(x.title)}</h3>`:""}${x.body?`<p>${esc(x.body)}</p>`:""}</div>${x.btnLabel&&safeUrl(x.btnUrl)?`<a class="msg-btn" href="${esc(safeUrl(x.btnUrl))}" target="_blank" rel="noopener">${esc(x.btnLabel)} →</a>`:""}</div></section>`;}
   };
   const used=new Set();
   const built=sections.map(x=>{
     let html=(R[x.kind]||(()=>""))(x); if(!html||!html.trim()) return null;
-    const auto={enroll:"Aulas",how:"Como funciona",products:site.productsTitle||"Produtos",testimonials:"Depoimentos",contact:"Contato",events:"Eventos"}[x.kind];
+    const auto={about:"Sobre mim",enroll:"Aulas",how:"Como funciona",products:site.productsTitle||"Produtos",testimonials:"Depoimentos",contact:"Contato",events:"Eventos"}[x.kind];
     let label=String(x.navLabel||auto||x.title||"").trim();
     if(x.kind==="events"&&x.title&&!x.navLabel) label=x.title;
     label=label.charAt(0).toUpperCase()+label.slice(1);
@@ -393,7 +398,7 @@ function render(site){
     return {id,label,html,hide:x.navHide===true};
   }).filter(Boolean);
   const art=site.heroArt!==false;
-  if(art) built.unshift({id:"sobre-mim",label:site.heroNav||"Sobre mim",html:"",hide:false});
+
   app.innerHTML=art?`${heroArtHTML(site,initials,built)}
     ${navHTML(built)}
     ${built.map(b=>b.html).join("")}
@@ -411,19 +416,17 @@ function render(site){
   watchSlides(); watchNav();
 }
 function heroArtHTML(site,initials,built){
-  const has=id=>built.some(b=>b.id===id);
-  const ctaId=has("pre-inscricao")?"pre-inscricao":(built[1]||{}).id||"";
-  const ev=built.find(b=>/^eventos/.test(b.id));
-  const star=`<svg class="ha-star" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l7.6 18.4L58 24l-14 12.6L48.4 56 32 45.6 15.6 56 20 36.6 6 24l18.4-1.6z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
-  return `<header class="hero-art ${site.heroImage?"":"noimg"}" id="sobre-mim" ${site.heroImage?`style="--hbg:url('${esc(site.heroImage)}')"`:""}>
+  const ctaId=built.some(b=>b.id==="pre-inscricao")?"pre-inscricao":"";
+  const st=(cls,x,y,r,sz)=>`<svg class="cv-st ${cls}" style="left:${x}%;top:${y}%;width:${sz}px;transform:rotate(${r}deg)" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.8 1.7 7.2L12 17.7 5.7 21.5l1.7-7.2L2 9.5l7.1-.6z"/></svg>`;
+  return `<header class="hero-art ${site.heroImage?"":"noimg"}" id="capa" ${site.heroImage?`style="--hbg:url('${esc(site.heroImage)}')"`:""}>
     <div class="ha-in">
-      ${site.kicker?`<div class="ha-kicker">${esc(site.kicker)}</div>`:""}
-      <h1 class="ha-name">${esc(site.name||"English with Denise")}</h1>
-      ${site.bio?`<p class="ha-bio">${esc(site.bio)}${site.heroScript?` <span class="ha-script">${esc(site.heroScript)}<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16 C 80 6, 180 6, 296 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M30 22 C 110 14, 200 14, 270 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg></span>`:""}${star}</p>`:""}
-      <div class="ha-actions">
-        ${ctaId&&site.heroCta!==""?`<a class="ha-cta" href="#${esc(ctaId)}" onclick="return goSec(event,'${esc(ctaId)}')">${esc(site.heroCta||"quero ter aulas")}</a>`:""}
-        ${ev&&site.heroEvents!==""?`<a class="ha-link" href="#${esc(ev.id)}" onclick="return goSec(event,'${esc(ev.id)}')">${esc(site.heroEvents||"Eventos")}</a>`:""}
+      <h1 class="ha-name">${esc(site.heroTitle||site.name||"English with Denise")}</h1>
+      ${site.heroSub!==""?`<p class="ha-sub">${esc(site.heroSub||"inglês pra vida")}</p>`:""}
+      <div class="cv-path" aria-hidden="true">
+        <svg class="cv-line" viewBox="0 0 400 90" preserveAspectRatio="none"><path d="M4 70 C 70 20, 120 88, 190 52 S 320 10, 396 30" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/></svg>
+        ${st("s1",0,62,-12,14)}${st("s2",24,40,8,18)}${st("s3",46,52,-6,15)}${st("s4",70,14,14,22)}${st("s5",94,20,-10,30)}
       </div>
+      ${ctaId&&site.heroCta?`<a class="ha-cta" href="#${ctaId}" onclick="return goSec(event,'${ctaId}')">${esc(site.heroCta)}</a>`:""}
     </div>
   </header>`;
 }
