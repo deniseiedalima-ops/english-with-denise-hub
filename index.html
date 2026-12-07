@@ -2966,6 +2966,11 @@ function ensureSite(){
     if(DB.site.heroTitle===undefined) DB.site.heroTitle="English with Denise";
     DB.site.aboutV1=true; save();
   }
+  if(DB.site && Array.isArray(DB.site.sections) && DB.site.aboutV1 && !DB.site.aboutTextV1){
+    const x=DB.site.sections.find(y=>y.kind==="about");
+    if(x){ if(!x.box||x.box===DB.site.bio) x.box="Oi, que bom ter você por aqui! Eu sou a Denise Ieda e trabalho com ensino de inglês há quase 5 anos. Nesse caminho, já ajudei uma galerinha a se resolver com o idioma e, principalmente, a se sentir à vontade com ele.\n\nMinha trajetória une a vivência real do inglês com validações de proficiência: morei 7 meses nos Estados Unidos e tenho certificações internacionais como TOEFL 2018 (C1), EF SET 2026 (C1) e TEAP 2026 (C1)."; if(!x.more||/^Desde 2020/.test(x.more)) x.more="Por isso, nas minhas aulas a gente trabalha bastante a escuta, a fala, um vocabulário que você vai usar de verdade, a leitura e situações reais do dia a dia — sempre respeitando a sua bagagem e os seus objetivos.\n\nMinha metodologia é focada em comunicação, prática e estratégia de estudos, num espaço seguro para errar, perguntar e evoluir. Porque aprender inglês vai muito além de decorar regras gramaticais: é sobre se sentir confortável para usar o idioma na sua vida."; }
+    DB.site.aboutTextV1=true; save();
+  }
   if(DB.site && Array.isArray(DB.site.sections) && DB.site.howV1 && !DB.site.howV2){
     const x=DB.site.sections.find(y=>y.id==="sec_how");
     if(x){ if((x.steps||[]).length===5&&(x.steps[0]||{}).title==="Pré-inscrição"){ x.steps=deepClone(HOW_STEPS_V2); if(x.intro==="Do primeiro contato até a sua primeira aula — simples assim:") x.intro=""; if(x.btnLabel==="quero ter aulas") x.btnLabel=""; }
