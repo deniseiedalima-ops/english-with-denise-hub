@@ -4623,8 +4623,8 @@ function pendRow(p,compact){
 /* ---------- Culture Club: sessões do mês, presença e notas ---------- */
 const CC_TYPES=["📺 Série","🎬 Filme","🧸 Desenho","📚 Livro","🎞️ Documentário","🎮 Jogo","✨ Outro"];
 const CC_ATT=[["P","✅","Presente"],["F","❌","Falta"],["M","↔️","Entrou/saiu no meio"]];
-var CC_UI={month:monthISO(),open:""};
-function ccData(){ const c=DB.cultureClub=DB.cultureClub||{}; c.members=c.members||[]; c.sessions=c.sessions||[]; c.perMonth=c.perMonth||4; return c; }
+var CC_UI={month:"",open:""};
+function ccData(){ const c=DB.cultureClub=DB.cultureClub||{}; c.members=c.members||[]; c.sessions=c.sessions||[]; c.perMonth=c.perMonth||4; c.start=c.start||"2027-03"; return c; }
 function ccSessions(m){ const c=ccData(); return c.sessions.filter(x=>x.month===m).sort((a,b)=>(a.num||0)-(b.num||0)); }
 function ccEnsureMonth(m){ const c=ccData(), have=ccSessions(m).map(x=>x.num); for(let n=1;n<=c.perMonth;n++) if(!have.includes(n)) c.sessions.push({id:"cc_"+Date.now().toString(36)+n,month:m,num:n,date:"",time:"",type:"",title:"",detail:"",link:"",host:teamName(),notes:"",att:{},grades:{}}); }
 function ccSave(){ save(); renderCulture(); }
@@ -4647,14 +4647,14 @@ function ccStats(m){
 }
 function renderCulture(){
   const box=document.getElementById("culture"); if(!box||!box.classList.contains("active")) return;
-  const c=ccData(), m=CC_UI.month; ccEnsureMonth(m);
+  const c=ccData(); if(!CC_UI.month||CC_UI.month<c.start) CC_UI.month=monthISO()<c.start?c.start:monthISO(); const m=CC_UI.month; ccEnsureMonth(m);
   const ss=ccSessions(m), members=c.members.filter(x=>x.active!==false).sort((a,b)=>a.name.localeCompare(b.name)), st=ccStats(m);
   const names=allMemberNames().map(x=>x.n);
   const done=ss.filter(s=>Object.keys(s.att||{}).length).length;
   const totP=Object.values(st).reduce((a,x)=>a+x.p+x.mid,0);
   box.innerHTML=`
-  <div class="page-head"><div class="muted small">Sessões do mês (${c.perMonth} por mês), presença e notas de cada participante. Sincroniza entre você e ${esc(teamName())}.</div>
-    <div class="toolbar" style="align-items:center"><button class="btn small" onclick="CC_UI.month=addMonths(CC_UI.month,-1);renderCulture()">‹</button><b style="min-width:150px;text-align:center">${monthLabel(m)}</b><button class="btn small" onclick="CC_UI.month=addMonths(CC_UI.month,1);renderCulture()">›</button></div></div>
+  <div class="page-head"><div class="muted small">Sessões do mês (${c.perMonth} por mês), presença e notas de cada participante. Sincroniza entre você e ${esc(teamName())}.${monthISO()<c.start?` <span class="chip" style="background:#e7ddf3;color:#4b3a6b">começa em ${esc(monthLabel(c.start).toLowerCase())}</span>`:""} <span class="muted small">Início: <input type="month" value="${c.start}" style="width:auto;padding:2px 6px;display:inline-block" onchange="if(this.value){ccData().start=this.value;CC_UI.month='';ccSave()}"></span></div>
+    <div class="toolbar" style="align-items:center"><button class="btn small" ${m<=c.start?"disabled":""} onclick="CC_UI.month=addMonths(CC_UI.month,-1);renderCulture()">‹</button><b style="min-width:150px;text-align:center">${monthLabel(m)}</b><button class="btn small" onclick="CC_UI.month=addMonths(CC_UI.month,1);renderCulture()">›</button></div></div>
   <div class="kpis">
     <div class="kpic hl"><div class="k">Sessões no mês</div><div class="v">${done}/${ss.length}</div><div class="d">com presença registrada</div></div>
     <div class="kpic"><div class="k">Participantes</div><div class="v">${members.length}</div><div class="d">${members.filter(x=>x.ewd).length} alunos EWD</div></div>
