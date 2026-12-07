@@ -3808,7 +3808,7 @@ function cashSheet(m,create=true){
   const prevM=Object.keys(c.months).filter(k=>k<m&&c.months[k].sheet).sort().pop(), prev=prevM?c.months[prevM].sheet:null;
   const copy=arr=>(arr||[]).map(r=>({...r,id:cid(),ok:false}));
   let sh;
-  if(prev) sh={saldoInicial:null,receitas:copy(prev.receitas).filter(r=>!r.product),despesas:copy(prev.despesas),fixas:copy(prev.fixas),stu:{}};
+  if(prev) sh={saldoInicial:null,receitas:copy(prev.receitas).filter(r=>!r.product),despesas:copy(prev.despesas),credito:copy(prev.credito),fixas:copy(prev.fixas),stu:{}};
   else {
     const srcs=(c.sources||[]).filter(x=>activeIn(x,m)&&(Number(x.amount)||0)>0||x.id==="src_cia");
     sh={saldoInicial:null,stu:{},fixas:[],
@@ -3845,11 +3845,12 @@ function cashRow(list,id,f,v){
     if(f==="ok"){ const r=finRows(m).find(x=>x.n===n); if(r){ const k=payKey(m,n,studentKey(r.s)); if(v) DB.payments[k]={paid:true,paidAt:todayISO()}; else delete DB.payments[k]; } }
     else if(f==="hide") sh.stu[n].hide=true; else sh.stu[n][f]=f==="val"?Number(v)||0:v;
     save(); renderFinance(); return; }
-  const arr=sh[list]; const r=arr.find(x=>x.id===id); if(!r) return;
+  const arr=sh[list]=sh[list]||[]; const r=arr.find(x=>x.id===id); if(!r) return;
   if(f==="del"){ sh[list]=arr.filter(x=>x.id!==id); } else r[f]=f==="val"?Number(String(v).replace(",","."))||0:f==="ok"||f==="ewd"?!!v:v;
   save(); renderFinance();
 }
-function cashAddRow(list){ const sh=cashSheet(FIN_UI.month); const base={id:cid(),day:"",cat:"",val:0,ok:false}; if(list==="receitas") base.ewd=true; if(list==="despesas") base.tipo="pessoal"; if(list==="fixas"){ base.tipo="CARTÃO"; } sh[list].push(base); save(); renderFinance(); setTimeout(()=>{ const el=document.querySelector(`[data-row="${base.id}"] input[data-f="cat"]`); el&&el.focus(); },30); }
+function cashCards(sh){ return [...new Set([...(sh.despesas||[]).map(r=>r.cat).filter(c=>/cart[aã]o/i.test(c||"")),...(sh.credito||[]).map(r=>r.card).filter(Boolean)])]; }
+function cashAddRow(list){ const sh=cashSheet(FIN_UI.month); sh[list]=sh[list]||[]; const base={id:cid(),day:"",cat:"",val:0,ok:false}; if(list==="receitas") base.ewd=true; if(list==="despesas") base.tipo="pessoal"; if(list==="fixas"){ base.tipo="CARTÃO"; } if(list==="credito"){ base.card=cashCards(sh)[0]||""; base.tipo="pessoal"; } sh[list].push(base); save(); renderFinance(); setTimeout(()=>{ const el=document.querySelector(`[data-row="${base.id}"] input[data-f="cat"]`); el&&el.focus(); },30); }
 function cashSaldoIni(v){ const sh=cashSheet(FIN_UI.month); sh.saldoInicial=v===""?null:Number(v)||0; save(); renderFinance(); }
 function cashCopyPrev(){ const m=FIN_UI.month, mm=cashMonth(m); if(mm.sheet&&!confirm("Substituir as receitas extras, despesas e fixas deste mês pela estrutura do mês anterior?")) return; delete mm.sheet; cashSheet(m); save(); renderFinance(); }
 function cashRestoreStudents(){ const sh=cashSheet(FIN_UI.month); Object.values(sh.stu||{}).forEach(o=>delete o.hide); save(); renderFinance(); }
@@ -3894,6 +3895,12 @@ function cashHTML(){
     <td class="c-c">${cell("despesas",r,"cat","text",'list="csCatsOut"')}</td><td class="c-v">${cell("despesas",r,"val","number")}</td>
     <td class="c-t">${r.fe?"EWD":`<select onchange='cashRow("despesas",${JSON.stringify(r.id)},"tipo",this.value)'>${CASH_TIPOS.map(([k,l])=>`<option value="${k}" ${r.tipo===k?"selected":""}>${l}</option>`).join("")}</select>`}</td>
     <td class="c-k">${chk("despesas",r)}</td><td class="c-x">${del("despesas",r)}</td></tr>`;
+  const cards=cashCards(sh), credito=sh.credito||[];
+  const credRow=r=>`<tr data-row="${esc(r.id)}" class="${r.ok?"ok":""}"><td class="c-d">${cell("credito",r,"day","text",'inputmode="numeric"')}</td>
+    <td class="c-c">${cell("credito",r,"cat","text",'list="csCatsOut"')}</td><td class="c-v">${cell("credito",r,"val","number")}</td>
+    <td class="c-t"><select onchange='cashRow("credito",${JSON.stringify(r.id)},"card",this.value)'>${[...new Set([...(r.card?[r.card]:[]),...cards])].map(cd=>`<option ${r.card===cd?"selected":""}>${esc(cd)}</option>`).join("")||`<option value="">—</option>`}</select></td>
+    <td class="c-k">${chk("credito",r)}</td><td class="c-x">${del("credito",r)}</td></tr>`;
+  const credByCard={}; credito.forEach(r=>{ const k=r.card||"Sem cartão"; credByCard[k]=(credByCard[k]||0)+(Number(r.val)||0); });
   const fixRow=r=>`<tr data-row="${esc(r.id)}" class="${r.ok?"ok":""}"><td class="c-tp"><select onchange='cashRow("fixas",${JSON.stringify(r.id)},"tipo",this.value)'>${["CARTÃO","DÉBITO"].map(x=>`<option ${r.tipo===x?"selected":""}>${x}</option>`).join("")}</select></td>
     <td class="c-c">${cell("fixas",r,"cat","text",'list="csCatsOut"')}</td><td class="c-v">${cell("fixas",r,"val","number")}</td>
     <td class="c-k">${chk("fixas",r)}</td><td class="c-x">${del("fixas",r)}</td></tr>`;
@@ -3932,6 +3939,11 @@ function cashHTML(){
       <table><thead><tr><th>Data</th><th>Categoria</th><th>Valor</th><th>De</th><th>✓</th><th></th></tr></thead><tbody>${d.despesas.map(despRow).join("")}</tbody>
       <tfoot><tr><td></td><td></td><td class="cs-sum">${fmtBRL(d.despesas.reduce((a,r)=>a+(Number(r.val)||0),0))}</td><td colspan="3"></td></tr></tfoot></table>
       <button class="cs-add" onclick="cashAddRow('despesas')">+ linha</button>
+      <div class="cs-th" style="margin-top:16px">Despesas a pagar com o cartão de crédito</div>
+      <table><thead><tr><th>Data</th><th>Categoria</th><th>Valor</th><th>Cartão</th><th>✓</th><th></th></tr></thead><tbody>${credito.map(credRow).join("")||`<tr><td colspan="6" class="muted small" style="padding:8px">Contas que você passa no crédito (vão para a fatura).</td></tr>`}</tbody>
+      <tfoot><tr><td></td><td></td><td class="cs-sum">${fmtBRL(credito.reduce((a,r)=>a+(Number(r.val)||0),0))}</td><td colspan="3"></td></tr></tfoot></table>
+      <button class="cs-add" onclick="cashAddRow('credito')">+ linha</button>
+      ${Object.keys(credByCard).length?`<div class="cs-foot">Vai para a próxima fatura: ${Object.entries(credByCard).map(([k,v])=>`<b>${esc(k)}</b> ${fmtBRL(v)}`).join(" · ")}. Não soma no total de despesas deste mês (entra quando a fatura chegar).</div>`:""}
       <div class="cs-th" style="margin-top:16px">Despesas fixas <small>(inclusas no cartão ou no débito)</small></div>
       <table><thead><tr><th>Tipo</th><th>Categoria</th><th>Valor</th><th>✓</th><th></th></tr></thead><tbody>${d.fixas.map(fixRow).join("")}</tbody>
       <tfoot><tr><td></td><td></td><td class="cs-sum">${fmtBRL(d.fixTotal)}</td><td colspan="2"></td></tr></tfoot></table>
@@ -5235,7 +5247,7 @@ function mergeBackup(cur,inc){
     cur.cashflow=cur.cashflow||{}; cur.cashflow.months=cur.cashflow.months||{};
     const mm=cur.cashflow.months[ci.month]=cur.cashflow.months[ci.month]||{};
     const sh=mm.sheet=mm.sheet||{saldoInicial:null,receitas:[],despesas:[],fixas:[],stu:{}};
-    ["receitas","despesas","fixas"].forEach(list=>{ sh[list]=sh[list]||[];
+    ["receitas","despesas","credito","fixas"].forEach(list=>{ sh[list]=sh[list]||[];
       (ci[list]||[]).forEach(r=>{ const same=sh[list].find(x=>normName(x.cat)===normName(r.cat)&&(list!=="fixas"||x.tipo===r.tipo));
         if(same){ if(!Number(same.val)&&Number(r.val)) { same.val=r.val; rep.caixa++; } if(isBlank(same.day)&&!isBlank(r.day)) same.day=r.day; return; }
         sh[list].push({...r,id:"r"+Math.random().toString(36).slice(2,10)}); rep.caixa++; }); });
