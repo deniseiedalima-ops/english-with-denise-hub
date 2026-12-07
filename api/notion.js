@@ -266,13 +266,55 @@ async function ping() {
   return { ok: true, page: p.url, transcription: !!process.env.OPENAI_API_KEY };
 }
 
-const ACTIONS = { ping, load: loadSnapshot, save: ({ data, expect }) => saveSnapshot(data, expect), upsertStudent, upsertRecord, saveMeeting, deleteMeeting, publishReport, unpublishReport, upsertProject, upsertPost, deleteItem };
+/* ---------- Acesso da equipe (Liayna): vê e edita só diários, cronogramas, pendências e Culture Club ---------- */
+const TEAM_READ = ["students", "inactiveStudents", "records", "schedules", "lessons", "customLessons", "a1OrderVersion", "pendencias", "cultureClub", "meetingNotes", "teamName", "saldoCfg"];
+const TEAM_WRITE = ["records", "schedules", "pendencias", "cultureClub", "meetingNotes"];
+const MONEY = ["fee", "payMethod", "dueDay", "discount"];
+function cleanSlot(st) {
+  const o = { ...st };
+  MONEY.forEach((k) => delete o[k]);
+  if (o.memberInfo) { const mi = {}; Object.entries(o.memberInfo).forEach(([n, v]) => { const c = { ...(v || {}) }; MONEY.forEach((k) => delete c[k]); mi[n] = c; }); o.memberInfo = mi; }
+  return o;
+}
+function teamView(data) {
+  if (!data) return data;
+  const out = { updatedAt: data.updatedAt, _kts: data._kts || {} };
+  TEAM_READ.forEach((k) => { if (data[k] !== undefined) out[k] = data[k]; });
+  out.students = (data.students || []).map(cleanSlot);
+  out.inactiveStudents = (data.inactiveStudents || []).map(cleanSlot);
+  return out;
+}
+const slotKey = (s) => `${s.name}|${s.day}|${s.time}`;
+function mergeTeam(full, inc) {
+  const out = { ...(full || {}) }; out._kts = { ...(out._kts || {}) };
+  TEAM_WRITE.forEach((k) => { if (inc[k] !== undefined) { out[k] = inc[k]; out._kts[k] = (inc._kts || {})[k] || Date.now(); } });
+  ["students", "inactiveStudents"].forEach((list) => {
+    const map = new Map((out[list] || []).map((s) => [slotKey(s), s]));
+    (inc[list] || []).forEach((s) => {
+      const cur = map.get(slotKey(s)); if (!cur) return;          // a equipe não cria nem apaga alunos
+      Object.keys(s).forEach((k) => { if (k === "memberInfo" || MONEY.includes(k)) return; cur[k] = s[k]; });
+      if (s.memberInfo) { cur.memberInfo = cur.memberInfo || {}; Object.entries(s.memberInfo).forEach(([n, v]) => { const c = (cur.memberInfo[n] = cur.memberInfo[n] || {}); Object.entries(v || {}).forEach(([k, val]) => { if (!MONEY.includes(k)) c[k] = val; }); }); }
+    });
+  });
+  out.updatedAt = Date.now();
+  return out;
+}
+async function teamLoad() { const r = await loadSnapshot(); return { ...r, data: teamView(r.data), role: "team" }; }
+async function teamSave({ data, expect }) {
+  const cur = await loadSnapshot();
+  if (expect != null && Number(cur.savedAt || 0) !== Number(expect)) return { conflict: true, savedAt: cur.savedAt };
+  return saveSnapshot(mergeTeam(cur.data, data || {}), cur.savedAt || 0);
+}
+const TEAM_ACTIONS = { ping: async () => ({ ...(await ping()), role: "team" }), load: teamLoad, save: teamSave, upsertRecord, saveMeeting };
+
+const ACTIONS = { ping: async () => ({ ...(await ping()), role: "owner" }), load: async (b) => ({ ...(await loadSnapshot(b)), role: "owner" }), save: ({ data, expect }) => saveSnapshot(data, expect), upsertStudent, upsertRecord, saveMeeting, deleteMeeting, publishReport, unpublishReport, upsertProject, upsertPost, deleteItem };
 
 module.exports = async (req, res) => {
   if (!L.checkAuth(req, res)) return;
   try {
     const body = await L.readJson(req);
-    const fn = ACTIONS[body.action];
+    const fn = req.ewdRole === "team" ? TEAM_ACTIONS[body.action] : ACTIONS[body.action];
+    if (!fn && req.ewdRole === "team") return L.send(res, 403, { error: "Acesso da equipe não permite esta ação." });
     if (!fn) return L.send(res, 400, { error: "Ação desconhecida." });
     const out = await fn(body);
     L.send(res, 200, out);
@@ -281,3 +323,4 @@ module.exports = async (req, res) => {
   }
 };
 module.exports.loadSnapshot = loadSnapshot;
+module.exports._team = { teamView, mergeTeam };

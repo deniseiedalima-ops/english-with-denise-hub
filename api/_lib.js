@@ -24,8 +24,10 @@ function checkAuth(req, res) {
   const expected = process.env.EWD_PASSWORD;
   if (!expected) { send(res, 500, { error: "Configure a variável EWD_PASSWORD na Vercel." }); return false; }
   const got = req.headers["x-ewd-password"] || "";
-  if (got !== expected) { send(res, 401, { error: "Senha do painel incorreta." }); return false; }
-  return true;
+  const team = process.env.EWD_TEAM_PASSWORD;
+  if (got === expected) { req.ewdRole = "owner"; return true; }
+  if (team && got === team) { req.ewdRole = "team"; return true; }   // acesso da equipe (ex.: Liayna)
+  send(res, 401, { error: "Senha do painel incorreta." }); return false;
 }
 
 async function readJson(req) {

@@ -100,6 +100,9 @@ input.inline-edit{font:inherit;width:100%;padding:3px 6px;border:1.5px solid #e9
 .fp-box{position:relative;width:100%;background-size:cover;background-repeat:no-repeat;border-radius:12px;cursor:grab;touch-action:none;border:2px solid #f0dccb;user-select:none}
 .fp-box:active{cursor:grabbing}
 .fp-dot{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;border:3px solid #e9915a;box-shadow:0 2px 6px #0004;cursor:move}
+body.team-mode #nav button[data-view]:not([data-team]){display:none!important}
+body.team-mode #nav .navgroup.team-off{display:none!important}
+body.team-mode .topbar .btn[onclick*="exportBackup"],body.team-mode .topbar label:has(#importFile){display:none!important}
 </style>
 <style>
 .member-attendance{display:flex;flex-direction:column;gap:10px}
@@ -643,6 +646,8 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
 </style>
 <style id="ewd-cert">.cert-preview{position:relative;width:100%;aspect-ratio:297/210;border-radius:14px;overflow:hidden;background:#2a211c}.cert-preview iframe{position:absolute;left:0;top:0;width:1123px;height:794px;border:0;transform-origin:0 0}.cert-form label{margin-top:8px}</style>
 <style id="ewd-next">.ag-next{margin-top:6px;font-size:16px;line-height:1.45}.ag-next b{font-size:17px}.ag-next .chip{font-size:12.5px}.ag-body>.meta{font-size:12px!important;color:var(--muted,#8a7f76)!important;margin-top:2px}.ag-next .lib-link{width:24px;height:24px;font-size:12px;border-radius:7px;vertical-align:middle}</style>
+<style id="ewd-culture">.cc-sessions{display:flex;flex-direction:column;gap:10px}.cc-s{padding:0;overflow:hidden}.cc-head{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}.cc-head:hover{background:#fffaf5}.cc-num{flex:0 0 36px;height:36px;border-radius:50%;background:#e7ddf3;color:#4b3a6b;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px}.cc-s.open .cc-num{background:#7a5fa6;color:#fff}.cc-title{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cc-chev{color:#a89a8f}.cc-body{padding:4px 16px 16px;border-top:1px solid #f0e2d6}.cc-att{margin:14px 0;background:#fbf8ff;border:1px solid #ece3f7;border-radius:14px;padding:10px 12px}.cc-att-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.cc-row{display:grid;grid-template-columns:minmax(120px,1fr) auto minmax(120px,1fr);gap:10px;align-items:center;padding:7px 0;border-top:1px dashed #e6dcf2}.cc-btns{display:flex;gap:4px}.cc-b{border:1px solid #e3d8f0;background:#fff;border-radius:10px;padding:6px 9px;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:4px}.cc-b span{font-size:12px;color:#6b6075}.cc-b.on.P{background:#e3f3e8;border-color:#7cc394}.cc-b.on.F{background:#fbe4dc;border-color:#e59a83}.cc-b.on.M{background:#fdf1d8;border-color:#e6c27a}.cc-grade{padding:6px 8px!important;font-size:13px}.cc-mem{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px dashed #f0e2d6}.cc-mem b{flex:1}
+@media(max-width:700px){.cc-row{grid-template-columns:1fr}.cc-b span{display:none}}</style>
 <style id="ewd-cash">.exit-plan{border:2px solid #f0d2bd}.exit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}.exit-step{display:flex;gap:10px;background:#fffaf5;border:1px solid #f0e2d6;border-radius:14px;padding:12px}.exit-step>span{flex:0 0 28px;height:28px;border-radius:50%;background:#E46A2E;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}.exit-step b{font-size:15px}
 .cs-wrap{display:grid;grid-template-columns:minmax(230px,.85fr) minmax(0,1.1fr) minmax(0,1.35fr);gap:14px;align-items:start}
 .cs-side{display:flex;flex-direction:column;gap:10px}
@@ -682,13 +687,14 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
       <button data-view="today" class="active">🏠 Início</button>
       <button data-view="avisos">📣 Avisos</button>
       <button data-view="notas">🗒️ Notas</button>
-      <button data-view="pendencias">✅ Pendências</button>
+      <button data-view="pendencias" data-team>✅ Pendências</button>
       <button data-view="makeups">🔄 Reposições</button>
     </div>
     <div class="navgroup" data-g="ped"><div class="navhead" onclick="toggleNavGroup('ped')">Pedagógico <span class="chev">⌄</span></div>
-      <button data-view="students">👥 Alunos e turmas</button>
-      <button data-view="lista">📋 Lista de alunos</button>
-      <button data-view="cronogramas">🗂️ Cronogramas</button>
+      <button data-view="students" data-team>📒 Diários de aulas</button>
+      <button data-view="lista" data-team>📋 Lista de alunos</button>
+      <button data-view="cronogramas" data-team>🗂️ Cronogramas</button>
+      <button data-view="culture" data-team>🎬 Culture Club</button>
       <button data-view="meeting">📄 Aulas & Feedback</button>
       <button data-view="assessment">📝 Notas & Avaliações</button>
       <button data-view="wrapped">🎁 Wrappeds</button>
@@ -738,6 +744,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
   <section id="avisos" class="section"></section>
   <section id="notas" class="section"></section>
   <section id="pendencias" class="section"></section>
+  <section id="culture" class="section"></section>
   <section id="contratos" class="section"></section>
   <section id="finance" class="section"></section>
   <section id="leads" class="section"></section>
@@ -886,12 +893,13 @@ function localISO(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()
 function todayISO(){return localISO()}
 
 function go(view){
+  if(isTeam()&&!TEAM_VIEWS.includes(view)) view="students";
   document.body.classList.remove("nav-open");
   document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
   document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
   document.getElementById(view).classList.add("active");
   document.querySelector(`#nav button[data-view="${view==="ficha"?"students":view}"]`)?.classList.add("active");
-  const titles={notas:"Notas",lista:"Lista de alunos",certificados:"Certificados",cronogramas:"Cronogramas",wrapped:"Wrappeds",ficha:"Ficha do aluno",avisos:"Avisos",pendencias:"Pendências",contratos:"Contratos",finance:"Financeiro",leads:"Leads",today:"Início",students:"Alunos e turmas",lessons:"Lições",warmups:"Warm-ups",planning:"Sugestão de Aulas da Semana",meeting:"Aulas & Feedback",ideas:"Posts & Ideias",projects:"Projetos 2027",site:"Página de links",assessment:"Notas & Avaliações",makeups:"Reposições",history:"Histórico",admin:"Administração"};
+  const titles={notas:"Notas",lista:"Lista de alunos",certificados:"Certificados",cronogramas:"Cronogramas",wrapped:"Wrappeds",ficha:"Ficha do aluno",avisos:"Avisos",pendencias:"Pendências",contratos:"Contratos",finance:"Financeiro",leads:"Leads",today:"Início",students:"Diários de aulas",culture:"Culture Club",lessons:"Lições",warmups:"Warm-ups",planning:"Sugestão de Aulas da Semana",meeting:"Aulas & Feedback",ideas:"Posts & Ideias",projects:"Projetos 2027",site:"Página de links",assessment:"Notas & Avaliações",makeups:"Reposições",history:"Histórico",admin:"Administração"};
   pageTitle.textContent=titles[view];
   renderAll();
   window.scrollTo(0,0);
@@ -902,7 +910,7 @@ try{ const st=JSON.parse(localStorage.getItem("ewd_nav")||"{}"); Object.entries(
 todayLabel.textContent = new Intl.DateTimeFormat("pt-BR",{dateStyle:"full"}).format(new Date());
 
 function renderAll(){
-  renderToday(); renderStudents(); renderLessons(); renderCronogramas(); renderWarmups(); renderPlanning(); renderMeetingNotes(); renderIdeas(); renderProjects(); renderSite(); renderAvisos(); renderNotas(); renderPendencias(); renderContratos(); renderFinance(); renderLeads(); renderFicha(); renderWrapped(); renderCertificados(); renderLista(); renderAssessment(); renderMakeups(); renderHistory(); renderAdmin();
+  renderToday(); renderStudents(); renderLessons(); renderCronogramas(); renderWarmups(); renderPlanning(); renderMeetingNotes(); renderIdeas(); renderProjects(); renderSite(); renderAvisos(); renderNotas(); renderPendencias(); renderCulture(); renderContratos(); renderFinance(); renderLeads(); renderFicha(); renderWrapped(); renderCertificados(); renderLista(); renderAssessment(); renderMakeups(); renderHistory(); renderAdmin();
 }
 
 function homeworkKey(name){
@@ -1976,6 +1984,19 @@ function userIsEditing(){
   if(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT"||a.isContentEditable)) return true;
   return document.getElementById("modalBack")?.classList.contains("show");
 }
+/* ---------- Papel: dona (Denise) ou equipe (Liayna) ---------- */
+const TEAM_VIEWS=["students","lista","cronogramas","pendencias","culture","ficha"];
+function isTeam(){ return localStorage.getItem("ewd_role")==="team"; }
+function teamName(){ return DB.teamName||"Liayna"; }
+function setRole(role){
+  const was=localStorage.getItem("ewd_role"); try{ localStorage.setItem("ewd_role",role); }catch(e){}
+  applyRole(); if(was!==role&&role==="team") go("students");
+}
+function applyRole(){
+  const t=isTeam(); document.body.classList.toggle("team-mode",t);
+  document.querySelectorAll("#nav .navgroup").forEach(g=>{ const any=[...g.querySelectorAll("button[data-view]")].some(b=>b.hasAttribute("data-team")); g.classList.toggle("team-off",!any); });
+  const sub=document.querySelector(".brand-wrap .sub"); if(sub) sub.textContent=t?`Acesso da equipe · ${teamName()}`:"English with Denise · hub da escola";
+}
 var Cloud = {
   pw: localStorage.getItem("ewd_cloud_pw")||"",
   state:"off", msg:"", lastPing:null,
@@ -1997,7 +2018,7 @@ var Cloud = {
     if(!r.ok) throw new Error(data.error||("Erro "+r.status));
     return data;
   },
-  notion(action,payload={}){ return this.call("notion",{action,...payload}); },
+  async notion(action,payload={}){ const d=await this.call("notion",{action,...payload}); if(d&&d.role) setRole(d.role); return d; },
   setState(state,msg){
     this.state=state; this.msg=msg||"";
     const c=document.getElementById("cloudChip"); if(!c) return;
@@ -2060,6 +2081,7 @@ var Cloud = {
   applyMerged(data){
     const localNotes=new Map((DB.meetingNotes||[]).map(n=>[n.id,n]));
     (data.meetingNotes||[]).forEach(n=>{ const l=localNotes.get(n.id); if(l && !n.transcript && l.transcript) n.transcript=l.transcript; });
+    if(isTeam()){ const base=ensureGroupData(deepClone(INITIAL)); ["finance","leads","contracts","cancellations","wrappeds","certificates","ideas","projects","avisos","notas"].forEach(k=>{ if(Array.isArray(base[k])) base[k]=[]; }); base.payments={}; delete base.cashflow; delete base.site; data={...base,...data}; }
     const d=applyCurriculum(ensureGroupData(data));
     d.weeklyPlanning=d.weeklyPlanning||{}; d.meetingNotes=d.meetingNotes||[]; d.ideas=d.ideas||[];
     DB=d; save(DB,{touch:false}); __keySig=keySigs(DB); renderAll();
@@ -2098,6 +2120,7 @@ var Cloud = {
   },
   enqueue(action,payload){
     if(!this.enabled()) return;
+    if(isTeam()&&!["upsertRecord","saveMeeting"].includes(action)) return;   // equipe: só registros de aula
     this.queue.push({action,payload:deepClone(payload),tries:0});
     this.persistQueue(); this.processQueue();
   },
@@ -4585,7 +4608,9 @@ function autoPendencias(){
   const posts=(DB.ideas||[]).filter(i=>i.date===todayISO()&&!isPosted(i)).length; if(posts) out.push({ic:"📱",t:`${posts} post(s) agendado(s) para hoje`,go:"ideas"});
   return out;
 }
-function pendOpen(){ return (DB.pendencias||[]).filter(p=>!p.done).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")||PEND_PRI.indexOf(a.pri)-PEND_PRI.indexOf(b.pri)); }
+function pendOwner(p){ return p.owner||"denise"; }
+function myOwner(){ return isTeam()?"liayna":"denise"; }
+function pendOpen(owner){ owner=owner||PEND_UI.owner||myOwner(); return (DB.pendencias||[]).filter(p=>!p.done&&pendOwner(p)===owner).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")||PEND_PRI.indexOf(a.pri)-PEND_PRI.indexOf(b.pri)); }
 function pendRow(p,compact){
   const over=!p.done&&p.due&&p.due<todayISO(), isToday=p.due===todayISO();
   return `<div class="pd-item ${p.done?"done":""}">
@@ -4595,16 +4620,103 @@ function pendRow(p,compact){
     ${compact?"":`<button class="btn small" onclick="openPend(${p.id})">✏️</button>`}
   </div>`;
 }
+/* ---------- Culture Club: sessões do mês, presença e notas ---------- */
+const CC_TYPES=["📺 Série","🎬 Filme","🧸 Desenho","📚 Livro","🎞️ Documentário","🎮 Jogo","✨ Outro"];
+const CC_ATT=[["P","✅","Presente"],["F","❌","Falta"],["M","↔️","Entrou/saiu no meio"]];
+var CC_UI={month:monthISO(),open:""};
+function ccData(){ const c=DB.cultureClub=DB.cultureClub||{}; c.members=c.members||[]; c.sessions=c.sessions||[]; c.perMonth=c.perMonth||4; return c; }
+function ccSessions(m){ const c=ccData(); return c.sessions.filter(x=>x.month===m).sort((a,b)=>(a.num||0)-(b.num||0)); }
+function ccEnsureMonth(m){ const c=ccData(), have=ccSessions(m).map(x=>x.num); for(let n=1;n<=c.perMonth;n++) if(!have.includes(n)) c.sessions.push({id:"cc_"+Date.now().toString(36)+n,month:m,num:n,date:"",time:"",type:"",title:"",detail:"",link:"",host:teamName(),notes:"",att:{},grades:{}}); }
+function ccSave(){ save(); renderCulture(); }
+function ccSet(id,f,v){ const x=ccData().sessions.find(s=>s.id===id); if(!x) return; x[f]=v; save(); if(["type","date","host"].includes(f)) renderCulture(); }
+function ccAtt(id,mid,v){ const x=ccData().sessions.find(s=>s.id===id); if(!x) return; x.att=x.att||{}; if(x.att[mid]===v) delete x.att[mid]; else x.att[mid]=v; ccSave(); }
+function ccGrade(id,mid,v){ const x=ccData().sessions.find(s=>s.id===id); if(!x) return; x.grades=x.grades||{}; if(v==="") delete x.grades[mid]; else x.grades[mid]=v; save(); }
+function ccAddSession(){ const c=ccData(), m=CC_UI.month, n=Math.max(0,...ccSessions(m).map(x=>x.num||0))+1; c.sessions.push({id:"cc_"+Date.now().toString(36),month:m,num:n,date:"",time:"",type:"",title:"",detail:"",link:"",host:teamName(),notes:"",att:{},grades:{}}); ccSave(); }
+function ccDelSession(id){ if(!confirm("Apagar esta sessão (com presenças e notas)?")) return; const c=ccData(); c.sessions=c.sessions.filter(x=>x.id!==id); ccSave(); }
+function ccAddMember(){
+  const g=x=>document.getElementById(x), name=(g("ccNew").value||"").trim(); if(!name) return;
+  const c=ccData(); if(c.members.some(m=>normName(m.name)===normName(name))){ alert("Já está na lista."); return; }
+  const isStu=allMemberNames().some(x=>normName(x.n)===normName(name));
+  c.members.push({id:"m_"+Date.now().toString(36),name,ewd:isStu,phone:"",active:true}); g("ccNew").value=""; ccSave();
+}
+function ccMember(id,f,v){ const m=ccData().members.find(x=>x.id===id); if(!m) return; if(f==="del"){ if(!confirm(`Tirar ${m.name} da lista do Culture Club? (O histórico de presenças some das próximas sessões.)`)) return; m.active=false; } else m[f]=v; ccSave(); }
+function ccStats(m){
+  const ss=ccSessions(m), out={};
+  ccData().members.forEach(mb=>{ const att=ss.map(s=>(s.att||{})[mb.id]).filter(Boolean); out[mb.id]={p:att.filter(a=>a==="P").length,f:att.filter(a=>a==="F").length,mid:att.filter(a=>a==="M").length}; });
+  return out;
+}
+function renderCulture(){
+  const box=document.getElementById("culture"); if(!box||!box.classList.contains("active")) return;
+  const c=ccData(), m=CC_UI.month; ccEnsureMonth(m);
+  const ss=ccSessions(m), members=c.members.filter(x=>x.active!==false).sort((a,b)=>a.name.localeCompare(b.name)), st=ccStats(m);
+  const names=allMemberNames().map(x=>x.n);
+  const done=ss.filter(s=>Object.keys(s.att||{}).length).length;
+  const totP=Object.values(st).reduce((a,x)=>a+x.p+x.mid,0);
+  box.innerHTML=`
+  <div class="page-head"><div class="muted small">Sessões do mês (${c.perMonth} por mês), presença e notas de cada participante. Sincroniza entre você e ${esc(teamName())}.</div>
+    <div class="toolbar" style="align-items:center"><button class="btn small" onclick="CC_UI.month=addMonths(CC_UI.month,-1);renderCulture()">‹</button><b style="min-width:150px;text-align:center">${monthLabel(m)}</b><button class="btn small" onclick="CC_UI.month=addMonths(CC_UI.month,1);renderCulture()">›</button></div></div>
+  <div class="kpis">
+    <div class="kpic hl"><div class="k">Sessões no mês</div><div class="v">${done}/${ss.length}</div><div class="d">com presença registrada</div></div>
+    <div class="kpic"><div class="k">Participantes</div><div class="v">${members.length}</div><div class="d">${members.filter(x=>x.ewd).length} alunos EWD</div></div>
+    <div class="kpic"><div class="k">Presenças</div><div class="v">${totP}</div><div class="d">no mês (inclui quem saiu no meio)</div></div>
+    <div class="kpic"><div class="k">Média por sessão</div><div class="v">${done?(totP/done).toFixed(1).replace(".",","):"—"}</div><div class="d">participantes</div></div>
+  </div>
+  <div class="cc-sessions">${ss.map(s=>{ const open=CC_UI.open===s.id||(!CC_UI.open&&s===ss.find(x=>!Object.keys(x.att||{}).length));
+    const cnt=CC_ATT.map(([k,ic])=>`${ic} ${members.filter(mb=>(s.att||{})[mb.id]===k).length}`).join(" · ");
+    return `<div class="card cc-s ${open?"open":""}">
+      <div class="cc-head" onclick="CC_UI.open=CC_UI.open==='${s.id}'?'-':'${s.id}';renderCulture()">
+        <span class="cc-num">${s.num}</span>
+        <div style="flex:1;min-width:0"><div class="cc-title">${esc(s.title||"Sessão "+s.num+" do mês")}</div><div class="muted small">${[s.type,s.date?dateBR(s.date)+(s.time?" · "+esc(s.time):""):"sem data",s.host?"com "+esc(s.host):""].filter(Boolean).join(" · ")}</div></div>
+        <div class="small muted">${cnt}</div><span class="cc-chev">${open?"▾":"▸"}</span></div>
+      ${open?`<div class="cc-body">
+        <div class="formgrid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+          <div><label>Sessão do mês</label><select onchange="ccSet('${s.id}','num',Number(this.value));renderCulture()">${Array.from({length:Math.max(c.perMonth,s.num)},(_,i)=>i+1).map(n=>`<option ${s.num===n?"selected":""}>${n}</option>`).join("")}</select></div>
+          <div><label>Data</label><input type="date" value="${esc(s.date||"")}" onchange="ccSet('${s.id}','date',this.value)"></div>
+          <div><label>Horário</label><input value="${esc(s.time||"")}" placeholder="19h–20h30" onchange="ccSet('${s.id}','time',this.value)"></div>
+          <div><label>Tipo</label><select onchange="ccSet('${s.id}','type',this.value)"><option value="">—</option>${CC_TYPES.map(t=>`<option ${s.type===t?"selected":""}>${t}</option>`).join("")}</select></div>
+          <div class="full"><label>Título da sessão</label><input value="${esc(s.title||"")}" placeholder="Ex.: Friends — S01E01 e E02" onchange="ccSet('${s.id}','title',this.value);renderCulture()"></div>
+          <div class="full"><label>O que vai acontecer (episódios, capítulos, atividade)</label><textarea rows="2" onchange="ccSet('${s.id}','detail',this.value)">${esc(s.detail||"")}</textarea></div>
+          <div><label>Quem conduz</label><input value="${esc(s.host||"")}" onchange="ccSet('${s.id}','host',this.value)"></div>
+          <div style="grid-column:span 3"><label>Link (Meet / material)</label><div class="toolbar" style="flex-wrap:nowrap;gap:6px"><input value="${esc(s.link||"")}" placeholder="https://meet.google.com/..." onchange="ccSet('${s.id}','link',this.value);renderCulture()">${s.link?`<a class="btn small" href="${esc(s.link)}" target="_blank" rel="noopener">Abrir</a>`:""}</div></div>
+        </div>
+        <div class="cc-att">
+          <div class="cc-att-h"><b>Presença</b><span class="muted small">toque de novo para desmarcar</span></div>
+          ${members.length?members.map(mb=>{ const a=(s.att||{})[mb.id];
+            return `<div class="cc-row"><div class="cc-name"><b>${esc(mb.name)}</b>${mb.ewd?` <span class="chip" style="background:#e7ddf3;color:#4b3a6b">aluno EWD</span>`:""}</div>
+              <div class="cc-btns">${CC_ATT.map(([k,ic,l])=>`<button class="cc-b ${a===k?"on "+k:""}" title="${l}" onclick="ccAtt('${s.id}','${mb.id}','${k}')">${ic}<span>${l}</span></button>`).join("")}</div>
+              <input class="cc-grade" value="${esc((s.grades||{})[mb.id]||"")}" placeholder="Nota / observação" onchange="ccGrade('${s.id}','${mb.id}',this.value)"></div>`; }).join(""):`<div class="muted small">Adicione os participantes abaixo.</div>`}
+        </div>
+        <div><label>Anotações da sessão</label><textarea rows="2" placeholder="Como foi, o que funcionou, ideias para a próxima…" onchange="ccSet('${s.id}','notes',this.value)">${esc(s.notes||"")}</textarea></div>
+        <div class="toolbar" style="justify-content:flex-end;margin-top:8px"><button class="btn small danger" onclick="ccDelSession('${s.id}')">Apagar sessão</button></div>
+      </div>`:""}
+    </div>`; }).join("")}</div>
+  <button class="btn small" style="margin:6px 0 16px" onclick="ccAddSession()">+ Sessão extra neste mês</button>
+  <div class="grid">
+    <div class="card span6"><h3>👥 Participantes</h3>
+      <div class="toolbar" style="flex-wrap:nowrap;gap:6px;margin-bottom:10px"><input id="ccNew" list="ccNames" placeholder="Nome (alunos EWD aparecem na lista)" onkeydown="if(event.key==='Enter')ccAddMember()"><datalist id="ccNames">${names.map(n=>`<option>${esc(n)}</option>`).join("")}</datalist><button class="btn primary small" onclick="ccAddMember()">Adicionar</button></div>
+      ${members.map(mb=>`<div class="cc-mem"><b>${esc(mb.name)}</b><label class="homework-check" style="margin:0"><input type="checkbox" ${mb.ewd?"checked":""} onchange="ccMember('${mb.id}','ewd',this.checked)"><span>aluno EWD</span></label><button class="cs-x" style="opacity:.7" title="Tirar da lista" onclick="ccMember('${mb.id}','del')">×</button></div>`).join("")||`<div class="muted small">Ninguém ainda.</div>`}
+    </div>
+    <div class="card span6"><h3>📊 Frequência em ${esc(monthLabel(m).toLowerCase())}</h3>
+      <div class="tablewrap"><table class="table"><thead><tr><th>Participante</th><th>✅</th><th>↔️</th><th>❌</th><th></th></tr></thead><tbody>
+      ${members.map(mb=>{ const x=st[mb.id]||{p:0,f:0,mid:0}, used=x.p+x.mid; return `<tr><td><b>${esc(mb.name)}</b></td><td>${x.p}</td><td>${x.mid}</td><td>${x.f}</td><td class="small">${mb.ewd?(used>2?`<span class="chip warn">${used-2} sessão(ões) extra(s)</span>`:`<span class="chip">${used}/2 grátis</span>`):""}</td></tr>`; }).join("")||`<tr><td colspan="5" class="muted">—</td></tr>`}
+      </tbody></table></div>
+      <div class="muted small" style="margin-top:6px">Alunos EWD têm 2 sessões grátis por mês; acima disso aparece como sessão extra.</div>
+    </div>
+  </div>`;
+}
 function renderPendencias(){
   const box=document.getElementById("pendencias"); if(!box||!box.classList.contains("active")) return;
   hubExtraInit();
-  const open=pendOpen(), done=(DB.pendencias||[]).filter(p=>p.done).sort((a,b)=>(b.doneAt||"").localeCompare(a.doneAt||""));
+  PEND_UI.owner=PEND_UI.owner||myOwner();
+  const open=pendOpen(), done=(DB.pendencias||[]).filter(p=>p.done&&pendOwner(p)===PEND_UI.owner).sort((a,b)=>(b.doneAt||"").localeCompare(a.doneAt||""));
   const over=open.filter(p=>p.due&&p.due<todayISO()).length, tod=open.filter(p=>p.due===todayISO()).length;
   const auto=autoPendencias();
   const list=PEND_UI.view==="feitas"?done:open;
+  const cnt=o=>pendOpen(o).length;
   box.innerHTML=`
+  <div class="tabs" style="margin-bottom:14px"><button class="${PEND_UI.owner==="denise"?"on":""}" onclick="PEND_UI.owner='denise';renderPendencias()">👩‍🏫 Denise <span class="muted small">${cnt("denise")}</span></button><button class="${PEND_UI.owner==="liayna"?"on":""}" onclick="PEND_UI.owner='liayna';renderPendencias()">🎬 ${esc(teamName())} <span class="muted small">${cnt("liayna")}</span></button></div>
   <div class="kpis">
-    <div class="kpic hl"><div class="k">Abertas</div><div class="v">${open.length}</div><div class="d">suas pendências</div></div>
+    <div class="kpic hl"><div class="k">Abertas</div><div class="v">${open.length}</div><div class="d">pendências de ${PEND_UI.owner==="liayna"?esc(teamName()):"Denise"}</div></div>
     <div class="kpic"><div class="k">Atrasadas</div><div class="v" style="color:${over?"#B4472F":"inherit"}">${over}</div><div class="d">passaram do prazo</div></div>
     <div class="kpic"><div class="k">Para hoje</div><div class="v">${tod}</div><div class="d">${dateBR(todayISO())}</div></div>
     <div class="kpic"><div class="k">Automáticas</div><div class="v">${auto.length}</div><div class="d">geradas pelo Studio</div></div>
@@ -4622,17 +4734,18 @@ function renderPendencias(){
 }
 function quickPend(inputId,dueId){
   const i=document.getElementById(inputId), t=(i?.value||"").trim(); if(!t) return;
-  DB.pendencias=DB.pendencias||[]; DB.pendencias.push({id:Date.now(),title:t,due:document.getElementById(dueId)?.value||"",pri:"🟠 Média",who:"",done:false,createdAt:todayISO()});
+  DB.pendencias=DB.pendencias||[]; DB.pendencias.push({id:Date.now(),title:t,due:document.getElementById(dueId)?.value||"",pri:"🟠 Média",who:"",done:false,createdAt:todayISO(),owner:(document.getElementById("pendencias")?.classList.contains("active")?PEND_UI.owner:null)||myOwner()});
   save(); renderPendencias(); renderToday();
   setTimeout(()=>document.getElementById(inputId)?.focus(),30);
 }
 function openPend(id){
-  const p=id?DB.pendencias.find(x=>x.id===id):{title:"",due:"",pri:"🟠 Média",who:"",note:""};
+  const p=id?DB.pendencias.find(x=>x.id===id):{title:"",due:"",pri:"🟠 Média",who:"",note:"",owner:PEND_UI.owner||myOwner()};
   showModal(`<div class="modalhead"><h2>${id?"Editar pendência":"Nova pendência"}</h2><button class="btn" onclick="closeModal()">Fechar</button></div>
   <div class="formgrid">
     <div class="full"><label>O que precisa ser feito</label><input id="pdT" value="${esc(p.title)}" placeholder="Ex.: Enviar contrato 2027 para a Glenda"></div>
     <div><label>Prazo</label><input type="date" id="pdD" value="${esc(p.due||"")}"></div>
     <div><label>Prioridade</label><select id="pdP">${PEND_PRI.map(k=>`<option ${p.pri===k?"selected":""}>${k}</option>`).join("")}</select></div>
+    <div><label>De quem</label><select id="pdO"><option value="denise" ${pendOwner(p)==="denise"?"selected":""}>👩‍🏫 Denise</option><option value="liayna" ${pendOwner(p)==="liayna"?"selected":""}>🎬 ${esc(teamName())}</option></select></div>
     <div class="full"><label>Aluno / relacionado a (opcional)</label><input id="pdW" list="pdNames" value="${esc(p.who||"")}"><datalist id="pdNames">${allMemberNames().map(x=>`<option value="${esc(x.n)}">`).join("")}</datalist></div>
     <div class="full"><label>Observação</label><textarea id="pdN" rows="2">${esc(p.note||"")}</textarea></div>
   </div>
@@ -4641,7 +4754,7 @@ function openPend(id){
 }
 function savePend(id){
   const t=pdT.value.trim(); if(!t){ alert("Escreva a pendência."); return; }
-  const o={title:t,due:pdD.value,pri:pdP.value,who:pdW.value.trim(),note:pdN.value.trim()};
+  const o={title:t,due:pdD.value,pri:pdP.value,who:pdW.value.trim(),note:pdN.value.trim(),owner:document.getElementById("pdO")?.value||myOwner()};
   if(id) Object.assign(DB.pendencias.find(x=>x.id===id),o); else DB.pendencias.push({id:Date.now(),done:false,createdAt:todayISO(),...o});
   save(); closeModal(); renderPendencias(); renderToday();
 }
@@ -5355,7 +5468,7 @@ function resetData(){
   localStorage.removeItem(STORAGE_KEY);DB=load();save();renderAll();
 }
 renderAll();
-Cloud.init();
+applyRole(); Cloud.init();
 </script>
 </body>
 </html>
