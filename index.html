@@ -643,6 +643,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
 </style>
 <style id="ewd-cert">.cert-preview{position:relative;width:100%;aspect-ratio:297/210;border-radius:14px;overflow:hidden;background:#2a211c}.cert-preview iframe{position:absolute;left:0;top:0;width:1123px;height:794px;border:0;transform-origin:0 0}.cert-form label{margin-top:8px}</style>
 <style id="ewd-next">.ag-next{margin-top:6px;font-size:16px;line-height:1.45}.ag-next b{font-size:17px}.ag-next .chip{font-size:12.5px}.ag-body>.meta{font-size:12px!important;color:var(--muted,#8a7f76)!important;margin-top:2px}.ag-next .lib-link{width:24px;height:24px;font-size:12px;border-radius:7px;vertical-align:middle}</style>
+<style id="ewd-cancel">.cx-months{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;height:130px}.cx-m{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;font-size:11px;color:#8a7f76}.cx-m b{font-size:12px;color:#3b2d25}.cx-bar{width:100%;max-width:26px;background:#F4C7A3;border-radius:6px 6px 3px 3px}.cx-r{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 24px;gap:8px;align-items:center;font-size:13px;margin-bottom:7px}.cx-rb{height:10px;background:#f6ece4;border-radius:6px;overflow:hidden}.cx-rb i{display:block;height:100%;background:#E46A2E;border-radius:6px}.cx-r b{text-align:right}</style>
 <style id="ewd-notas">.nota-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.nota{background:#fff;border:1px solid #f0e2d6;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}.nota.pinned{border-color:#e9915a;box-shadow:0 0 0 2px #fbe3d1}.nota h4{margin:0;font-size:15px}.nota .ntxt{white-space:pre-wrap;font-size:13.5px;line-height:1.5;color:#4a3a30;max-height:180px;overflow:auto;background:#fffaf5;border-radius:10px;padding:10px}.nota .nact{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}.nota-vars code{background:#fbe9dc;padding:1px 5px;border-radius:5px;font-size:12px}</style>
 <style id="ewd-lista">.sortable{cursor:pointer;user-select:none}.sortable:hover,.sortable.on{color:var(--or-d)}.lista-table tr.inactive td{opacity:.6}.lista-table td{vertical-align:middle}</style>
 </head>
@@ -3701,10 +3702,18 @@ function bdayDiscFor(s,n,month){
   if(month<bdayCfg().startMonth) return false; const y=+month.slice(0,4); return [y,y-1].some(by=>bdayDiscMonth(s,n,by)===month);
 }
 function finRows(m){
-  const rows=[], cfg=bdayCfg();
-  DB.students.forEach(s=>groupMembers(s).filter(n=>!/^a adicionar$/i.test(n)).forEach(n=>{ const gross=memberFee(s,n); let st=payStatus(s,n,m); if(gross===null&&!st.paid) st={cls:"",label:"Sem valor",paid:false,nofee:true};
+  const rows=[], cfg=bdayCfg(), canc=DB.cancellations||[], seen=new Set();
+  DB.students.forEach(s=>groupMembers(s).filter(n=>!/^a adicionar$/i.test(n)).forEach(n=>{
+    const c=canc.find(x=>x.name===n);
+    if(c&&m>c.month) return;                                   // depois do cancelamento não cobra mais
+    const gross=memberFee(s,n); let st=payStatus(s,n,m); if(gross===null&&!st.paid) st={cls:"",label:"Sem valor",paid:false,nofee:true};
     let fee=gross, disc=0; if(cfg.on&&gross!==null&&bdayDiscFor(s,n,m)){ disc=bdayDiscValue(gross); fee=+(gross-disc).toFixed(2); }
-    rows.push({s,n,fee,gross,disc,st}); }));
+    const cc=c&&c.month===m&&!c.before?c:null; if(cc){ fee=Number(cc.fine)||0; disc=0; if(!fee&&!st.paid) st={cls:"",label:"Sem multa",paid:false,na:true}; }
+    seen.add(n); rows.push({s,n,fee,gross,disc,st,cancel:cc}); }));
+  // alunos já inativados: aparecem só no mês do cancelamento, com a multa
+  canc.filter(c=>c.month===m&&!seen.has(c.name)).forEach(c=>{ const s=(DB.inactiveStudents||[]).find(x=>groupMembers(x).includes(c.name))||{name:c.name,memberInfo:{},fee:c.fee};
+    let st=payStatus(s,c.name,m); const fee=c.before?(Number(c.fee)||0):(Number(c.fine)||0); if(!fee&&!st.paid) st={cls:"",label:"Sem multa",paid:false,na:true};
+    rows.push({s,n:c.name,fee,gross:c.fee,disc:0,st,cancel:c.before?null:c}); });
   return rows;
 }
 function bdayYearRows(y){
@@ -3754,6 +3763,94 @@ function bdayForecastHTML(){
     ${missing.length?`<div class="notice small" style="margin-top:10px">Sem aniversário ou sem mensalidade: ${missing.map(r=>esc(r.n)).join(", ")}</div>`:""}
   </div>`;
 }
+/* ---------- Cancelamentos ---------- */
+const CANCEL_REASONS=["💸 Financeiro","⏰ Falta de tempo / agenda","💼 Trabalho","🎓 Faculdade / estudos","🏥 Saúde / pessoal","✈️ Mudança / viagem","😕 Não se adaptou ao formato","🎯 Atingiu o objetivo","🔁 Foi para outro curso / escola","🤐 Não informou","✨ Outro"];
+var CANCEL_UI={year:new Date().getFullYear()};
+function cancelReasons(){ return (Array.isArray(DB.cancelReasons)&&DB.cancelReasons.length)?DB.cancelReasons:CANCEL_REASONS; }
+function memberSlot(name){ return DB.students.find(s=>groupMembers(s).includes(name))||(DB.inactiveStudents||[]).find(s=>groupMembers(s).includes(name))||null; }
+function monthsBetween(a,b){ if(!a||!b) return null; const [y1,m1]=a.split("-").map(Number),[y2,m2]=b.split("-").map(Number); return (y2-y1)*12+(m2-m1)+1; }
+function cancelCalc(){
+  const n=document.getElementById("cxName")?.value, d=document.getElementById("cxDate")?.value||todayISO(), before=document.getElementById("cxBefore")?.checked;
+  const s=memberSlot(n), fee=s?memberFee(s,n):null;
+  const fine=before||fee===null?0:Math.round(fee*50)/100;
+  const f=document.getElementById("cxFine"); if(f&&!f.dataset.touched) f.value=fine;
+  const info=document.getElementById("cxInfo");
+  if(info) info.innerHTML=fee===null?"Este aluno não tem mensalidade cadastrada.":before?`Avisou antes da virada do mês: <b>sem multa</b>. A última mensalidade cobrada é a de ${esc(monthLabel(addMonths(d.slice(0,7),-1)).toLowerCase())}.`:`Cancelou depois da virada do mês: paga <b>50% de ${fmtBRL(fee)} = ${fmtBRL(fine)}</b> referente a ${esc(monthLabel(d.slice(0,7)).toLowerCase())}, e sai sem débito.`;
+  const ia=document.getElementById("cxInactRow"); if(ia) ia.style.display=s&&DB.students.includes(s)&&groupMembers(s).length===1?"":"none";
+}
+function openCancel(name,id){
+  const c=id?(DB.cancellations||[]).find(x=>x.id===id):null;
+  const names=[...new Set([...DB.students.flatMap(s=>groupMembers(s)),...(c?[c.name]:[])])].filter(n=>!/^a adicionar$/i.test(n)).sort((a,b)=>a.localeCompare(b));
+  const sel=c?c.name:(name||names[0]||"");
+  showModal(`<div class="modalhead"><div><h2>✖️ ${c?"Editar cancelamento":"Registrar cancelamento"}</h2><div class="muted small">Contrato: cancelando depois da virada do mês, o aluno paga 50% da mensalidade daquele mês para sair sem débito.</div></div><button class="btn" onclick="closeModal()">Fechar</button></div>
+    <div class="formgrid">
+      <div><label>Aluno</label><select id="cxName" onchange="document.getElementById('cxFine').dataset.touched='';cancelCalc()" ${c?"disabled":""}>${names.map(n=>`<option ${n===sel?"selected":""}>${esc(n)}</option>`).join("")}</select></div>
+      <div><label>Data do cancelamento</label><input id="cxDate" type="date" value="${esc(c?.date||todayISO())}" onchange="cancelCalc()"></div>
+      <div class="full"><label class="homework-check"><input type="checkbox" id="cxBefore" ${c?.before?"checked":""} onchange="document.getElementById('cxFine').dataset.touched='';cancelCalc()"><span>Avisou antes da virada do mês (sem multa)</span></label></div>
+      <div><label>Valor a pagar (50%)</label><input id="cxFine" type="number" step="0.01" min="0" value="${c?Number(c.fine)||0:""}" oninput="this.dataset.touched='1'" ${c?'data-touched="1"':""}></div>
+      <div><label>Motivo</label><select id="cxReason">${cancelReasons().map(r=>`<option ${c?.reason===r?"selected":""}>${esc(r)}</option>`).join("")}</select></div>
+      <div class="full"><label>Detalhes (opcional)</label><textarea id="cxNote" rows="2" placeholder="O que o aluno contou, se volta depois, etc.">${esc(c?.note||"")}</textarea></div>
+      <div class="full" id="cxInfo" style="background:#fdf6ee;border-radius:12px;padding:10px 12px;font-size:14px"></div>
+      ${c?"":`<div class="full" id="cxInactRow"><label class="homework-check"><input type="checkbox" id="cxInact" checked><span>Inativar o cadastro (sai da agenda; o histórico fica guardado)</span></label></div>`}
+    </div>
+    <div class="toolbar" style="justify-content:space-between;margin-top:14px">${c?`<button class="btn danger" onclick="deleteCancel(${c.id})">Excluir registro</button>`:"<span></span>"}<button class="btn primary" onclick="saveCancel(${c?c.id:"null"})">${c?"Salvar":"Registrar cancelamento"}</button></div>`);
+  cancelCalc();
+}
+function saveCancel(id){
+  const n=document.getElementById("cxName").value, d=document.getElementById("cxDate").value||todayISO();
+  const before=document.getElementById("cxBefore").checked, s=memberSlot(n), fee=s?memberFee(s,n):null;
+  const data={name:n,date:d,month:before?addMonths(d.slice(0,7),-1):d.slice(0,7),before,fee,fine:before?0:Number(document.getElementById("cxFine").value)||0,
+    reason:document.getElementById("cxReason").value,note:document.getElementById("cxNote").value.trim(),level:s?.level||"",start:s?memberStart(s,n):""};
+  DB.cancellations=DB.cancellations||[];
+  if(id){ Object.assign(DB.cancellations.find(x=>x.id===id)||{},data); }
+  else{
+    if(DB.cancellations.some(x=>x.name===n)&&!confirm(`${n} já tem um cancelamento registrado. Registrar outro?`)) return;
+    DB.cancellations.unshift({id:Date.now(),createdAt:todayISO(),...data});
+    const inact=document.getElementById("cxInact");
+    if(inact&&inact.checked&&s&&DB.students.includes(s)&&groupMembers(s).length===1){
+      const idx=DB.students.indexOf(s); const reason=`Cancelou · ${data.reason}${data.note?` — ${data.note}`:""}`;
+      const archived={...s,active:false,inactivatedAt:d,reason,statusLog:[...(s.statusLog||[]),{action:"inativado",date:d,reason}]};
+      DB.inactiveStudents=DB.inactiveStudents||[]; DB.inactiveStudents.unshift(archived); DB.students.splice(idx,1);
+      try{ Cloud.enqueue("upsertStudent",{student:archived,key:studentKey(s),active:false}); }catch(e){}
+    }
+  }
+  save(); closeModal(); renderAll();
+}
+function deleteCancel(id){ if(!confirm("Excluir este registro de cancelamento? (O aluno não é reativado automaticamente.)")) return; DB.cancellations=(DB.cancellations||[]).filter(x=>x.id!==id); save(); closeModal(); renderAll(); }
+function cancelHTML(){
+  const y=CANCEL_UI.year, all=(DB.cancellations||[]), list=all.filter(c=>(c.date||"").startsWith(String(y))).sort((a,b)=>b.date.localeCompare(a.date));
+  const MESES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+  const byM=MESES.map((_,i)=>list.filter(c=>+c.date.slice(5,7)===i+1).length), maxM=Math.max(1,...byM);
+  const byR={}; list.forEach(c=>{ byR[c.reason||"🤐 Não informou"]=(byR[c.reason||"🤐 Não informou"]||0)+1; }); const rs=Object.entries(byR).sort((a,b)=>b[1]-a[1]), maxR=Math.max(1,...rs.map(r=>r[1]));
+  const fines=list.reduce((a,c)=>a+(Number(c.fine)||0),0);
+  const finePaid=list.filter(c=>{ const s=memberSlot(c.name); return c.fine&&s&&DB.payments[payKey(c.month,c.name,studentKey(s))]?.paid; });
+  const stays=list.map(c=>monthsBetween((c.start||"").slice(0,7),c.month)).filter(v=>v&&v>0), avg=stays.length?(stays.reduce((a,b)=>a+b,0)/stays.length):null;
+  const topM=byM.map((v,i)=>[v,i]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,2);
+  const tip=list.length?`${topM.length?`Mais cancelamentos em <b>${topM.map(([v,i])=>MESES[i]).join(" e ")}</b>`:""}${rs[0]?`${topM.length?" · ":""}motivo mais comum: <b>${esc(rs[0][0])}</b>`:""}${avg?` · permanência média de <b>${avg.toFixed(1).replace(".",",")} meses</b>`:""}.`:"";
+  return `<div class="card span12">
+    <div class="toolbar" style="justify-content:space-between;align-items:flex-start">
+      <div><h3 style="margin:0">📉 Cancelamentos</h3><div class="muted small" style="margin-top:4px">Cancelou depois da virada do mês → paga 50% da mensalidade daquele mês (a multa entra nas mensalidades do mês para marcar como paga).</div></div>
+      <div class="toolbar" style="align-items:center"><button class="btn small" onclick="CANCEL_UI.year--;renderFinance()">‹</button><b>${y}</b><button class="btn small" onclick="CANCEL_UI.year++;renderFinance()">›</button><button class="btn small primary" onclick="openCancel()">+ Registrar cancelamento</button></div>
+    </div>
+    <div class="kpis" style="margin-top:12px">
+      <div class="kpic hl"><div class="k">Cancelamentos em ${y}</div><div class="v" style="font-size:26px">${list.length}</div><div class="d">${list.filter(c=>c.before).length} avisaram antes da virada</div></div>
+      <div class="kpic"><div class="k">Multas (50%)</div><div class="v money" style="font-size:24px">${fmtBRL(fines)}</div><div class="d">${finePaid.length} de ${list.filter(c=>c.fine).length} pagas</div></div>
+      <div class="kpic"><div class="k">Permanência média</div><div class="v" style="font-size:24px">${avg?avg.toFixed(1).replace(".",",")+"<small> meses</small>":"—"}</div><div class="d">da entrada até o cancelamento</div></div>
+      <div class="kpic"><div class="k">Motivo mais comum</div><div class="v" style="font-size:17px;line-height:1.3">${rs[0]?esc(rs[0][0]):"—"}</div><div class="d">${rs[0]?rs[0][1]+" caso(s)":""}</div></div>
+    </div>
+    ${list.length?`<div class="grid" style="margin-top:4px">
+      <div class="span6"><div class="small" style="font-weight:800;margin-bottom:8px">Por mês</div><div class="cx-months">${byM.map((v,i)=>`<div class="cx-m"><div class="cx-bar" style="height:${v?Math.max(8,v/maxM*90):3}px;${v===maxM&&v?"background:#E46A2E":""}" title="${v}"></div><b>${v||""}</b><span>${MESES[i]}</span></div>`).join("")}</div></div>
+      <div class="span6"><div class="small" style="font-weight:800;margin-bottom:8px">Por motivo</div>${rs.map(([r,v])=>`<div class="cx-r"><span>${esc(r)}</span><div class="cx-rb"><i style="width:${v/maxR*100}%"></i></div><b>${v}</b></div>`).join("")}</div>
+    </div>
+    <div class="notice small" style="margin-top:12px">💡 Para planejar ${y+1}: ${tip}</div>`:`<div class="muted small" style="margin-top:6px">Nenhum cancelamento em ${y}.</div>`}
+    ${list.length?`<div class="tablewrap" style="margin-top:12px"><table class="table"><thead><tr><th>Data</th><th>Aluno</th><th>Motivo</th><th>Ficou</th><th>Mês cobrado</th><th>Multa</th><th></th></tr></thead><tbody>
+      ${list.map(c=>{ const s=memberSlot(c.name), paid=c.fine&&s&&DB.payments[payKey(c.month,c.name,studentKey(s))]?.paid, st=monthsBetween((c.start||"").slice(0,7),c.month);
+        return `<tr><td>${dateBR(c.date)}</td><td><b>${esc(c.name)}</b>${c.level?` ${badge(c.level)}`:""}</td><td>${esc(c.reason||"—")}${c.note?`<div class="muted small">${esc(c.note)}</div>`:""}</td><td>${st&&st>0?st+" mês(es)":"—"}</td><td>${esc(monthLabel(c.month))}</td>
+        <td>${c.before?`<span class="chip">sem multa</span>`:`<span class="money">${fmtBRL(c.fine)}</span> ${paid?`<span class="chip ok">✓ paga</span>`:`<span class="chip warn">pendente</span>`}`}</td>
+        <td><button class="btn small" onclick="openCancel(null,${c.id})">Editar</button></td></tr>`; }).join("")}
+    </tbody></table></div>`:""}
+  </div>`;
+}
 function lateCount(){ let c=0; const cur=monthISO(); [-2,-1,0].forEach(k=>{ finRows(addMonths(cur,k)).forEach(r=>{ if(r.st.late&&r.fee) c++; }); }); return c; }
 function renderFinance(){
   const box=document.getElementById("finance"); if(!box||!box.classList.contains("active")) return;
@@ -3777,7 +3874,7 @@ function renderFinance(){
   <div class="grid">
     <div class="card span8"><h3>Mensalidades de ${monthLabel(m).split(" de ")[0].toLowerCase()}</h3>
       <div class="tablewrap"><table class="table"><thead><tr><th>Aluno</th><th>Turma</th><th>Vence</th><th>Valor</th><th>Status</th><th></th></tr></thead><tbody>
-      ${rows.sort((a,b)=>(a.st.paid-b.st.paid)||a.n.localeCompare(b.n)).map(r=>`<tr><td><b>${esc(r.n)}</b></td><td><a href="#" onclick='openFicha(${JSON.stringify(studentKey(r.s))},"financeiro");return false'>${esc(r.s.name===r.n?"Individual":r.s.name)}</a></td><td>dia ${memberDue(r.s,r.n)}</td><td class="money">${r.fee===null?"—":r.disc?`<s class="muted small">${fmtBRL(r.gross)}</s> ${fmtBRL(r.fee)}<div class="small" style="color:#2F7A4F">🎂 −${fmtBRL(r.disc)} aniversário</div>`:fmtBRL(r.fee)}</td><td><span class="chip ${r.st.cls}">${r.st.label}</span></td>
+      ${rows.sort((a,b)=>(a.st.paid-b.st.paid)||a.n.localeCompare(b.n)).map(r=>`<tr><td><b>${esc(r.n)}</b>${r.cancel?`<div><span class="chip" style="background:#fbe4dc;color:#a4442a">✖ cancelou ${dateBR(r.cancel.date).slice(0,5)}${r.cancel.fine?" · multa 50%":""}</span></div>`:""}</td><td><a href="#" onclick='openFicha(${JSON.stringify(studentKey(r.s))},"financeiro");return false'>${esc(r.s.name===r.n?"Individual":r.s.name)}</a></td><td>dia ${memberDue(r.s,r.n)}</td><td class="money">${r.fee===null?"—":r.disc?`<s class="muted small">${fmtBRL(r.gross)}</s> ${fmtBRL(r.fee)}<div class="small" style="color:#2F7A4F">🎂 −${fmtBRL(r.disc)} aniversário</div>`:fmtBRL(r.fee)}</td><td><span class="chip ${r.st.cls}">${r.st.label}</span></td>
         <td>${r.st.na?"":r.st.nofee?`<button class="btn small" onclick='openFicha(${JSON.stringify(studentKey(r.s))},"cadastro")'>Definir valor</button>`:`<button class="btn small ${r.st.paid?"":"primary"}" onclick='togglePaid(${JSON.stringify(m)},${JSON.stringify(r.n)},${JSON.stringify(studentKey(r.s))})'>${r.st.paid?"Desfazer":"Marcar pago"}</button>`}${r.s.memberInfo?.[r.n]?.phone&&!r.st.paid?` <a class="btn small" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/55${String(r.s.memberInfo[r.n].phone).replace(/\D/g,"").replace(/^55/,"")}?text=${encodeURIComponent(`Oi ${r.n.split(" ")[0]}! Passando para lembrar da mensalidade de ${monthLabel(m)} 💛`)}">💬</a>`:""}</td></tr>`).join("")||`<tr><td colspan="6" class="muted">Nenhum aluno ativo.</td></tr>`}
       </tbody></table></div></div>
     <div class="card span4"><h3>Outras entradas e saídas</h3>
@@ -3792,6 +3889,7 @@ function renderFinance(){
       <div style="margin-top:12px">${ent.sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(e=>`<div class="tl-item" style="grid-template-columns:44px 1fr"><div class="tl-date">${dateBR(e.date).slice(0,5)}</div><div style="display:flex;justify-content:space-between;gap:8px"><div class="small"><b>${esc(e.desc||"—")}</b><div class="muted">${esc(e.category||"")}</div></div><div class="small money" style="text-align:right;color:${e.type==="despesa"?"#B4472F":"#3F6E3F"}">${e.type==="despesa"?"−":"+"} ${fmtBRL(e.amount)}<br><a href="#" class="muted" onclick="delFinEntry(${e.id});return false">excluir</a></div></div></div>`).join("")||`<div class="muted small">Nenhum lançamento neste mês.</div>`}</div>
     </div>
   </div>
+  <div class="grid" style="margin-top:16px">${cancelHTML()}</div>
   <div class="grid" style="margin-top:16px">${bdayForecastHTML()}</div>`;
 }
 function applyDefaultFee(){ const v=Number(document.getElementById("finDefault").value); if(!v){alert("Digite o valor.");return;} DB.students.forEach(s=>{ if(s.fee===undefined||s.fee==="") s.fee=v; }); save(); renderFinance(); }
