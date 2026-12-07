@@ -3972,6 +3972,9 @@ function leadFromEx(i){ const s=(DB.inactiveStudents||[])[i]; if(!s) return; DB.
 const BDAY_DEFAULT="Happy birthday, {nome}! 🎉💛\nQue o seu novo ano seja cheio de coisas boas (e de muito inglês, claro!). Um abraço carinhoso da Teacher Denise ✨";
 function bdayText(name){ return (DB.birthdayMsg||BDAY_DEFAULT).replace(/\{nome\}/g,name.split(" ")[0]); }
 function bdayLink(b){ return b.phone?`https://wa.me/55${String(b.phone).replace(/\D/g,"").replace(/^55/,"")}?text=${encodeURIComponent(bdayText(b.name))}`:""; }
+const BDAY_CARD_URL="https://birthdaycardsewd.vercel.app/";
+function bdayCardLink(name){ const first=String(name||"").trim().split(/\s+/)[0]||""; return (DB.bdayCardUrl||BDAY_CARD_URL).replace(/#.*$/,"")+"#"+encodeURIComponent(first); }
+function copyText(t,btn){ const ok=()=>{ if(btn){ const o=btn.textContent; btn.textContent="✓ Copiado"; setTimeout(()=>btn.textContent=o,1400); } }; if(navigator.clipboard) navigator.clipboard.writeText(t).then(ok,()=>{ fallbackCopy(t); ok(); }); else { fallbackCopy(t); ok(); } }
 function bdaySentKey(b){ return `${b.date.getFullYear()}|${b.name}`; }
 function markBday(name,year){ DB.bdaySent=DB.bdaySent||{}; const k=`${year}|${name}`; if(DB.bdaySent[k]) delete DB.bdaySent[k]; else DB.bdaySent[k]=todayISO(); save(); renderToday(); renderAvisos(); }
 function studentNotesFor(name){
@@ -3992,6 +3995,12 @@ function openBdayModal(name,year,phone){
   showModal(`<div class="modalhead"><div><h2>🎂 Parabéns para ${esc(name.split(" ")[0])}</h2><div class="muted small">Mensagem em inglês escrita a partir das suas anotações, aulas e resumos deste aluno. Revise antes de enviar.</div></div><button class="btn" onclick="closeModal()">Fechar</button></div>
     <textarea id="bdMsg" rows="8" placeholder="Clique em “Gerar com IA”…" oninput="DB.bdayCustom['${k.replace(/'/g,"\\'")}']=this.value;save()">${esc(cur)}</textarea>
     <div id="bdStatus" class="muted small" style="margin-top:6px"></div>
+    <div style="margin-top:12px;background:#fbf4ff;border:1px solid #e7dcf5;border-radius:14px;padding:12px 14px">
+      <div class="toolbar" style="justify-content:space-between;align-items:center"><div><b>🎁 Card interativo de aniversário</b><div class="muted small">A caixinha de presente com a carta e a raspadinha, já com o nome de ${esc(name.split(" ")[0])}.</div></div>
+        <div class="toolbar" style="gap:6px"><a class="btn small" href="${esc(bdayCardLink(name))}" target="_blank" rel="noopener">Ver card</a><button class="btn small" onclick='copyText(${JSON.stringify(bdayCardLink(name))},this)'>Copiar link</button></div></div>
+      <label class="homework-check" style="margin-top:8px"><input type="checkbox" id="bdWithCard" ${DB.bdayWithCard===false?"":"checked"} onchange="DB.bdayWithCard=this.checked;save()"><span>Mandar o link do card junto com a mensagem</span></label>
+      <div class="muted small" style="margin-top:2px;word-break:break-all">${esc(bdayCardLink(name))}</div>
+    </div>
     <div class="toolbar" style="justify-content:space-between;margin-top:12px">
       <button class="btn" id="bdGen" onclick='genBday(${JSON.stringify(name)},${year})'>✨ ${cur?"Gerar de novo":"Gerar com IA"}</button>
       ${phone?`<button class="btn primary" onclick='sendBday(${JSON.stringify(name)},${year},${JSON.stringify(phone)})'>💬 Enviar no WhatsApp</button>`:`<span class="muted small">Cadastre o WhatsApp do aluno para enviar.</span>`}
@@ -4011,14 +4020,15 @@ async function genBday(name,year){
   if(btn){ btn.disabled=false; btn.textContent="✨ Gerar de novo"; }
 }
 function sendBday(name,year,phone){
-  const text=(document.getElementById("bdMsg")?.value||"").trim()||bdayText(name);
+  let text=(document.getElementById("bdMsg")?.value||"").trim()||bdayText(name);
+  if(document.getElementById("bdWithCard")?.checked) text+=`\n\n🎁 Abra o seu presente: ${bdayCardLink(name)}`;
   window.open(`https://wa.me/55${String(phone).replace(/\D/g,"").replace(/^55/,"")}?text=${encodeURIComponent(text)}`,"_blank");
   DB.bdaySent=DB.bdaySent||{}; DB.bdaySent[`${year}|${name}`]=todayISO(); save(); closeModal(); renderToday(); renderAvisos();
 }
 function bdayButtons(b){
   const sent=(DB.bdaySent||{})[bdaySentKey(b)];
   if(sent) return `<span class="chip ok">✓ Parabéns enviado</span> <button class="btn small" onclick='markBday(${JSON.stringify(b.name)},${b.date.getFullYear()})'>Desfazer</button>`;
-  return `<button class="btn small primary" onclick='openBdayModal(${JSON.stringify(b.name)},${b.date.getFullYear()},${JSON.stringify(b.phone||"")})'>✨ Mensagem personalizada</button>`+(!b.phone&&b.key?` <button class="btn small" onclick='openFicha(${JSON.stringify(b.key)},"cadastro")'>+ WhatsApp</button>`:"");
+  return `<button class="btn small primary" onclick='openBdayModal(${JSON.stringify(b.name)},${b.date.getFullYear()},${JSON.stringify(b.phone||"")})'>✨ Mensagem + 🎁 card</button> <a class="btn small" href="${esc(bdayCardLink(b.name))}" target="_blank" rel="noopener" title="Ver o card interativo">🎁</a>`+(!b.phone&&b.key?` <button class="btn small" onclick='openFicha(${JSON.stringify(b.key)},"cadastro")'>+ WhatsApp</button>`:"");
 }
 function upcomingBirthdays(days=45){
   const out=[], today=new Date(); today.setHours(0,0,0,0);
