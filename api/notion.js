@@ -21,7 +21,7 @@ async function loadSnapshot() {
 
 async function saveSnapshot(data, expect) {
   const json = JSON.stringify(data);
-  if (json.length > 1_800_000) throw new Error("Backup grande demais para o Notion. Exporte um backup JSON e limpe transcrições antigas.");
+  if (json.length > 3_800_000) throw new Error(`Dados grandes demais para salvar (${Math.round(json.length / 1024)} KB). Use fotos menores ou remova algumas imagens da página de links.`);
   const stamp = String(Date.now());
   const perBlock = 100 * 1990;
   const children = [];
@@ -35,7 +35,8 @@ async function saveSnapshot(data, expect) {
     const current = stamps.length ? Math.max(...stamps) : 0;
     if (current !== Number(expect)) return { conflict: true, savedAt: current };
   }
-  await L.appendChildren(IDS.snapshot, children);
+  // Um bloco por envio: o Notion recusa pedidos acima de ~500 KB (fotos da página deixam a cópia grande).
+  for (const ch of children) await L.notion(`/blocks/${IDS.snapshot}/children`, "PATCH", { children: [ch] });
   // Remove previous copies only after the new one is written.
   for (const b of before) {
     if (b.type === "code") await notion(`/blocks/${b.id}`, "DELETE").catch(() => {});
