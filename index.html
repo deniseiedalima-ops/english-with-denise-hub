@@ -643,7 +643,8 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
 </style>
 <style id="ewd-cert">.cert-preview{position:relative;width:100%;aspect-ratio:297/210;border-radius:14px;overflow:hidden;background:#2a211c}.cert-preview iframe{position:absolute;left:0;top:0;width:1123px;height:794px;border:0;transform-origin:0 0}.cert-form label{margin-top:8px}</style>
 <style id="ewd-next">.ag-next{margin-top:6px;font-size:16px;line-height:1.45}.ag-next b{font-size:17px}.ag-next .chip{font-size:12.5px}.ag-body>.meta{font-size:12px!important;color:var(--muted,#8a7f76)!important;margin-top:2px}.ag-next .lib-link{width:24px;height:24px;font-size:12px;border-radius:7px;vertical-align:middle}</style>
-<style id="ewd-cash">.cs-wrap{display:grid;grid-template-columns:minmax(230px,.85fr) minmax(0,1.1fr) minmax(0,1.35fr);gap:14px;align-items:start}
+<style id="ewd-cash">.exit-plan{border:2px solid #f0d2bd}.exit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}.exit-step{display:flex;gap:10px;background:#fffaf5;border:1px solid #f0e2d6;border-radius:14px;padding:12px}.exit-step>span{flex:0 0 28px;height:28px;border-radius:50%;background:#E46A2E;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}.exit-step b{font-size:15px}
+.cs-wrap{display:grid;grid-template-columns:minmax(230px,.85fr) minmax(0,1.1fr) minmax(0,1.35fr);gap:14px;align-items:start}
 .cs-side{display:flex;flex-direction:column;gap:10px}
 .cs-ref{display:flex;border:1px solid #d9cbe8;border-radius:10px;overflow:hidden;font-size:13px}.cs-ref span{background:#8f6bd1;color:#fff;font-weight:800;padding:8px 10px}.cs-ref b{padding:8px 10px;font-weight:600}
 .cs-box{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #d9cbe8;border-radius:10px;padding:8px 12px;font-weight:800;font-size:14px}.cs-box input{max-width:120px;text-align:right;padding:5px 8px}
@@ -3881,6 +3882,38 @@ function cashPie(items){
 }
 function cashSplit(k,v){ const c=cashCfg(); if(k==="salary") c.split.salary=Math.max(0,Math.min(100,Number(v)||0)); else c.split.buckets[k]=Math.max(0,Number(v)||0); save(); renderFinance(); }
 function cashGoal(k,v){ const c=cashCfg(); c.goal[k]=Number(v)||0; save(); renderFinance(); }
+function exitCfg(){ const c=cashCfg(); c.exit=c.exit||{month:"2027-08",salary:0,clubs:0,guided:0,reserveMonths:3,reserveNow:0,intakes:"2027-01,2027-05"}; return c.exit; }
+function exitSet(k,v){ const e=exitCfg(); e[k]=["month","intakes"].includes(k)?v:Number(v)||0; save(); renderFinance(); }
+function exitPlanHTML(d){
+  const c=d.c, e=exitCfg(), fee=Number(c.goal.fee)||295, now=monthISO();
+  const salary=Number(e.salary)||Math.round(d.totalDesp)||0;
+  const needed=salary/(c.split.salary/100);                          // faturamento EWD necessário (80/20)
+  const clubs=Number(e.clubs)||0, guided=Number(e.guided)||0;
+  const fromClasses=Math.max(0,needed-clubs-guided);
+  const curClasses=d.alunos||0, gapClasses=Math.max(0,fromClasses-curClasses), newStudents=Math.ceil(gapClasses/fee);
+  const months=Math.max(0,monthsBetween(now,addMonths(e.month,-1))||0);  // meses até a saída
+  const intakes=String(e.intakes||"").split(",").map(x=>x.trim()).filter(x=>/^\d{4}-\d{2}$/.test(x)&&x>=now&&x<e.month);
+  const per=intakes.length?Math.ceil(newStudents/intakes.length):newStudents;
+  const reserve=salary*(Number(e.reserveMonths)||0), reserveGap=Math.max(0,reserve-(Number(e.reserveNow)||0)), perMonth=months?reserveGap/months:reserveGap;
+  const lastCia=`05/${e.month.slice(5,7)}/${e.month.slice(0,4)}`;
+  return `<div class="card span12 exit-plan">
+    <div class="toolbar" style="justify-content:space-between;align-items:flex-start"><div><h3 style="margin:0">🚪 Plano de saída do CIA</h3><div class="muted small" style="margin-top:4px">Último pagamento do CIA em <b>${lastCia}</b> (referente ao mês anterior). A partir daí, 100% do salário vem do EWD: aulas, clubes e produtos.</div></div>
+      <div><label class="small">Mês de saída</label><input type="month" value="${esc(e.month)}" onchange="exitSet('month',this.value)" style="max-width:170px"></div></div>
+    <div class="formgrid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-top:10px">
+      <div><label>Salário que você precisa/mês</label><input type="number" step="50" value="${e.salary||""}" placeholder="${Math.round(d.totalDesp)}" onchange="exitSet('salary',this.value)"><div class="muted small">vazio = despesas deste mês</div></div>
+      <div><label>Clubes por mês (previsão)</label><input type="number" step="50" value="${e.clubs||""}" placeholder="0" onchange="exitSet('clubs',this.value)"><div class="muted small">Culture Club + Open Doors</div></div>
+      <div><label>Guided/produtos por mês</label><input type="number" step="50" value="${e.guided||""}" placeholder="0" onchange="exitSet('guided',this.value)"><div class="muted small">média esperada de vendas</div></div>
+      <div><label>Entradas de alunos antes da saída</label><input value="${esc(e.intakes)}" onchange="exitSet('intakes',this.value)"><div class="muted small">meses AAAA-MM, separados por vírgula</div></div>
+    </div>
+    <div class="exit-grid">
+      <div class="exit-step"><span>1</span><div><b>O EWD precisa faturar ${fmtBRL(needed)}/mês</b><div class="muted small">para você tirar ${fmtBRL(salary)} de salário (${c.split.salary}%) e reinvestir ${fmtBRL(needed-salary)} (${100-c.split.salary}%).</div></div></div>
+      <div class="exit-step"><span>2</span><div><b>Das aulas: ${fmtBRL(fromClasses)}/mês</b><div class="muted small">clubes ${fmtBRL(clubs)} + produtos ${fmtBRL(guided)} cobrem o resto. Hoje as aulas rendem ${fmtBRL(curClasses)}.</div><div class="cash-bar" style="margin-top:6px;height:12px"><i style="width:${fromClasses?Math.min(100,curClasses/fromClasses*100):100}%;background:#2F7A4F"></i></div></div></div>
+      <div class="exit-step"><span>3</span><div><b>${newStudents?`Faltam ~${newStudents} aluno(s) a ${fmtBRL(fee)}`:"As aulas já cobrem 🎉"}</b><div class="muted small">${newStudents?(intakes.length?`com ${intakes.length} entrada(s) antes da saída (${intakes.map(x=>monthLabel(x).toLowerCase()).join(" e ")}): <b>~${per} novo(s) aluno(s) por entrada</b> — ou ${Math.ceil(per/3)} turma(s) de 3.`:`não há entradas de alunos marcadas antes da saída.`):"mantenha os alunos atuais e foque em não perder ninguém."}</div></div></div>
+      <div class="exit-step"><span>4</span><div><b>Reserva de transição: ${fmtBRL(reserve)}</b><div class="muted small">${e.reserveMonths} mês(es) de salário guardados antes de sair. Já tenho <input type="number" step="100" value="${e.reserveNow||""}" placeholder="0" onchange="exitSet('reserveNow',this.value)" style="width:110px;padding:3px 6px;display:inline-block"> · meses de reserva <input type="number" min="0" max="12" value="${e.reserveMonths}" onchange="exitSet('reserveMonths',this.value)" style="width:56px;padding:3px 6px;display:inline-block"></div><div class="small" style="margin-top:4px">${reserveGap?`Guardar <b>${fmtBRL(perMonth)}/mês</b> nos próximos ${months} mês(es).`:`<b style="color:#2F7A4F">Reserva completa ✓</b>`}</div></div></div>
+    </div>
+    <div class="notice small" style="margin-top:12px">⏳ Faltam <b>${months} mês(es)</b> até ${esc(monthLabel(e.month).toLowerCase())}. Cancelamentos também contam: cada aluno que sai precisa ser reposto na próxima entrada.</div>
+  </div>`;
+}
 function cashHTML(){
   const m=FIN_UI.month; cashSheet(m); const d=cashData(m), c=d.c, sh=d.sh;
   const catsIn=[...new Set(["CIA","Culture Club","Open Doors","Guided Immersion","30-Day Challenge",...Object.values(c.months).flatMap(x=>((x.sheet||{}).receitas||[]).map(r=>r.cat))].filter(Boolean))];
@@ -3975,6 +4008,7 @@ function cashHTML(){
       </div>`:`<div class="muted small" style="margin-top:8px">Coloque o salário que você quer ter para ver quanto o EWD precisa faturar e quantos alunos faltam.</div>`}
     </div>
   </div>
+  <div class="grid" style="margin-top:16px">${exitPlanHTML(d)}</div>
   <div class="card" style="margin-top:16px"><h3>📅 ${y} mês a mês</h3>
     <div class="cash-year">${months.map(x=>`<div class="cy" onclick="FIN_UI.month='${x.mm}';renderFinance()" title="${monthLabel(x.mm)} · receitas ${fmtBRL(x.income)} · despesas ${fmtBRL(x.totalDesp)}"><div class="cy-bars"><i style="height:${x.income/maxY*100}%;background:#6fa57a"></i><i style="height:${x.totalDesp/maxY*100}%;background:#E46A2E"></i></div><span class="${x.mm===m?"on":""}">${monthLabel(x.mm).slice(0,3).toLowerCase()}</span></div>`).join("")}</div>
     <div class="muted small" style="margin-top:6px"><span style="color:#6fa57a">■</span> receitas · <span style="color:#E46A2E">■</span> despesas · clique num mês para abrir</div>
