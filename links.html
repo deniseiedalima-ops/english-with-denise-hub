@@ -211,6 +211,16 @@ button.cta{border:0;cursor:pointer;font-family:var(--font)}
 .hb-items p{margin:0 0 18px;font-size:clamp(15.5px,1.7vw,17px);line-height:1.7;color:#f1e8e2}
 .hb-items p:last-child{margin-bottom:0}
 .hb-items b{color:#fff}
+.how-band.cards{display:block}
+.hbc-head{margin-bottom:22px}
+.hbc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.hbc{background:#3d3029;border-radius:20px;padding:22px 22px 20px;border-top:5px solid var(--tc);display:flex;flex-direction:column}
+.hbc-k{font-size:13px;color:var(--tc);font-weight:700}
+.hbc-n{font-family:var(--font);font-size:clamp(22px,2.6vw,26px);font-weight:700;color:#fff;margin:2px 0 8px;letter-spacing:-.01em}
+.hbc-t{margin:0 0 14px;font-size:15.5px;line-height:1.65;color:#e9dfd8}
+.hbc-f{font-size:14.5px;line-height:2;color:#f1e8e2;border-top:1px solid #ffffff22;padding-top:10px}
+.hbc-f span{color:var(--tc);font-weight:700}
+.hbc-b{align-self:flex-start;margin-top:14px;background:var(--tc);color:var(--td);font-size:13px;font-weight:800;padding:6px 14px;border-radius:999px}
 @media(max-width:700px){.how-steps{grid-template-columns:1fr;gap:22px}.how-step{display:grid;grid-template-columns:56px 1fr;column-gap:16px}.how-n{grid-row:span 2;margin:0}.how-band{grid-template-columns:1fr}}
 /* Eventos (fotos + texto) */
 .events{color:#2e2a33;padding:0 clamp(4px,2vw,12px)}
@@ -498,6 +508,14 @@ function pricingHTML(x){
     </div>`;}).join("")}</div>`:""}
   </section>`;
 }
+function bandCardsHTML(x,band){
+  const T={lilas:["#cdbcf0","#3c2f5a"],pessego:["#f4c7a3","#5a2e12"]};
+  return `<div class="how-band cards"><div class="hbc-head">${x.bandKicker?`<div class="hb-k">${esc(x.bandKicker)}</div>`:""}<div class="hb-t">${esc(x.bandTitle)}</div></div>
+    <div class="hbc-grid">${band.map(t=>{const c=T[t.tone]||T.lilas, facts=(t.facts||"").split("\n").map(l=>l.trim()).filter(Boolean);
+      return `<div class="hbc" style="--tc:${c[0]};--td:${c[1]}">${t.kicker?`<div class="hbc-k">${esc(t.kicker)}</div>`:""}${t.lead?`<div class="hbc-n">${esc(t.lead)}</div>`:""}${t.text?`<p class="hbc-t">${esc(t.text)}</p>`:""}
+        ${facts.length?`<div class="hbc-f">${facts.map(l=>{const i=l.indexOf(":");return i>0?`<div><span>${esc(l.slice(0,i))}</span> · ${esc(l.slice(i+1).trim())}</div>`:`<div>${esc(l)}</div>`;}).join("")}</div>`:""}
+        ${t.badge?`<span class="hbc-b">${esc(t.badge)}</span>`:""}</div>`;}).join("")}</div></div>`;
+}
 function howHTML(x){
   const st=(x.steps||[]).filter(t=>t.title||t.text), band=(x.band||[]).filter(t=>t.lead||t.text);
   if(!st.length&&!x.bandTitle) return "";
@@ -505,7 +523,7 @@ function howHTML(x){
     ${x.title?`<h2 class="ev-title">${esc(x.title)}</h2>`:""}
     ${x.intro?`<p class="how-intro">${esc(x.intro)}</p>`:""}
     ${st.length?`<ol class="how-steps">${st.map((t,k)=>`<li class="how-step"><span class="how-n">${String(k+1).padStart(2,"0")}</span>${t.title?`<b>${esc(t.title)}</b>`:""}${t.text?`<p>${esc(t.text)}</p>`:""}</li>`).join("")}</ol>`:""}
-    ${x.bandTitle?`<div class="how-band"><div>${x.bandKicker?`<div class="hb-k">${esc(x.bandKicker)}</div>`:""}<div class="hb-t">${esc(x.bandTitle)}</div></div>${band.length?`<div class="hb-items">${band.map(t=>`<p>${t.lead?`<b>${esc(t.lead)}</b> `:""}${esc(t.text||"")}</p>`).join("")}</div>`:""}</div>`:""}
+    ${x.bandTitle&&x.bandStyle==="cards"?bandCardsHTML(x,band):x.bandTitle?`<div class="how-band"><div>${x.bandKicker?`<div class="hb-k">${esc(x.bandKicker)}</div>`:""}<div class="hb-t">${esc(x.bandTitle)}</div></div>${band.length?`<div class="hb-items">${band.map(t=>`<p>${t.lead?`<b>${esc(t.lead)}</b> `:""}${esc(t.text||"")}</p>`).join("")}</div>`:""}</div>`:""}
     ${x.btnLabel?`<div style="margin-top:26px"><a class="ev-btn" href="#pre-inscricao" onclick="return goSec(event,'pre-inscricao')">${esc(x.btnLabel)}</a></div>`:""}
   </section>`;
 }
