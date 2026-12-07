@@ -903,6 +903,51 @@ function homeworkCheck(name,label){
   </label>`;
 }
 
+/* ---------- Lembrete diário: aulas do dia sem registro ---------- */
+function remindCfg(){ let c={}; try{ c=JSON.parse(localStorage.getItem("ewd_remind_v1")||"{}"); }catch(e){} return {on:!!c.on,time:c.time||"21:00",last:c.last||""}; }
+function remindSave(c){ try{ localStorage.setItem("ewd_remind_v1",JSON.stringify(c)); }catch(e){} }
+function remindPerm(){ return ("Notification" in window)?Notification.permission:"unsupported"; }
+function noClassToday(){
+  const iso=todayISO(); const c=DB.saldoCfg||{};
+  if((c.holidays||[]).includes(iso)) return true;
+  return (c.vacations||[]).some(r=>r.from&&iso>=r.from&&iso<=(r.to||r.from));
+}
+function unregisteredToday(){
+  if(noClassToday()) return [];
+  const day=currentDay(), iso=todayISO();
+  return DB.students.filter(s=>s.day===day).filter(s=>{ const h=studentHistory(s.name)[0]; return !(h&&h.date===iso); }).sort((a,b)=>String(a.time).localeCompare(String(b.time)));
+}
+function remindCheck(force){
+  const c=remindCfg(); if(!c.on||remindPerm()!=="granted") return;
+  const now=new Date(), hm=now.toTimeString().slice(0,5), iso=todayISO();
+  if(!force&&(hm<c.time||c.last===iso)) return;
+  const pend=unregisteredToday();
+  c.last=iso; remindSave(c);
+  if(!pend.length&&!force) return;
+  const body=pend.length?pend.map(s=>`${String(s.time).split(/[–-]/)[0].trim()} · ${s.name}`).join("\n"):"Tudo registrado hoje ✨";
+  try{ const n=new Notification(pend.length?`📝 ${pend.length} aula(s) sem registro hoje`:"EWD Studio",{body,icon:"/favicon-32.png",tag:"ewd-registro",requireInteraction:pend.length>0});
+    n.onclick=()=>{ window.focus(); go("today"); n.close(); }; }catch(e){}
+}
+setInterval(()=>remindCheck(false),60*1000);
+setTimeout(()=>remindCheck(false),4000);
+async function remindEnable(){
+  if(!("Notification" in window)){ alert("Este navegador não permite notificações."); return; }
+  let p=Notification.permission; if(p!=="granted") p=await Notification.requestPermission();
+  const c=remindCfg(); c.on=p==="granted"; remindSave(c);
+  if(p!=="granted") alert("As notificações estão bloqueadas para este site. Libere no cadeado ao lado do endereço do site e tente de novo.");
+  openRemindSettings(); renderToday();
+}
+function remindSet(k,v){ const c=remindCfg(); c[k]=v; if(k==="time") c.last=""; remindSave(c); openRemindSettings(); renderToday(); }
+function openRemindSettings(){
+  const c=remindCfg(), p=remindPerm();
+  showModal(`<div class="modalhead"><div><h2>🔔 Lembrete de registro</h2><div class="muted small">Todo dia, no horário escolhido, o computador avisa quais aulas do dia ainda estão sem registro.</div></div><button class="btn" onclick="closeModal()">Fechar</button></div>
+    ${p==="unsupported"?`<div class="notice">Este navegador não suporta notificações.</div>`:
+    p!=="granted"?`<div class="notice" style="background:#fdf1d8;border-color:#f3d9a6">Para receber os avisos, clique abaixo e permita as notificações quando o navegador perguntar.</div><button class="btn primary" onclick="remindEnable()">Permitir notificações</button>`:
+    `<div class="formgrid"><div><label>Horário do aviso</label><input type="time" value="${esc(c.time)}" onchange="remindSet('time',this.value)"></div>
+      <div><label class="homework-check" style="margin-top:22px"><input type="checkbox" ${c.on?"checked":""} onchange="remindSet('on',this.checked)"><span>Lembrete ligado</span></label></div></div>
+      <div class="toolbar" style="margin-top:12px"><button class="btn" onclick="remindCheck(true)">Testar agora</button></div>`}
+    <div class="muted small" style="margin-top:14px">O aviso aparece quando o Studio está aberto neste computador (pode ficar numa aba em segundo plano). Se você abrir o Studio depois do horário, ele avisa na hora. Dias de feriado e férias cadastrados em Reposições são ignorados. Depois do horário, o Início também mostra a lista em destaque.</div>`);
+}
 function renderToday(){
   if(!document.getElementById("today")) return;
   hubExtraInit();
@@ -969,7 +1014,8 @@ function renderToday(){
   </div>
   <div class="grid dash">
     <div class="card span7" id="dashAgenda">
-      <div class="dash-h"><h2>🗓️ Agenda de ${day}</h2><button class="btn small" onclick="openAddMakeup()">+ Reposição</button></div>
+      <div class="dash-h"><h2>🗓️ Agenda de ${day}</h2><div class="toolbar" style="gap:6px"><button class="btn small" onclick="openRemindSettings()" title="Lembrete diário de aulas sem registro">${remindCfg().on&&remindPerm()==="granted"?"🔔 "+esc(remindCfg().time):"🔕 Lembrete"}</button><button class="btn small" onclick="openAddMakeup()">+ Reposição</button></div></div>
+      ${(()=>{ const pend=unregisteredToday(); const c=remindCfg(); const nowHM=new Date().toTimeString().slice(0,5); return pend.length&&nowHM>=c.time?`<div class="notice" style="margin:0 0 10px;background:#fdf1d8;border-color:#f3d9a6"><b>📝 ${pend.length} aula(s) de hoje sem registro:</b> ${pend.map(s=>`<a href="#" onclick='openRegister(${JSON.stringify(studentKey(s))});return false'>${esc(s.name)}</a>`).join(", ")}</div>`:""; })()}
       <div class="muted small" style="margin:-4px 0 10px">☑️ Marque o homework depois de enviar a tarefa no aplicativo.</div>
       <div class="agenda">${rows}</div>
       ${makeToday.length?`<div class="dash-sub">🔄 Reposições de hoje</div>${makeToday.map(r=>`<div class="mini-row"><div class="main"><b>${esc(r.student)}</b> · ${esc(r.lesson||"Aula não informada")}<div class="muted small">${esc(r.note||"Reposição agendada")} · ${esc(r.status)}</div></div>${r.status==="🔄 Rep. Pendente"?`<button class="btn small" onclick="completeMakeup(${r.id})">Feita</button>`:""}</div>`).join("")}`:""}
