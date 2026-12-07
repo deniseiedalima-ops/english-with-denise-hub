@@ -657,7 +657,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
 .cs-t table{width:100%;border-collapse:collapse;font-size:13px}.cs-t th{background:#fff;font-size:12px;padding:5px 4px;border-bottom:1px solid #bfe0cc;text-align:center}
 .cs-t td{border-bottom:1px solid #cfe7d8;padding:2px 3px;vertical-align:middle}.cs-t tr.ok td{background:#d4eedd}.cs-t tr.sep td{height:10px;background:#f6fbf8}
 .cs-t input:not([type=checkbox]),.cs-t select{width:100%;border:0;background:transparent;padding:5px 4px;font:inherit;border-radius:6px;min-width:0}.cs-t input:not([type=checkbox]):focus,.cs-t select:focus{background:#fff;outline:2px solid #4f9c6e55}
-.cs-t .c-d{width:44px}.cs-t .c-d input{text-align:center}.cs-t .c-k{width:28px;text-align:center}.cs-t .c-v{width:104px}.cs-t .c-v input,.cs-t .c-v span{text-align:right;display:block}.cs-t .c-x{width:20px}.cs-t .c-t{width:84px}.cs-t .c-t select{font-size:12px}.cs-t .c-tp{width:82px}.cs-t .c-tp select{font-size:12px;font-weight:700}
+.cs-t .c-d{width:44px}.cs-t .c-d input{text-align:center}.cs-t .c-k{width:28px;text-align:center}.cs-t .c-v{width:104px}.cs-t .c-v input,.cs-t .c-v span{text-align:right;display:block}.cs-t .c-x{width:20px}.cs-t .c-t{width:84px}.cs-t .c-t select{font-size:12px}.cs-t .c-tp{width:82px}.cs-t .c-card{width:96px}.cs-t .c-card select{font-size:12px}.cs-t .c-j{width:60px}.cs-t .c-j input{text-align:right}.cs-t .c-j small{display:block;text-align:right;font-size:10.5px;color:#B4472F;padding-right:4px;white-space:nowrap}.cs-t .c-tp select{font-size:12px;font-weight:700}
 .cs-t .c-c{position:relative}.cs-t .c-c b{display:block;padding:5px 4px;font-weight:600}.cs-ewd{position:absolute;right:2px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:800;color:#4f9c6e;display:flex;align-items:center;gap:2px;background:#e6f4ec}.cs-ewd input{width:12px!important;height:12px}
 .cs-x{border:0;background:transparent;color:#b4472f;cursor:pointer;opacity:0;font-size:15px}.cs-t tr:hover .cs-x{opacity:.8}
 .cs-sum{text-align:right;font-weight:800;color:#c0392b;padding:6px 4px!important}
@@ -3850,6 +3850,7 @@ function cashRow(list,id,f,v){
   if(f==="del"){ sh[list]=arr.filter(x=>x.id!==id); } else r[f]=f==="val"?Number(String(v).replace(",","."))||0:f==="ok"||f==="ewd"?!!v:v;
   save(); renderFinance();
 }
+function credVal(r){ return (Number(r.val)||0)*(1+(Number(r.juros)||0)/100); }
 function cashCards(sh){ return [...new Set([...(sh.despesas||[]).map(r=>r.cat).filter(c=>/cart[aã]o/i.test(c||"")),...(sh.credito||[]).map(r=>r.card).filter(Boolean)])]; }
 function cashAddRow(list){ const sh=cashSheet(FIN_UI.month); sh[list]=sh[list]||[]; const base={id:cid(),day:"",cat:"",val:0,ok:false}; if(list==="receitas") base.ewd=true; if(list==="despesas") base.tipo="pessoal"; if(list==="fixas"){ base.tipo="CARTÃO"; } if(list==="credito"){ base.card=cashCards(sh)[0]||""; base.tipo="pessoal"; } sh[list].push(base); save(); renderFinance(); setTimeout(()=>{ const el=document.querySelector(`[data-row="${base.id}"] input[data-f="cat"]`); el&&el.focus(); },30); }
 function cashSaldoIni(v){ const sh=cashSheet(FIN_UI.month); sh.saldoInicial=v===""?null:Number(v)||0; save(); renderFinance(); }
@@ -3931,9 +3932,11 @@ function cashHTML(){
   const cards=cashCards(sh), credito=sh.credito||[];
   const credRow=r=>`<tr data-row="${esc(r.id)}" class="${r.ok?"ok":""}"><td class="c-d">${cell("credito",r,"day","text",'inputmode="numeric"')}</td>
     <td class="c-c">${cell("credito",r,"cat","text",'list="csCatsOut"')}</td><td class="c-v">${cell("credito",r,"val","number")}</td>
-    <td class="c-t"><select onchange='cashRow("credito",${JSON.stringify(r.id)},"card",this.value)'>${[...new Set([...(r.card?[r.card]:[]),...cards])].map(cd=>`<option ${r.card===cd?"selected":""}>${esc(cd)}</option>`).join("")||`<option value="">—</option>`}</select></td>
+    <td class="c-card"><select onchange='cashRow("credito",${JSON.stringify(r.id)},"card",this.value)' title="${esc(r.card||"")}">${[...new Set([...(r.card?[r.card]:[]),...cards])].map(cd=>`<option ${r.card===cd?"selected":""}>${esc(cd)}</option>`).join("")||`<option value="">—</option>`}</select></td>
+    <td class="c-j"><input type="number" step="0.01" min="0" value="${r.juros??""}" placeholder="0" onchange='cashRow("credito",${JSON.stringify(r.id)},"juros",this.value)'>${Number(r.juros)?`<small>${fmtBRL(credVal(r))}</small>`:""}</td>
     <td class="c-k">${chk("credito",r)}</td><td class="c-x">${del("credito",r)}</td></tr>`;
-  const credByCard={}; credito.forEach(r=>{ const k=r.card||"Sem cartão"; credByCard[k]=(credByCard[k]||0)+(Number(r.val)||0); });
+  const credByCard={}; credito.forEach(r=>{ const k=r.card||"Sem cartão"; credByCard[k]=(credByCard[k]||0)+credVal(r); });
+  const credTot=credito.reduce((a,r)=>a+credVal(r),0), credJur=credito.reduce((a,r)=>a+credVal(r)-(Number(r.val)||0),0);
   const fixRow=r=>`<tr data-row="${esc(r.id)}" class="${r.ok?"ok":""}"><td class="c-tp"><select onchange='cashRow("fixas",${JSON.stringify(r.id)},"tipo",this.value)'>${["CARTÃO","DÉBITO"].map(x=>`<option ${r.tipo===x?"selected":""}>${x}</option>`).join("")}</select></td>
     <td class="c-c">${cell("fixas",r,"cat","text",'list="csCatsOut"')}</td><td class="c-v">${cell("fixas",r,"val","number")}</td>
     <td class="c-k">${chk("fixas",r)}</td><td class="c-x">${del("fixas",r)}</td></tr>`;
@@ -3973,8 +3976,8 @@ function cashHTML(){
       <tfoot><tr><td></td><td></td><td class="cs-sum">${fmtBRL(d.despesas.reduce((a,r)=>a+(Number(r.val)||0),0))}</td><td colspan="3"></td></tr></tfoot></table>
       <button class="cs-add" onclick="cashAddRow('despesas')">+ linha</button>
       <div class="cs-th" style="margin-top:16px">Despesas a pagar com o cartão de crédito</div>
-      <table><thead><tr><th>Data</th><th>Categoria</th><th>Valor</th><th>Cartão</th><th>✓</th><th></th></tr></thead><tbody>${credito.map(credRow).join("")||`<tr><td colspan="6" class="muted small" style="padding:8px">Contas que você passa no crédito (vão para a fatura).</td></tr>`}</tbody>
-      <tfoot><tr><td></td><td></td><td class="cs-sum">${fmtBRL(credito.reduce((a,r)=>a+(Number(r.val)||0),0))}</td><td colspan="3"></td></tr></tfoot></table>
+      <table><thead><tr><th>Data</th><th>Categoria</th><th>Valor</th><th>Cartão</th><th>Juros %</th><th>✓</th><th></th></tr></thead><tbody>${credito.map(credRow).join("")||`<tr><td colspan="7" class="muted small" style="padding:8px">Contas que você passa no crédito (vão para a fatura).</td></tr>`}</tbody>
+      <tfoot><tr><td></td><td></td><td class="cs-sum" colspan="2">${fmtBRL(credTot)}</td><td colspan="3" class="small" style="color:#B4472F;padding-left:4px">${credJur?`juros ${fmtBRL(credJur)}`:""}</td></tr></tfoot></table>
       <button class="cs-add" onclick="cashAddRow('credito')">+ linha</button>
       ${Object.keys(credByCard).length?`<div class="cs-foot">Vai para a próxima fatura: ${Object.entries(credByCard).map(([k,v])=>`<b>${esc(k)}</b> ${fmtBRL(v)}`).join(" · ")}. Não soma no total de despesas deste mês (entra quando a fatura chegar).</div>`:""}
       <div class="cs-th" style="margin-top:16px">Despesas fixas <small>(inclusas no cartão ou no débito)</small></div>
