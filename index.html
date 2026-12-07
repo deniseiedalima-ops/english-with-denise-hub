@@ -94,6 +94,12 @@ input.inline-edit{font:inherit;width:100%;padding:3px 6px;border:1.5px solid #e9
 .cfg-row .btn[disabled]{opacity:.3;cursor:default}
 .step .step-text{flex:1;border:1px solid transparent;background:transparent;padding:4px 6px;border-radius:8px;font-size:13px}
 .step .step-text:hover,.step .step-text:focus{border-color:#f0dccb;background:#fff}
+.fp-wrap{margin-top:12px}
+.fp-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.fp-item:first-child{flex:1 1 260px;max-width:420px}.fp-item{flex:0 0 120px}
+.fp-box{position:relative;width:100%;background-size:cover;background-repeat:no-repeat;border-radius:12px;cursor:grab;touch-action:none;border:2px solid #f0dccb;user-select:none}
+.fp-box:active{cursor:grabbing}
+.fp-dot{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;border:3px solid #e9915a;box-shadow:0 2px 6px #0004;cursor:move}
 </style>
 <style>
 .member-attendance{display:flex;flex-direction:column;gap:10px}
@@ -3046,6 +3052,34 @@ function siteListSet(list,id,field,value){ const it=DB.site[list].find(x=>x.id==
 function siteMove(list,id,dir){ const a=DB.site[list]; const i=a.findIndex(x=>x.id===id), j=i+dir; if(i<0||j<0||j>=a.length) return; [a[i],a[j]]=[a[j],a[i]]; siteChanged(true); }
 function siteRemove(list,id){ if(!confirm("Remover este item?")) return; DB.site[list]=DB.site[list].filter(x=>x.id!==id); siteChanged(true); }
 function siteAddLink(){ DB.site.links.push({id:"l_"+Date.now(),type:"outro",label:"Novo link",url:"",visible:true}); siteChanged(true); }
+/* Enquadramento: arraste na prévia para escolher a parte da foto que aparece */
+function focusPicker(key,src,pos,shapes){
+  const [px,py]=(pos||"50% 50%").split(" ").map(v=>parseFloat(v));
+  const p=`${isNaN(px)?50:px}% ${isNaN(py)?50:py}%`;
+  return `<div class="fp-wrap"><label>✋ Enquadramento — arraste a foto (ou o ponto) até a melhor parte ficar à mostra</label>
+    <div class="fp-row">${shapes.map(([l,r])=>`<div class="fp-item"><div class="muted small">${l}</div><div class="fp-box" data-fp="${esc(key)}" style="aspect-ratio:${r};background-image:url('${src}');background-position:${p}" onpointerdown="fpStart(event,'${esc(key)}')"><span class="fp-dot" style="left:${isNaN(px)?50:px}%;top:${isNaN(py)?50:py}%"></span></div></div>`).join("")}</div>
+    <button class="btn small" style="margin-top:6px" onclick="fpSet('${esc(key)}',50,50)">Centralizar</button></div>`;
+}
+function fpSet(key,x,y){
+  x=Math.max(0,Math.min(100,Math.round(x))); y=Math.max(0,Math.min(100,Math.round(y)));
+  const v=`${x}% ${y}%`;
+  document.querySelectorAll(`[data-fp="${CSS.escape(key)}"]`).forEach(b=>{ b.style.backgroundPosition=v; const d=b.querySelector(".fp-dot"); if(d){ d.style.left=x+"%"; d.style.top=y+"%"; } });
+  if(key==="hero") DB.site.heroPos=v; else if(key.startsWith("sec:")){ const sx=DB.site.sections.find(y=>y.id===key.slice(4)); if(sx) sx.photoPos=v; }
+  clearTimeout(window.__fpT); window.__fpT=setTimeout(()=>siteChanged(false),250);
+}
+function fpStart(e,key){
+  const box=e.currentTarget; e.preventDefault(); box.setPointerCapture(e.pointerId);
+  const r0=box.getBoundingClientRect();
+  const cur=(box.style.backgroundPosition||"50% 50%").split(" ").map(parseFloat);
+  const sx=e.clientX, sy=e.clientY, ox=cur[0]||50, oy=cur[1]||50;
+  const onDot=e.target.classList.contains("fp-dot");
+  const move=ev=>{
+    if(onDot) fpSet(key,(ev.clientX-r0.left)/r0.width*100,(ev.clientY-r0.top)/r0.height*100);
+    else fpSet(key,ox-(ev.clientX-sx)/r0.width*100*1.4,oy-(ev.clientY-sy)/r0.height*100*1.4);
+  };
+  const up=()=>{ box.removeEventListener("pointermove",move); box.removeEventListener("pointerup",up); box.removeEventListener("pointercancel",up); };
+  box.addEventListener("pointermove",move); box.addEventListener("pointerup",up); box.addEventListener("pointercancel",up);
+}
 function siteAddFeedback(){ DB.site.feedbacks=DB.site.feedbacks||[]; DB.site.feedbacks.unshift({id:"f_"+Date.now(),name:"",detail:"",text:"",image:"",stars:"",visible:true}); siteChanged(true); }
 function fbSet(id,field,value){ const f=(DB.site.feedbacks||[]).find(x=>x.id===id); if(f){ f[field]=value; siteChanged(false); } }
 function fbDel(id){ if(!confirm("Remover esta mensagem?")) return; DB.site.feedbacks=(DB.site.feedbacks||[]).filter(x=>x.id!==id); siteChanged(true); }
@@ -3158,6 +3192,7 @@ function renderSite(){
         ${s.heroArt!==false?`<div class="toolbar" style="align-items:center;gap:10px">${s.heroImage?`<img src="${esc(s.heroImage)}" style="width:120px;height:68px;object-fit:cover;border-radius:10px">`:`<div class="muted small">Sem foto: usa um fundo nas suas cores.</div>`}
           <label class="btn small" style="margin:0">📷 ${s.heroImage?"Trocar foto de fundo":"Foto de fundo"}<input type="file" accept="image/*" style="display:none" onchange="siteImage(this,'hero','',1280)"></label>${s.heroImage?`<button class="btn small" onclick="siteSet('heroImage','');renderSite()">Remover</button>`:""}</div>
         <div class="muted small" style="margin-top:6px">Dica: uma foto sua na horizontal, com você do lado direito.</div>
+        ${s.heroImage?focusPicker("hero",s.heroImage,s.heroPos||"",[["💻 Computador","16/7"],["📱 Celular","3/4"]]):""}
         <div class="formgrid" style="margin-top:10px">
           <div><label>Título</label><input value="${esc(s.heroTitle??"English with Denise")}" oninput="siteSet('heroTitle',this.value)"></div>
           <div><label>Frase embaixo</label><input value="${esc(s.heroSub??"inglês pra vida")}" oninput="siteSet('heroSub',this.value)"></div>
@@ -3298,6 +3333,7 @@ function openSiteSection(id){
     ${F("Título da lista de horários","slotsTitle","Sugestão de horários",true)}
     <div class="full"><label>🕒 Horários</label>${(x.slots||[]).map(t=>`<div class="site-item-row" style="margin-bottom:6px"><input value="${esc(t.day||"")}" placeholder="Segunda-feira" oninput="enrollSlot('${id}','${t.id}','day',this.value)"><input value="${esc(t.time||"")}" placeholder="12h–13h" style="max-width:120px" oninput="enrollSlot('${id}','${t.id}','time',this.value)"><input value="${esc(t.note||"")}" placeholder="nova turma" style="max-width:140px" oninput="enrollSlot('${id}','${t.id}','note',this.value)"><button class="btn small danger" onclick="enrollSlot('${id}','${t.id}','del')">✕</button></div>`).join("")}<button class="btn small" onclick="enrollSlot('${id}',null,'add')">+ Horário</button></div>
     <div class="full"><label>📷 Foto da polaroid</label><div class="toolbar" style="align-items:center">${x.photo?`<img src="${esc(x.photo)}" style="width:70px;height:78px;object-fit:cover;filter:grayscale(1);border:6px solid #f3f0ea;box-shadow:0 4px 10px #0002">`:""}<label class="btn small" style="margin:0">Trocar foto<input type="file" accept="image/*" style="display:none" onchange="siteImage(this,'sec:${id}','',520)"></label>${x.photo?`<button class="btn small" onclick="secSet('${id}','photo','');openSiteSection('${id}')">Remover</button>`:""}</div></div>
+    ${x.photo?`<div class="full">${focusPicker("sec:"+id,x.photo,x.photoPos||"",[["Polaroid","9/10"]])}</div>`:""}
     ${F("Legenda da polaroid","caption","see you in class?",true)}
     <div class="full"><label class="homework-check"><input type="checkbox" ${x.showPass?"checked":""} onchange="secSet('${id}','showPass',this.checked);openSiteSection('${id}')"><span>🎟️ Mostrar o Class Pass (ingresso com o que está incluso e o valor)</span></label></div>
     ${x.showPass?`${F("Etiqueta do pass","passLabel","YOUR CLASS PASS")}${F("Nome no ingresso","passName","English with Denise · Class pass 2027")}
@@ -3313,6 +3349,7 @@ function openSiteSection(id){
   </div>`;
   if(x.kind==="about") body=`<div class="formgrid">
     <div class="full"><label>📷 Sua foto (fica quadrada, com cantos arredondados)</label><div class="toolbar" style="align-items:center">${x.photo?`<img src="${esc(x.photo)}" style="width:80px;height:80px;object-fit:cover;border-radius:14px">`:""}<label class="btn small" style="margin:0">${x.photo?"Trocar foto":"Escolher foto"}<input type="file" accept="image/*" style="display:none" onchange="siteImage(this,'sec:${id}','',640)"></label>${x.photo?`<button class="btn small" onclick="secSet('${id}','photo','');openSiteSection('${id}')">Remover</button>`:""}</div></div>
+    ${x.photo?`<div class="full">${focusPicker("sec:"+id,x.photo,x.photoPos||"",[["Como aparece","1/1"]])}</div>`:""}
     ${F("Título","title","Oi! Eu sou a Denise.",true)}
     ${T("Texto dentro do quadro","box",6,"Sua trajetória, formação, como ensina...")}
     ${T("Texto abaixo do quadro (opcional)","more",3)}
