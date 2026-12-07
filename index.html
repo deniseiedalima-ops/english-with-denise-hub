@@ -646,6 +646,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
 </style>
 <style id="ewd-cert">.cert-preview{position:relative;width:100%;aspect-ratio:297/210;border-radius:14px;overflow:hidden;background:#2a211c}.cert-preview iframe{position:absolute;left:0;top:0;width:1123px;height:794px;border:0;transform-origin:0 0}.cert-form label{margin-top:8px}</style>
 <style id="ewd-next">.ag-next{margin-top:6px;font-size:16px;line-height:1.45}.ag-next b{font-size:17px}.ag-next .chip{font-size:12.5px}.ag-body>.meta{font-size:12px!important;color:var(--muted,#8a7f76)!important;margin-top:2px}.ag-next .lib-link{width:24px;height:24px;font-size:12px;border-radius:7px;vertical-align:middle}</style>
+<style id="ewd-cx">.ag-item.cx{opacity:.92;background:#fff7f3}.ag-item.cx .ag-time{color:#b4472f;text-decoration:line-through}</style>
 <style id="ewd-culture">.cc-sessions{display:flex;flex-direction:column;gap:10px}.cc-s{padding:0;overflow:hidden}.cc-head{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}.cc-head:hover{background:#fffaf5}.cc-num{flex:0 0 36px;height:36px;border-radius:50%;background:#e7ddf3;color:#4b3a6b;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px}.cc-s.open .cc-num{background:#7a5fa6;color:#fff}.cc-title{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cc-chev{color:#a89a8f}.cc-body{padding:4px 16px 16px;border-top:1px solid #f0e2d6}.cc-att{margin:14px 0;background:#fbf8ff;border:1px solid #ece3f7;border-radius:14px;padding:10px 12px}.cc-att-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.cc-row{display:grid;grid-template-columns:minmax(120px,1fr) auto minmax(120px,1fr);gap:10px;align-items:center;padding:7px 0;border-top:1px dashed #e6dcf2}.cc-btns{display:flex;gap:4px}.cc-b{border:1px solid #e3d8f0;background:#fff;border-radius:10px;padding:6px 9px;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:4px}.cc-b span{font-size:12px;color:#6b6075}.cc-b.on.P{background:#e3f3e8;border-color:#7cc394}.cc-b.on.F{background:#fbe4dc;border-color:#e59a83}.cc-b.on.M{background:#fdf1d8;border-color:#e6c27a}.cc-grade{padding:6px 8px!important;font-size:13px}.cc-mem{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px dashed #f0e2d6}.cc-mem b{flex:1}
 @media(max-width:700px){.cc-row{grid-template-columns:1fr}.cc-b span{display:none}}</style>
 <style id="ewd-cash">.exit-plan{border:2px solid #f0d2bd}.exit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}.exit-step{display:flex;gap:10px;background:#fffaf5;border:1px solid #f0e2d6;border-radius:14px;padding:12px}.exit-step>span{flex:0 0 28px;height:28px;border-radius:50%;background:#E46A2E;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}.exit-step b{font-size:15px}
@@ -998,14 +999,21 @@ function renderToday(){
   }).filter(s=>s.plannedLesson||s.plannedNotes);
   const nowHM=new Date().toTimeString().slice(0,5);
   const rows=sched.map(s=>{
-    const hist=studentHistory(s.name), last=hist[0];
-    const doneToday=last&&last.date===todayISO();
+    const hist=studentHistory(s.name), cx=cancelRecFor(s,todayISO()), last=hist.find(r=>!r.canceled);
+    const doneToday=!cx&&last&&last.date===todayISO();
     const shown = last ? `${last.lesson||"Aula sem título"} · ${last.progress||0}%` : (s.last ? `${s.last} · ${s.progress||0}%` : "Sem registro");
     const members=groupMembers(s);
     const hw = members.length>1 ? `<div class="homework-group">${members.map(n=>`${homeworkCheck(n,n.split(" ")[0])}`).join("")}</div>` : homeworkCheck(members[0]||s.name);
     const t0=String(s.time).match(/\d{1,2}[:h]\d{0,2}/)?.[0].replace("h",":").padEnd(5,"0")||"";
     const isNow=!doneToday&&t0&&t0<=nowHM&&String(s.time).match(/[–-]\s*(\d{1,2}:\d{2})/)?.[1]>=nowHM;
     const nx=nextPlanned(s), nxL=nx?.l;
+    if(cx) return `<div class="ag-item cx">
+      <div class="ag-time">${esc(String(s.time).split(/[–-]/)[0].trim())}</div>
+      <div class="ag-body"><div class="ag-title"><a href="#" onclick='openFicha(${JSON.stringify(studentKey(s))});return false'>${esc(s.name)}</a> ${badge(s.level)} <span class="chip" style="background:#fbe4dc;color:#9a3b22">❌ Cancelada</span></div>
+        <div class="ag-next">🔄 Reposição: <b>${esc(weekdayBR(cx.makeupDate))}, ${esc(dateBR(cx.makeupDate).slice(0,5))}${cx.makeupTime?" às "+esc(hBR(cx.makeupTime)):""}</b>${cx.status!=="🔄 Rep. Pendente"?` <span class="chip">${esc(cx.status)}</span>`:""}</div>
+        ${cx.cancelNote?`<div class="meta" style="font-size:12px;opacity:.75">${esc(cx.cancelNote)}</div>`:""}
+        <div class="ag-foot"><div></div><div class="ag-actions"><button class="btn small" onclick='openCancelClass(${JSON.stringify(studentKey(s))})'>✏️ Editar / reenviar aviso</button></div></div>
+      </div></div>`;
     return `<div class="ag-item ${doneToday?"done":""} ${isNow?"now":""}">
       <div class="ag-time">${esc(String(s.time).split(/[–-]/)[0].trim())}${isNow?`<span class="ag-live">agora</span>`:""}${doneToday?`<span class="ag-ok">✓</span>`:""}</div>
       <div class="ag-body">
@@ -1016,6 +1024,7 @@ function renderToday(){
       <div class="ag-actions">
         ${s.meet?`<a class="btn small meet-btn" href="${esc(s.meet)}" target="_blank" rel="noopener">🎥 Meet</a>`:`<button class="btn small" onclick='openEditStudent(${DB.students.indexOf(s)})' title="Adicionar link do Meet">＋ Meet</button>`}
         <button class="btn small" onclick='startClassRecording(${JSON.stringify(studentKey(s))})' title="Colar transcrição e gerar feedback">📄 Feedback</button>
+        ${doneToday?"":`<button class="btn small" title="Cancelar e marcar reposição" onclick='openCancelClass(${JSON.stringify(studentKey(s))})'>❌ Cancelar</button>`}
         <button class="btn primary small" onclick='openRegister(${JSON.stringify(studentKey(s))})'>${doneToday?"Registrada":"Registrar aula"}</button>
       </div></div>
       </div>
@@ -1025,7 +1034,7 @@ function renderToday(){
   const hr=new Date().getHours(), hi=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
   const pend=pendOpen(), auto=autoPendencias(), avs=avisosAtivos(), bdays=upcomingBirthdays(14);
   const pendCount=pend.length+auto.length;
-  const doneN=sched.filter(s=>studentHistory(s.name)[0]?.date===todayISO()).length;
+  const doneN=sched.filter(s=>cancelRecFor(s,todayISO())||studentHistory(s.name)[0]?.date===todayISO()).length;
   const m=monthISO(), fr=finRows(m).filter(r=>r.fee), paid=fr.filter(r=>r.st.paid), lateM=fr.filter(r=>r.st.late);
   const sum=a=>a.reduce((t,r)=>t+(Number(r.fee)||0),0), exp=sum(fr), got=sum(paid);
   const cy=String(new Date().getMonth()>=9?new Date().getFullYear()+1:new Date().getFullYear()); const cst=contractStats(cy);
@@ -1050,7 +1059,7 @@ function renderToday(){
       ${(()=>{ const pend=unregisteredToday(); const c=remindCfg(); const nowHM=new Date().toTimeString().slice(0,5); return pend.length&&nowHM>=c.time?`<div class="notice" style="margin:0 0 10px;background:#fdf1d8;border-color:#f3d9a6"><b>📝 ${pend.length} aula(s) de hoje sem registro:</b> ${pend.map(s=>`<a href="#" onclick='openRegister(${JSON.stringify(studentKey(s))});return false'>${esc(s.name)}</a>`).join(", ")}</div>`:""; })()}
       <div class="muted small" style="margin:-4px 0 10px">☑️ Marque o homework depois de enviar a tarefa no aplicativo.</div>
       <div class="agenda">${rows}</div>
-      ${makeToday.length?`<div class="dash-sub">🔄 Reposições de hoje</div>${makeToday.map(r=>`<div class="mini-row"><div class="main"><b>${esc(r.student)}</b> · ${esc(r.lesson||"Aula não informada")}<div class="muted small">${esc(r.note||"Reposição agendada")} · ${esc(r.status)}</div></div>${r.status==="🔄 Rep. Pendente"?`<button class="btn small" onclick="completeMakeup(${r.id})">Feita</button>`:""}</div>`).join("")}`:""}
+      ${makeToday.length?`<div class="dash-sub">🔄 Reposições de hoje</div>${makeToday.map(r=>`<div class="mini-row"><div class="main"><b>${r.makeupTime?esc(hBR(r.makeupTime))+" · ":""}${esc(r.student)}</b> · ${esc(r.lesson||"Aula não informada")}<div class="muted small">${esc(r.note||"Reposição agendada")} · ${esc(r.status)}</div></div>${r.status==="🔄 Rep. Pendente"?`<button class="btn small" onclick="completeMakeup(${r.id})">Feita</button>`:""}</div>`).join("")}`:""}
     </div>
     <div class="span5 dash-side">
       <div class="card dash-pend">
@@ -1478,6 +1487,52 @@ function renderAssessment(){
  <div class="card" style="position:sticky;bottom:12px;z-index:5"><button class="btn primary" onclick="downloadAssessmentDoc()">📄 Gerar Word (.doc)</button> <button class="btn" onclick="printAssessment()">🖨️ Visualizar / Imprimir</button> <button class="btn danger" onclick="clearAssessment()">Limpar</button><p class="muted small">O .doc abre no Word e pode ser importado para o Google Docs.</p></div>`
 }
 
+/* ---------- Cancelar aula e marcar reposição ---------- */
+function cancelRecFor(s,iso){ return (DB.records||[]).find(r=>r.canceled&&r.schedule===studentKey(s)&&r.date===iso); }
+function hBR(t){ if(!t) return ""; const [h,m]=String(t).split(":"); return Number(h)+"h"+(m&&m!=="00"?m:""); }
+function weekdayBR(iso){ return iso?new Date(iso+"T12:00").toLocaleDateString("pt-BR",{weekday:"long"}):""; }
+function cancelMsg(name,o){
+  const first=String(name).split(/[ &,]/)[0];
+  const who=o.by==="aluno"?`Combinado! A aula de ${weekdayBR(o.date)} (${dateBR(o.date).slice(0,5)}) fica cancelada`:o.by==="feriado"?`Por causa do feriado, não teremos aula ${weekdayBR(o.date)} (${dateBR(o.date).slice(0,5)})`:`Precisei cancelar nossa aula de ${weekdayBR(o.date)} (${dateBR(o.date).slice(0,5)}), me desculpe pelo imprevisto`;
+  return `Oi, ${first}! ${who} 💛\n\n🔄 A reposição fica para *${weekdayBR(o.mDate)}, ${dateBR(o.mDate).slice(0,5)}${o.mTime?" às "+hBR(o.mTime):""}*${o.sameLink?", no mesmo link de sempre":""}.\n\nSe esse horário não funcionar pra você, me avisa que a gente ajusta! 😊`;
+}
+function openCancelClass(key,iso){
+  const s=DB.students.find(x=>studentKey(x)===key); if(!s) return;
+  iso=iso||todayISO(); const ex=cancelRecFor(s,iso);
+  const t0=(String(s.time).match(/\d{1,2}[:h]\d{0,2}/)?.[0]||"").replace("h",":").padEnd(5,"0");
+  showModal(`<div class="modalhead"><div><h2>❌ Cancelar aula</h2><div class="muted">${esc(s.name)} · ${esc(s.day)} ${esc(s.time)}</div></div><button class="btn" onclick="closeModal()">Fechar</button></div>
+    <div class="formgrid">
+      <div><label>Aula cancelada em</label><input id="cxDate" type="date" value="${esc(ex?.date||iso)}" oninput="cancelPreview('${esc(key)}')"></div>
+      <div><label>Quem cancelou</label><select id="cxBy" onchange="cancelPreview('${esc(key)}')">${[["prof","Eu (professora)"],["aluno","Aluno(a)"],["feriado","Feriado"],["outro","Outro motivo"]].map(([v,l])=>`<option value="${v}" ${ex?.cancelBy===v?"selected":""}>${l}</option>`).join("")}</select></div>
+      <div><label>Reposição — dia</label><input id="cxMDate" type="date" value="${esc(ex?.makeupDate||"")}" oninput="cancelPreview('${esc(key)}')"></div>
+      <div><label>Reposição — horário</label><input id="cxMTime" type="time" value="${esc(ex?.makeupTime||t0)}" oninput="cancelPreview('${esc(key)}')"></div>
+      <div class="full"><label>Observação (opcional)</label><input id="cxNote" value="${esc(ex?.cancelNote||"")}" placeholder="Ex.: consulta médica, viagem…"></div>
+      <div class="full"><label class="homework-check" style="margin:0"><input id="cxLink" type="checkbox" checked onchange="cancelPreview('${esc(key)}')"><span>Mencionar "no mesmo link de sempre"</span></label></div>
+      <div class="full"><label>Mensagem para o aluno</label><textarea id="cxMsg" rows="6"></textarea></div>
+    </div>
+    <div class="toolbar" style="justify-content:space-between;margin-top:14px">
+      <div>${ex?`<button class="btn danger small" onclick="undoCancel(${ex.id})">Desfazer cancelamento</button>`:""}</div>
+      <div class="toolbar" style="gap:6px"><button class="btn" onclick="copyText(document.getElementById('cxMsg').value)">📋 Copiar</button><button class="btn" onclick="saveCancelClass('${esc(key)}',true)">💬 Salvar e enviar no WhatsApp</button><button class="btn primary" onclick="saveCancelClass('${esc(key)}')">Salvar</button></div></div>`);
+  cancelPreview(key);
+}
+function cancelOpts(){ const g=x=>document.getElementById(x)?.value; return {date:g("cxDate"),by:g("cxBy"),mDate:g("cxMDate"),mTime:g("cxMTime"),note:(g("cxNote")||"").trim(),sameLink:document.getElementById("cxLink")?.checked}; }
+function cancelPreview(key){ const s=DB.students.find(x=>studentKey(x)===key), o=cancelOpts(), box=document.getElementById("cxMsg"); if(!s||!box) return; box.value=o.mDate?cancelMsg(s.name,o):"Escolha o dia da reposição para montar a mensagem."; }
+function saveCancelClass(key,wa){
+  const s=DB.students.find(x=>studentKey(x)===key); if(!s) return; const o=cancelOpts();
+  if(!o.date||!o.mDate){ alert("Informe o dia da aula cancelada e o dia da reposição."); return; }
+  const members=groupMembers(s), last=studentHistory(s.name).find(r=>!r.canceled);
+  let rec=cancelRecFor(s,o.date)||(DB.records||[]).find(r=>r.canceled&&r.schedule===key&&r.date===cancelOpts().date);
+  const fresh=!rec; if(fresh){ rec={id:Date.now(),student:s.name,schedule:key,warmup:"",homeworkDone:"❌ Não"}; DB.records.unshift(rec); }
+  Object.assign(rec,{date:o.date,status:"🔄 Rep. Pendente",canceled:true,cancelBy:o.by,cancelNote:o.note,manualMakeup:true,makeupDate:o.mDate,makeupTime:o.mTime,
+    lesson:rec.lesson||last?.lesson||s.last||"",progress:last?Number(last.progress||0):Number(s.progress||0),stoppedAt:last?.stoppedAt||"",
+    note:`Aula de ${dateBR(o.date)} cancelada${o.by==="aluno"?" pelo aluno":o.by==="feriado"?" (feriado)":o.by==="prof"?" pela professora":""}${o.note?" — "+o.note:""} · reposição ${dateBR(o.mDate)}${o.mTime?" às "+o.mTime:""}`});
+  if(members.length>1) rec.attendance=members.map(n=>({name:n,status:"🔄 Rep. Pendente"}));
+  const msg=document.getElementById("cxMsg")?.value||"";
+  save(); closeModal(); renderAll(); Cloud.enqueue("upsertRecord",{record:rec});
+  toast?.("Aula cancelada · reposição em "+dateBR(o.mDate).slice(0,5)+(o.mTime?" às "+hBR(o.mTime):""));
+  if(wa&&msg){ const ph=members.length===1?memberPhone(members[0]):""; window.open(ph?`https://wa.me/55${String(ph).replace(/\D/g,"").replace(/^55/,"")}?text=${encodeURIComponent(msg)}`:`https://wa.me/?text=${encodeURIComponent(msg)}`,"_blank"); }
+}
+function undoCancel(id){ if(!confirm("Desfazer o cancelamento e apagar a reposição marcada?")) return; DB.records=(DB.records||[]).filter(r=>r.id!==id); save(); closeModal(); renderAll(); }
 function openAddMakeup(){
   const options=DB.students.map(s=>`<option value="${esc(s.name)}">${esc(s.name)} · ${esc(s.level)} · ${esc(s.day)} ${esc(s.time)}</option>`).join("");
   showModal(`<div class="modalhead"><div><h2>Adicionar reposição</h2><div class="muted">Agende manualmente uma reposição e a aula correspondente.</div></div><button class="btn" onclick="closeModal()">Fechar</button></div>
