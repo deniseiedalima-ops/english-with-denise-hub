@@ -657,7 +657,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
 .cs-t table{width:100%;border-collapse:collapse;font-size:13px}.cs-t th{background:#fff;font-size:12px;padding:5px 4px;border-bottom:1px solid #bfe0cc;text-align:center}
 .cs-t td{border-bottom:1px solid #cfe7d8;padding:2px 3px;vertical-align:middle}.cs-t tr.ok td{background:#d4eedd}.cs-t tr.sep td{height:10px;background:#f6fbf8}
 .cs-t input:not([type=checkbox]),.cs-t select{width:100%;border:0;background:transparent;padding:5px 4px;font:inherit;border-radius:6px;min-width:0}.cs-t input:not([type=checkbox]):focus,.cs-t select:focus{background:#fff;outline:2px solid #4f9c6e55}
-.cs-t .c-d{width:44px}.cs-t .c-d input{text-align:center}.cs-t .c-k{width:28px;text-align:center}.cs-t .c-v{width:104px}.cs-t .c-v input,.cs-t .c-v span{text-align:right;display:block}.cs-t .c-x{width:20px}.cs-t .c-t{width:84px}.cs-t .c-t select{font-size:12px}.cs-t .c-tp{width:82px}.cs-t .c-card{width:96px}.cs-t .c-card select{font-size:12px}.cs-t .c-j{width:60px}.cs-t .c-j input{text-align:right}.cs-t .c-j small{display:block;text-align:right;font-size:10.5px;color:#B4472F;padding-right:4px;white-space:nowrap}.cs-t .c-tp select{font-size:12px;font-weight:700}
+.cs-t .c-d{width:44px}.cs-t .c-d input{text-align:center}.cs-t .c-k{width:28px;text-align:center}.cs-t .c-v{width:104px}.cs-t .c-v input,.cs-t .c-v span{text-align:right;display:block}.cs-t .c-x{width:20px}.cs-t .c-t{width:84px}.cs-t .c-t select{font-size:12px}.cs-t .c-tp{width:82px}.cs-t .c-h{width:54px}.cs-t .c-h input{text-align:center}.cs-t .c-card{width:96px}.cs-t .c-card select{font-size:12px}.cs-t .c-j{width:60px}.cs-t .c-j input{text-align:right}.cs-t .c-j small{display:block;text-align:right;font-size:10.5px;color:#B4472F;padding-right:4px;white-space:nowrap}.cs-t .c-tp select{font-size:12px;font-weight:700}
 .cs-t .c-c{position:relative}.cs-t .c-c b{display:block;padding:5px 4px;font-weight:600}.cs-ewd{position:absolute;right:2px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:800;color:#4f9c6e;display:flex;align-items:center;gap:2px;background:#e6f4ec}.cs-ewd input{width:12px!important;height:12px}
 .cs-x{border:0;background:transparent;color:#b4472f;cursor:pointer;opacity:0;font-size:15px}.cs-t tr:hover .cs-x{opacity:.8}
 .cs-sum{text-align:right;font-weight:800;color:#c0392b;padding:6px 4px!important}
@@ -3809,7 +3809,7 @@ function cashSheet(m,create=true){
   const prevM=Object.keys(c.months).filter(k=>k<m&&c.months[k].sheet).sort().pop(), prev=prevM?c.months[prevM].sheet:null;
   const copy=arr=>(arr||[]).map(r=>({...r,id:cid(),ok:false}));
   let sh;
-  if(prev) sh={saldoInicial:null,receitas:copy(prev.receitas).filter(r=>!r.product),despesas:copy(prev.despesas),credito:copy(prev.credito),fixas:copy(prev.fixas),stu:{}};
+  if(prev) sh={saldoInicial:null,receitas:copy(prev.receitas).filter(r=>!r.product),despesas:copy(prev.despesas),credito:copy(prev.credito),fixas:copy(prev.fixas),equipe:[],stu:{}};
   else {
     const srcs=(c.sources||[]).filter(x=>activeIn(x,m)&&(Number(x.amount)||0)>0||x.id==="src_cia");
     sh={saldoInicial:null,stu:{},fixas:[],
@@ -3831,14 +3831,17 @@ function cashData(m){
   const receitas=[...sh.receitas,...extraIn], despesas=[...sh.despesas,...extraOut], fixas=sh.fixas||[];
   const sum=a=>a.reduce((t,r)=>t+(Number(r.val)||0),0);
   const alunos=sum(stuRows), totalRec=alunos+sum(receitas);
-  const totalDesp=sum(despesas);   // fixas são o detalhamento (já estão dentro do cartão ou das despesas)
+  const equipe=(sh.equipe||[]), equipeVal=r=>(Number(r.hours)||0)*(Number(r.rate)||0)+(Number(r.extra)||0);
+  const totalEquipe=equipe.reduce((a,r)=>a+equipeVal(r),0);
+  const totalDesp=sum(despesas)+totalEquipe;   // fixas são o detalhamento (já estão dentro do cartão ou das despesas)
   const prevM=addMonths(m,-1), prevSh=cashSheet(prevM,false);
   const saldoIni=sh.saldoInicial!=null&&sh.saldoInicial!==""?Number(sh.saldoInicial):(prevSh?cashData(prevM).saldoFinal:0);
   const base=alunos+sum(receitas.filter(r=>r.ewd)), external=totalRec-base;
   const salary=base*c.split.salary/100, reinvest=base-salary;
   const spent={}; CASH_BUCKETS.forEach(([k])=>spent[k]=0); despesas.forEach(r=>{ const k=spent[r.tipo]!==undefined?r.tipo:"pessoal"; spent[k]+=Number(r.val)||0; });
+  equipe.forEach(r=>{ const k=spent[r.tipo]!==undefined?r.tipo:"culture"; spent[k]+=equipeVal(r); });
   const alloc={}; Object.entries(c.split.buckets).forEach(([k,p])=>alloc[k]=reinvest*p/100);
-  return {c,sh,stuRows,receitas,despesas,fixas,alunos,totalRec,totalDesp,fixTotal:sum(fixas),saldoIni,saldoFinal:saldoIni+totalRec-totalDesp,base,external,salary,reinvest,spent,alloc,income:totalRec};
+  return {c,sh,equipe,totalEquipe,equipeVal,stuRows,receitas,despesas,fixas,alunos,totalRec,totalDesp,fixTotal:sum(fixas),saldoIni,saldoFinal:saldoIni+totalRec-totalDesp,base,external,salary,reinvest,spent,alloc,income:totalRec};
 }
 function cashRow(list,id,f,v){
   const m=FIN_UI.month, sh=cashSheet(m);
@@ -3847,12 +3850,13 @@ function cashRow(list,id,f,v){
     else if(f==="hide") sh.stu[n].hide=true; else sh.stu[n][f]=f==="val"?Number(v)||0:v;
     save(); renderFinance(); return; }
   const arr=sh[list]=sh[list]||[]; const r=arr.find(x=>x.id===id); if(!r) return;
-  if(f==="del"){ sh[list]=arr.filter(x=>x.id!==id); } else r[f]=f==="val"?Number(String(v).replace(",","."))||0:f==="ok"||f==="ewd"?!!v:v;
+  if(f==="del"){ sh[list]=arr.filter(x=>x.id!==id); } else r[f]=["val","hours","rate","extra","juros"].includes(f)?Number(String(v).replace(",","."))||0:f==="ok"||f==="ewd"?!!v:v;
   save(); renderFinance();
 }
 function credVal(r){ return (Number(r.val)||0)*(1+(Number(r.juros)||0)/100); }
 function cashCards(sh){ return [...new Set([...(sh.despesas||[]).map(r=>r.cat).filter(c=>/cart[aã]o/i.test(c||"")),...(sh.credito||[]).map(r=>r.card).filter(Boolean)])]; }
-function cashAddRow(list){ const sh=cashSheet(FIN_UI.month); sh[list]=sh[list]||[]; const base={id:cid(),day:"",cat:"",val:0,ok:false}; if(list==="receitas") base.ewd=true; if(list==="despesas") base.tipo="pessoal"; if(list==="fixas"){ base.tipo="CARTÃO"; } if(list==="credito"){ base.card=cashCards(sh)[0]||""; base.tipo="pessoal"; } sh[list].push(base); save(); renderFinance(); setTimeout(()=>{ const el=document.querySelector(`[data-row="${base.id}"] input[data-f="cat"]`); el&&el.focus(); },30); }
+function cashAddRow(list){ const sh=cashSheet(FIN_UI.month); sh[list]=sh[list]||[]; const base={id:cid(),day:"",cat:"",val:0,ok:false}; if(list==="receitas") base.ewd=true; if(list==="despesas") base.tipo="pessoal"; if(list==="fixas"){ base.tipo="CARTÃO"; } if(list==="credito"){ base.card=cashCards(sh)[0]||""; base.tipo="pessoal"; }
+  if(list==="equipe"){ const last=(sh.equipe||[]).slice(-1)[0]; Object.assign(base,{who:last?.who||"Liayna",act:"Culture Club",hours:1,rate:last?.rate??40,extra:0,tipo:"culture",cat:""}); } sh[list].push(base); save(); renderFinance(); setTimeout(()=>{ const el=document.querySelector(`[data-row="${base.id}"] input[data-f="cat"]`); el&&el.focus(); },30); }
 function cashSaldoIni(v){ const sh=cashSheet(FIN_UI.month); sh.saldoInicial=v===""?null:Number(v)||0; save(); renderFinance(); }
 function cashCopyPrev(){ const m=FIN_UI.month, mm=cashMonth(m); if(mm.sheet&&!confirm("Substituir as receitas extras, despesas e fixas deste mês pela estrutura do mês anterior?")) return; delete mm.sheet; cashSheet(m); save(); renderFinance(); }
 function cashRestoreStudents(){ const sh=cashSheet(FIN_UI.month); Object.values(sh.stu||{}).forEach(o=>delete o.hide); save(); renderFinance(); }
@@ -3984,6 +3988,21 @@ function cashHTML(){
       <table><thead><tr><th>Tipo</th><th>Categoria</th><th>Valor</th><th>✓</th><th></th></tr></thead><tbody>${d.fixas.map(fixRow).join("")}</tbody>
       <tfoot><tr><td></td><td></td><td class="cs-sum">${fmtBRL(d.fixTotal)}</td><td colspan="2"></td></tr></tfoot></table>
       <button class="cs-add" onclick="cashAddRow('fixas')">+ linha</button>
+      ${(()=>{ const eq=d.equipe; const eqRow=r=>`<tr data-row="${esc(r.id)}" class="${r.ok?"ok":""}"><td class="c-d">${cell("equipe",r,"day","text",'inputmode="numeric"')}</td>
+        <td class="c-c"><input data-f="who" value="${esc(r.who||"")}" placeholder="Liayna" style="font-weight:700" onchange='cashRow("equipe",${JSON.stringify(r.id)},"who",this.value)'><input data-f="act" list="csEqAct" value="${esc(r.act||"")}" placeholder="Atividade" style="font-size:12px;color:#5d7466" onchange='cashRow("equipe",${JSON.stringify(r.id)},"act",this.value)'></td>
+        <td class="c-h"><input type="number" step="0.5" min="0" value="${r.hours??""}" title="Horas" onchange='cashRow("equipe",${JSON.stringify(r.id)},"hours",this.value)'></td>
+        <td class="c-h"><input type="number" step="1" min="0" value="${r.rate??""}" title="Valor por hora" onchange='cashRow("equipe",${JSON.stringify(r.id)},"rate",this.value)'></td>
+        <td class="c-v"><b style="display:block;text-align:right;padding:5px 4px">${fmtBRL(d.equipeVal(r))}</b></td>
+        <td class="c-t"><select onchange='cashRow("equipe",${JSON.stringify(r.id)},"tipo",this.value)'>${CASH_TIPOS.map(([k,l])=>`<option value="${k}" ${(r.tipo||"culture")===k?"selected":""}>${l}</option>`).join("")}</select></td>
+        <td class="c-k">${chk("equipe",r)}</td><td class="c-x">${del("equipe",r)}</td></tr>`;
+        const byWho={}; eq.forEach(r=>{ const k=r.who||"—"; byWho[k]=(byWho[k]||0)+d.equipeVal(r); });
+        return `<datalist id="csEqAct">${["Culture Club","Cobertura de férias","Aula substituta","Preparação de material","Open Doors"].map(x=>`<option>${x}</option>`).join("")}</datalist>
+        <div class="cs-th" style="margin-top:16px">Pagamentos à equipe <small>(Liayna e professores parceiros)</small></div>
+        <table><thead><tr><th>Data</th><th>Quem / atividade</th><th>Horas</th><th>R$/h</th><th>Total</th><th>De</th><th>✓</th><th></th></tr></thead><tbody>${eq.map(eqRow).join("")||`<tr><td colspan="8" class="muted small" style="padding:8px">Registre as horas da Liayna (Culture Club, cobertura de férias…). O total entra nas despesas do mês.</td></tr>`}</tbody>
+        <tfoot><tr><td></td><td></td><td class="small" style="text-align:center;padding:6px 0">${eq.reduce((a,r)=>a+(Number(r.hours)||0),0)}h</td><td></td><td class="cs-sum">${fmtBRL(d.totalEquipe)}</td><td colspan="3" class="small" style="padding-left:4px">pago ${fmtBRL(eq.filter(r=>r.ok).reduce((a,r)=>a+d.equipeVal(r),0))}</td></tr></tfoot></table>
+        <button class="cs-add" onclick="cashAddRow('equipe')">+ pagamento</button>
+        ${Object.keys(byWho).length>1?`<div class="cs-foot">${Object.entries(byWho).map(([k,v])=>`<b>${esc(k)}</b> ${fmtBRL(v)}`).join(" · ")}</div>`:""}
+        <div class="cs-foot">Entra no total de despesas e na parte escolhida em “De” (Culture Club por padrão) da divisão 80/20.</div>`; })()}
       <div class="cs-foot">As fixas são o detalhamento do que já está nas faturas e nas despesas — servem de checklist e somam em “Gastos fixos”, sem entrar de novo no total de despesas.</div>
     </div>
   </div>
