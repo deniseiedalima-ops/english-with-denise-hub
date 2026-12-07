@@ -642,7 +642,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
 }
 </style>
 <style id="ewd-cert">.cert-preview{position:relative;width:100%;aspect-ratio:297/210;border-radius:14px;overflow:hidden;background:#2a211c}.cert-preview iframe{position:absolute;left:0;top:0;width:1123px;height:794px;border:0;transform-origin:0 0}.cert-form label{margin-top:8px}</style>
-<style id="ewd-next">.ag-next{margin-top:4px;font-size:13px}.ag-next .lib-link{width:24px;height:24px;font-size:12px;border-radius:7px;vertical-align:middle}</style>
+<style id="ewd-next">.ag-next{margin-top:6px;font-size:16px;line-height:1.45}.ag-next b{font-size:17px}.ag-next .chip{font-size:12.5px}.ag-body>.meta{font-size:12px!important;color:var(--muted,#8a7f76)!important;margin-top:2px}.ag-next .lib-link{width:24px;height:24px;font-size:12px;border-radius:7px;vertical-align:middle}</style>
 <style id="ewd-notas">.nota-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.nota{background:#fff;border:1px solid #f0e2d6;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}.nota.pinned{border-color:#e9915a;box-shadow:0 0 0 2px #fbe3d1}.nota h4{margin:0;font-size:15px}.nota .ntxt{white-space:pre-wrap;font-size:13.5px;line-height:1.5;color:#4a3a30;max-height:180px;overflow:auto;background:#fffaf5;border-radius:10px;padding:10px}.nota .nact{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}.nota-vars code{background:#fbe9dc;padding:1px 5px;border-radius:5px;font-size:12px}</style>
 <style id="ewd-lista">.sortable{cursor:pointer;user-select:none}.sortable:hover,.sortable.on{color:var(--or-d)}.lista-table tr.inactive td{opacity:.6}.lista-table td{vertical-align:middle}</style>
 </head>
@@ -934,7 +934,7 @@ function renderToday(){
       <div class="ag-body">
         <div class="ag-title"><a href="#" onclick='openFicha(${JSON.stringify(studentKey(s))});return false'>${esc(s.name)}</a> ${badge(s.level)}</div>
         <div class="ag-next">${nx?`${nx.partial?`↻ Continuar: <b>${esc(nx.title)}</b> <span class="chip" style="background:#fdf1d8;color:#8a5a00">${esc(partialTxt(nx.partial))}</span>`:`➡️ Próxima: <b>${esc(nx.title)}</b>`}${nxL?` <span class="muted small">${esc(nxL.level)} · ${esc(nxL.code)}</span> ${libLinks(nxL)}`:""}`:`<span class="muted small">Sem cronograma — <a href="#" onclick='CRONO.tab="alunos";CRONO.who=${JSON.stringify(s.name)};go("cronogramas");return false'>montar</a></span>`}</div>
-        <div class="meta">Última: ${esc(shown)}</div>
+        <div class="meta" style="font-size:12px;opacity:.75">Última: ${esc(shown)}</div>
         <div class="ag-foot"><div class="ag-hw">${hw}</div>
       <div class="ag-actions">
         ${s.meet?`<a class="btn small meet-btn" href="${esc(s.meet)}" target="_blank" rel="noopener">🎥 Meet</a>`:`<button class="btn small" onclick='openEditStudent(${DB.students.indexOf(s)})' title="Adicionar link do Meet">＋ Meet</button>`}
