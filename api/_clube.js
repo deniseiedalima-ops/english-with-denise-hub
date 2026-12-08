@@ -18,8 +18,8 @@ const LEMBRETES = [
 //   cupom D (desconto): sessão avulsa por PRECO_DESCONTO
 const PRODUTOS = {
   avulso: { nome: "Sessão avulsa", preco: 20 },
-  mes: { nome: "Combo do mês (todas as sessões do mês)", preco: 60 },
-  trimestral: { nome: "Trimestral (3 meses de sessões)", preco: 150 },
+  mes: { nome: "Combo do mês (4 sessões no mês)", preco: 50 },
+  trimestral: { nome: "Trimestral (3 meses de sessões)", preco: 180 },
 };
 const GRATIS_POR_MES = 2;
 const PRECO_DESCONTO = 15;

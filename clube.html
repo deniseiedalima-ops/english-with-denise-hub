@@ -162,7 +162,7 @@ footer{margin:48px 0 30px;color:var(--muted);font-size:14px;text-align:center}
   }
 
   function renderProds() {
-    const info = { avulso: "Escolha 1 sessão da programação", mes: "Todas as sessões do mês escolhido", trimestral: "Todas as sessões de 3 meses seguidos" };
+    const info = { avulso: "Escolha 1 sessão da programação", mes: "Acesso a 4 sessões espalhadas pelo mês", trimestral: "Acesso a 12 sessões em 3 meses seguidos" };
     $("prods").innerHTML = Object.entries(DATA.produtos).map(([k, d]) =>
       '<label class="prod"><input type="radio" name="prod" value="' + k + '"' + (k === produto ? " checked" : "") + '><b>' + esc(d.nome.split(" (")[0]) + '</b>' +
       '<div class="pr">' + brl(d.preco) + '</div><small>' + info[k] + '</small></label>').join("");

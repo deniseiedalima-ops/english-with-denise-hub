@@ -12,7 +12,7 @@ Como funciona
 
 Preços (em api/_clube.js → PRODUTOS)
 -------------------------------------
-Sessão avulsa R$ 20 · Combo do mês R$ 60 · Trimestral R$ 150
+Sessão avulsa R$ 20 · Combo do mês R$ 50 (4 sessões) · Trimestral R$ 180
 A página NÃO mostra desconto para alunos: o aluno preenche tudo e coloca o cupom dele no final.
 O link do Meet NUNCA aparece na página: só vai por e-mail para quem garantiu a vaga.
 
