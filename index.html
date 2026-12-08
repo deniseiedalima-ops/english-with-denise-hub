@@ -1567,7 +1567,8 @@ function saveSeasonal(id){
 function delSeasonal(id){ if(!confirm("Excluir esta aula sazonal?")) return; DB.seasonal=seasonalList().filter(s=>s.id!==id); save(); closeModal(); renderAulas(); }
 function renderAulas(){
   const box=document.getElementById("aulas"); if(!box||!box.classList.contains("active")) return;
-  const tabs=["A1","A2","B1","B2","sazonais"], t=AULAS_UI.tab, q=normName(AULAS_UI.q||"");
+  if(!DB.persV1){ DB.persV1=1; DB.customLessons=DB.customLessons||[]; if(!DB.customLessons.some(l=>/negativ/i.test(l.title||""))) DB.customLessons.push({level:"Personalizada",code:"P1",title:"Negatives in English — todas as tenses",goal:"Formar e usar a negativa em todos os tempos verbais do inglês",grammar:"Negativas: present, past, future, perfect e continuous tenses; modais",link:"https://claude.ai/artifact/7BoADUVt9qTQ8Vx9t9oWjV",status:"✅ Pronta",skills:["Grammar"]}); save(); }
+  const tabs=["A1","A2","B1","B2","Personalizada","sazonais"], t=AULAS_UI.tab, q=normName(AULAS_UI.q||"");
   const cnt=l=>l==="sazonais"?seasonalList().length:allLessons().filter(x=>x.level===l).length;
   let body="";
   if(t==="sazonais"){
@@ -1585,12 +1586,12 @@ function renderAulas(){
       <div class="au-top"><span class="au-code">${esc(l.code)}</span><span class="chip">${esc(st)}</span></div>
       <h3 style="cursor:pointer" onclick='openLibLesson(${id})'>${esc(l.title)}</h3>
       ${l.goal?`<div class="small muted">${esc(l.goal)}</div>`:""}${l.grammar?`<div class="small" style="margin-top:4px">📐 ${esc(l.grammar)}</div>`:""}
-      <div class="au-foot">${libLinks(l)||`<span class="muted small">sem material</span>`}<button class="btn small" onclick='openLibLesson(${id})'>✏️</button></div></div>`; }).join("")||`<div class="muted">Nenhuma aula de ${t} ainda.</div>`}
-      <button class="au-card au-add" onclick="CRONO.level='${t}';openLibLesson()">＋<span>Nova aula ${t}</span></button></div>`;
+      <div class="au-foot">${l.link?`<a class="btn primary small" href="${esc(l.link)}" target="_blank" rel="noopener">▶ Abrir aula</a>`:""}${libLinks({...l,link:""})||(l.link?"":`<span class="muted small">sem material</span>`)}<button class="btn small" onclick='openLibLesson(${id})'>✏️</button></div></div>`; }).join("")||`<div class="muted">Nenhuma aula ${t==="Personalizada"?"personalizada":"de "+t} ainda.</div>`}
+      <button class="au-card au-add" onclick="CRONO.level='${t}';openLibLesson()">＋<span>${t==="Personalizada"?"Nova aula personalizada":"Nova aula "+t}</span></button></div>`;
   }
   box.innerHTML=`<div class="page-head"><div class="muted small">Material de cada nível e aulas temáticas do ano. As aulas dos níveis são as mesmas da Biblioteca dos Cronogramas.</div>
     <input style="max-width:260px" placeholder="🔎 Buscar aula…" value="${esc(AULAS_UI.q)}" oninput="AULAS_UI.q=this.value;clearTimeout(window._auT);window._auT=setTimeout(()=>{renderAulas();const i=document.querySelector('#aulas .page-head input');i&&(i.focus(),i.setSelectionRange(i.value.length,i.value.length))},250)"></div>
-  <div class="au-tabs">${tabs.map(x=>`<button class="${t===x?"on":""}" onclick="AULAS_UI.tab='${x}';renderAulas()">${x==="sazonais"?"✨ Aulas sazonais":x} <span>${cnt(x)}</span></button>`).join("")}</div>${body}`;
+  <div class="au-tabs">${tabs.map(x=>`<button class="${t===x?"on":""}" onclick="AULAS_UI.tab='${x}';renderAulas()">${x==="sazonais"?"✨ Aulas sazonais":x==="Personalizada"?"🎯 Personalizadas":x} <span>${cnt(x)}</span></button>`).join("")}</div>${body}`;
 }
 function openAddMakeup(){
   const options=DB.students.map(s=>`<option value="${esc(s.name)}">${esc(s.name)} · ${esc(s.level)} · ${esc(s.day)} ${esc(s.time)}</option>`).join("");
