@@ -687,13 +687,14 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
   <nav id="nav">
     <div class="navgroup" data-g="dia"><div class="navhead" onclick="toggleNavGroup('dia')">Dia a dia <span class="chev">⌄</span></div>
       <button data-view="today" class="active">🏠 Início</button>
+      <button data-view="equipe" data-team id="navEquipe">🌟 Painel da Liayna</button>
       <button data-view="avisos">📣 Avisos</button>
       <button data-view="notas">🗒️ Notas</button>
       <button data-view="pendencias" data-team>✅ Pendências</button>
       <button data-view="makeups">🔄 Reposições</button>
     </div>
     <div class="navgroup" data-g="ped"><div class="navhead" onclick="toggleNavGroup('ped')">Pedagógico <span class="chev">⌄</span></div>
-      <button data-view="aulas">📚 Aulas</button>
+      <button data-view="aulas" data-team>📚 Aulas</button>
       <button data-view="students" data-team>📒 Diários de aulas</button>
       <button data-view="lista" data-team>📋 Lista de alunos</button>
       <button data-view="cronogramas" data-team>🗂️ Cronogramas</button>
@@ -731,6 +732,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
   </div>
 
   <section id="today" class="section active"></section>
+  <section id="equipe" class="section"></section>
   <section id="students" class="section"></section>
   <section id="lista" class="section"></section>
   <section id="lessons" class="section"></section>
@@ -929,13 +931,13 @@ function localISO(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()
 function todayISO(){return localISO()}
 
 function go(view){
-  if(isTeam()&&!TEAM_VIEWS.includes(view)) view="students";
+  if(isTeam()&&!TEAM_VIEWS.includes(view)) view="equipe";
   document.body.classList.remove("nav-open");
   document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
   document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
   document.getElementById(view).classList.add("active");
   document.querySelector(`#nav button[data-view="${view==="ficha"?"students":view}"]`)?.classList.add("active");
-  const titles={aulas:"Aulas",notas:"Notas",lista:"Lista de alunos",certificados:"Certificados",cronogramas:"Cronogramas",wrapped:"Wrappeds",ficha:"Ficha do aluno",avisos:"Avisos",pendencias:"Pendências",contratos:"Contratos",finance:"Financeiro",leads:"Leads",today:"Início",students:"Diários de aulas",culture:"Culture Club",lessons:"Lições",warmups:"Warm-ups",planning:"Sugestão de Aulas da Semana",meeting:"Aulas & Feedback",ideas:"Posts & Ideias",projects:"Projetos 2027",site:"Página de links",assessment:"Notas & Avaliações",makeups:"Reposições",history:"Histórico",admin:"Administração"};
+  const titles={equipe:isTeam()?"Meu painel":"Painel da "+teamName(),aulas:"Aulas",notas:"Notas",lista:"Lista de alunos",certificados:"Certificados",cronogramas:"Cronogramas",wrapped:"Wrappeds",ficha:"Ficha do aluno",avisos:"Avisos",pendencias:"Pendências",contratos:"Contratos",finance:"Financeiro",leads:"Leads",today:"Início",students:"Diários de aulas",culture:"Culture Club",lessons:"Lições",warmups:"Warm-ups",planning:"Sugestão de Aulas da Semana",meeting:"Aulas & Feedback",ideas:"Posts & Ideias",projects:"Projetos 2027",site:"Página de links",assessment:"Notas & Avaliações",makeups:"Reposições",history:"Histórico",admin:"Administração"};
   pageTitle.textContent=titles[view];
   renderAll();
   window.scrollTo(0,0);
@@ -946,7 +948,7 @@ try{ const st=JSON.parse(localStorage.getItem("ewd_nav")||"{}"); Object.entries(
 todayLabel.textContent = new Intl.DateTimeFormat("pt-BR",{dateStyle:"full"}).format(new Date());
 
 function renderAll(){
-  renderToday(); renderStudents(); renderLessons(); renderCronogramas(); renderWarmups(); renderPlanning(); renderMeetingNotes(); renderIdeas(); renderProjects(); renderSite(); renderAvisos(); renderNotas(); renderPendencias(); renderCulture(); renderAulas(); renderContratos(); renderFinance(); renderLeads(); renderFicha(); renderWrapped(); renderCertificados(); renderLista(); renderAssessment(); renderMakeups(); renderHistory(); renderAdmin();
+  renderToday(); renderEquipe(); renderStudents(); renderLessons(); renderCronogramas(); renderWarmups(); renderPlanning(); renderMeetingNotes(); renderIdeas(); renderProjects(); renderSite(); renderAvisos(); renderNotas(); renderPendencias(); renderCulture(); renderAulas(); renderContratos(); renderFinance(); renderLeads(); renderFicha(); renderWrapped(); renderCertificados(); renderLista(); renderAssessment(); renderMakeups(); renderHistory(); renderAdmin();
 }
 
 function homeworkKey(name){
@@ -2167,17 +2169,18 @@ function userIsEditing(){
   return document.getElementById("modalBack")?.classList.contains("show");
 }
 /* ---------- Papel: dona (Denise) ou equipe (Liayna) ---------- */
-const TEAM_VIEWS=["students","lista","cronogramas","pendencias","culture","ficha"];
+const TEAM_VIEWS=["equipe","aulas","students","lista","cronogramas","pendencias","culture","ficha"];
 function isTeam(){ return localStorage.getItem("ewd_role")==="team"; }
 function teamName(){ return DB.teamName||"Liayna"; }
 function setRole(role){
   const was=localStorage.getItem("ewd_role"); try{ localStorage.setItem("ewd_role",role); }catch(e){}
-  applyRole(); if(was!==role&&role==="team") go("students");
+  applyRole(); if(was!==role&&role==="team") go("equipe");
 }
 function applyRole(){
   const t=isTeam(); document.body.classList.toggle("team-mode",t);
   document.querySelectorAll("#nav .navgroup").forEach(g=>{ const any=[...g.querySelectorAll("button[data-view]")].some(b=>b.hasAttribute("data-team")); g.classList.toggle("team-off",!any); });
   const sub=document.querySelector(".brand-wrap .sub"); if(sub) sub.textContent=t?`Acesso da equipe · ${teamName()}`:"English with Denise · hub da escola";
+  const ne=document.getElementById("navEquipe"); if(ne) ne.textContent=t?"🌟 Meu painel":`🌟 Painel da ${teamName()}`;
 }
 var Cloud = {
   pw: localStorage.getItem("ewd_cloud_pw")||"",
@@ -3761,7 +3764,8 @@ function renderFicha(){
   if(!s){ box.innerHTML=`<div class="card">Aluno não encontrado. <button class="btn small" onclick="go('students')">Voltar</button></div>`; return; }
   const members=groupMembers(s), hist=studentHistory(s.name);
   const fee=members.map(n=>memberFee(s,n)).filter(v=>v!==null);
-  const tabs=[["resumo","Resumo"],["cronograma","Cronograma"],["diario","Diário"],["aulas","Aulas"],["relatorios","Relatórios"],["financeiro","Financeiro"],["cadastro","Cadastro"]];
+  const tabs=[["resumo","Resumo"],["cronograma","Cronograma"],["diario","Diário"],["aulas","Aulas"],["relatorios","Relatórios"],["financeiro","Financeiro"],["cadastro","Cadastro"]].filter(([k])=>!isTeam()||!["financeiro","cadastro"].includes(k));
+  if(isTeam()&&["financeiro","cadastro"].includes(FICHA.tab)) FICHA.tab="resumo";
   let body="";
   if(FICHA.tab==="resumo") body=fichaResumo(s,hist);
   if(FICHA.tab==="cronograma") body=fichaCronograma(s);
@@ -3776,10 +3780,10 @@ function renderFicha(){
       <div>
         <div class="eyebrow">Ficha ${members.length>1?"da turma":"do aluno"} · ${esc(s.group||"Individual")}</div>
         <h2 class="ficha-name">${esc(s.name)}</h2>
-        <div class="chips"><span class="chip ok">🟢 Ativo</span>${badge(s.level)}<span class="chip">${esc(s.day)} · ${esc(s.time)}</span>${fee.length?`<span class="chip or">${members.length>1&&new Set(fee).size>1?fee.map(v=>fmtBRL(v)).join(" · "):fmtBRL(fee[0])}/mês${members.length>1?" por aluno":""}</span>`:""}${s.startDate?`<span class="chip">desde ${dateBR(s.startDate)}</span>`:""}</div>
+        <div class="chips"><span class="chip ok">🟢 Ativo</span>${badge(s.level)}<span class="chip">${esc(s.day)} · ${esc(s.time)}</span>${fee.length&&!isTeam()?`<span class="chip or">${members.length>1&&new Set(fee).size>1?fee.map(v=>fmtBRL(v)).join(" · "):fmtBRL(fee[0])}/mês${members.length>1?" por aluno":""}</span>`:""}${s.startDate?`<span class="chip">desde ${dateBR(s.startDate)}</span>`:""}</div>
       </div>
       <div class="toolbar">
-        <button class="btn" onclick="setFichaTab('cadastro')">✏️ Editar cadastro</button>
+        ${isTeam()?"":`<button class="btn" onclick="setFichaTab('cadastro')">✏️ Editar cadastro</button>`}
         ${s.meet?`<a class="btn" href="${esc(s.meet)}" target="_blank" rel="noopener" style="text-decoration:none">🎥 Abrir Meet</a>`:""}
         <button class="btn" onclick="setFichaTab('relatorios')">📄 Relatórios</button>
         <button class="btn primary" onclick='openRegister(${JSON.stringify(FICHA.key)})'>✍️ Registrar aula</button>
@@ -4805,6 +4809,75 @@ function pendRow(p,compact){
     ${compact?"":`<button class="btn small" onclick="openPend(${p.id})">✏️</button>`}
   </div>`;
 }
+/* ---------- Painel da equipe (Liayna): pendências dela, Culture Club, aulas na cobertura de férias ---------- */
+function teamRate(){ return Number(DB.teamRate)||40; }
+function eqIsMine(host){ const h=normName(host||""), n=normName(teamName()); return !!h&&!!n&&(h.includes(n)||n.includes(h)); }
+function eqCovers(){ return (DB.teamCover||[]).slice().sort((a,b)=>(a.start||"").localeCompare(b.start||"")); }
+function eqCoverToday(){ const t=todayISO(); return eqCovers().find(c=>c.start&&c.end&&c.start<=t&&t<=c.end)||null; }
+function eqNextCover(){ const t=todayISO(); return eqCovers().find(c=>c.start&&c.start>t)||null; }
+function eqMySessions(){ return ccData().sessions.filter(s=>eqIsMine(s.host)); }
+function eqSetNote(v){ DB.teamNote=v; save(); }
+function eqSetRate(v){ DB.teamRate=Number(v)||40; save(); renderEquipe(); }
+function eqAddCover(){ const g=x=>document.getElementById(x), a=g("eqCs").value, b=g("eqCe").value; if(!a||!b||b<a){ alert("Escolha o início e o fim da semana de cobertura."); return; } DB.teamCover=DB.teamCover||[]; DB.teamCover.push({id:"cv_"+Date.now().toString(36),start:a,end:b,note:(g("eqCn").value||"").trim()}); save(); renderEquipe(); }
+function eqDelCover(id){ if(!confirm("Tirar esta semana de cobertura?")) return; DB.teamCover=(DB.teamCover||[]).filter(c=>c.id!==id); save(); renderEquipe(); }
+function renderEquipe(){
+  const box=document.getElementById("equipe"); if(!box||!box.classList.contains("active")) return;
+  const name=teamName(), t=todayISO(), m=monthISO();
+  const mine=eqMySessions();
+  const next=mine.filter(s=>s.date&&s.date>=t).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||""))).slice(0,4);
+  const heldMonth=mine.filter(s=>s.month===m&&s.date&&s.date<=t&&Object.keys(s.att||{}).length).length;
+  const hours=heldMonth+Math.min(heldMonth*0.5,4), money=hours*teamRate();
+  const open=pendOpen("liayna"), late=open.filter(p=>p.due&&p.due<t).length;
+  const cov=eqCoverToday(), nxc=eqNextCover();
+  const day=currentDay(), sched=cov?DB.students.filter(s=>s.day===day).sort((a,b)=>String(a.time).localeCompare(String(b.time))):[];
+  const brl=v=>"R$ "+Number(v).toLocaleString("pt-BR",{minimumFractionDigits:0,maximumFractionDigits:2});
+  const hh=h=>String(h).replace(".",",")+"h";
+  const sessRow=s=>`<div class="ag-item"><div class="ag-time">${s.date?esc(dateBR(s.date).slice(0,5)):"—"}<span class="muted small" style="display:block;font-weight:600">${esc(s.time||"")}</span></div>
+    <div class="ag-body"><div class="ag-title">${esc(s.title||"Sessão "+s.num+" do mês")}</div><div class="muted small">${[s.type,s.detail].filter(Boolean).map(esc).join(" · ")||"Roteiro chega pela Denise"}</div>
+    <div class="ag-foot"><div></div><div class="ag-actions">${s.link?`<a class="btn small primary" href="${esc(s.link)}" target="_blank" rel="noopener">🎥 Abrir Meet</a>`:""}<button class="btn small" onclick="CC_UI.month='${esc(s.month)}';CC_UI.open='${esc(s.id)}';go('culture')">✅ Presença</button></div></div></div></div>`;
+  const classRow=s=>{ const nx=nextPlanned(s), l=nx?.l;
+    return `<div class="ag-item"><div class="ag-time">${esc(String(s.time).split(/[–-]/)[0].trim())}</div>
+      <div class="ag-body"><div class="ag-title"><a href="#" onclick='openFicha(${JSON.stringify(studentKey(s))});return false'>${esc(s.name)}</a> ${badge(s.level)}</div>
+      <div class="ag-next">${nx?`➡️ Próxima: <b>${esc(nx.title)}</b>${l?` <span class="muted small">${esc(l.level)} · ${esc(l.code)}</span> ${libLinks(l)}`:""}`:`<span class="muted small">Sem cronograma: veja o diário</span>`}</div></div></div>`; };
+  const covTxt=c=>`${dateBR(c.start).slice(0,5)} a ${dateBR(c.end).slice(0,5)}${c.note?" · "+esc(c.note):""}`;
+  box.innerHTML=`
+  <div class="page-head"><div><h2 style="margin:0;font-family:Georgia,serif">Oi, ${esc(name)}! 🌟</h2><div class="muted small">${isTeam()?"Seu painel no EWD Studio":"Assim o painel aparece para "+esc(name)+" (ela vê só o que é dela)"}</div></div></div>
+  ${DB.teamNote?`<div class="card" style="background:#f4eefa;border-color:#e2d6f0;margin-bottom:14px"><b>📌 Recado da Denise</b><div style="white-space:pre-line;margin-top:6px">${esc(DB.teamNote)}</div></div>`:""}
+  <div class="kpis">
+    <div class="kpic hl"><div class="k">Minhas pendências</div><div class="v">${open.length}</div><div class="d">${late?late+" atrasada(s)":"nenhuma atrasada"}</div></div>
+    <div class="kpic"><div class="k">Próximo Culture Club</div><div class="v" style="font-size:24px">${next[0]?esc(dateBR(next[0].date).slice(0,5)):"—"}</div><div class="d">${next[0]?esc(next[0].time||"")+" · "+esc(next[0].title||"sessão "+next[0].num):"nenhuma sessão marcada"}</div></div>
+    <div class="kpic"><div class="k">Sessões no mês</div><div class="v">${heldMonth}</div><div class="d">conduzidas em ${esc(monthLabel(m).toLowerCase())}</div></div>
+    <div class="kpic"><div class="k">Estimativa do mês</div><div class="v" style="font-size:24px">${brl(money)}</div><div class="d">${hh(hours)} com preparo · ${brl(teamRate())}/h · férias à parte</div></div>
+  </div>
+  <div class="grid">
+    <div class="card span6"><h3>✅ Minhas pendências</h3>
+      <div class="quick-add"><input id="eqQuick" placeholder="+ Nova pendência… (Enter)" onkeydown="if(event.key==='Enter'){PEND_UI.owner='liayna';quickPend('eqQuick','eqQuickDue');renderEquipe()}"><input id="eqQuickDue" type="date"><button class="btn primary" onclick="PEND_UI.owner='liayna';quickPend('eqQuick','eqQuickDue');renderEquipe()">Adicionar</button></div>
+      <div style="margin-top:10px">${open.slice(0,8).map(p=>pendRow(p,true)).join("")||`<div class="muted small">Nada pendente ✨</div>`}</div>
+      ${open.length>8?`<button class="btn small" onclick="go('pendencias')">Ver todas (${open.length})</button>`:""}
+    </div>
+    <div class="card span6"><h3>🎬 Meus próximos Culture Clubs</h3>
+      ${next.map(sessRow).join("")||`<div class="muted small">Nenhuma sessão marcada com você ainda.</div>`}
+      <button class="btn small" style="margin-top:6px" onclick="go('culture')">Abrir Culture Club</button>
+    </div>
+    <div class="card span12"><h3>📒 Aulas ${cov?"de hoje · cobertura de férias":""}</h3>
+      ${cov?`<div class="muted small" style="margin:-4px 0 10px">Você está cobrindo a Denise de ${covTxt(cov)}. Antes de cada aula, abra o diário do aluno e a próxima lição.</div>${sched.map(classRow).join("")||`<div class="muted small">Nenhuma aula hoje.</div>`}`
+        :`<div class="muted small" style="margin-bottom:10px">${nxc?`Sua próxima semana de cobertura: <b>${covTxt(nxc)}</b>. Nesses dias, as aulas do dia aparecem aqui.`:"Nenhuma semana de cobertura marcada ainda."}</div>`}
+      <div class="toolbar" style="gap:8px;margin-top:8px"><button class="btn small" onclick="go('aulas')">📚 Biblioteca de aulas</button><button class="btn small" onclick="go('students')">📒 Diários de aulas</button><button class="btn small" onclick="go('cronogramas')">🗂️ Cronogramas</button></div>
+      ${eqCovers().length?`<div class="small muted" style="margin-top:12px">Semanas de cobertura: ${eqCovers().map(covTxt).join(" · ")}</div>`:""}
+    </div>
+    ${isTeam()?"":`<div class="card span12" style="border-style:dashed"><h3>⚙️ Só você vê: o que aparece para ${esc(name)}</h3>
+      <div class="muted small" style="margin:-4px 0 10px">Pendências criadas com “De quem: ${esc(name)}” aparecem no painel dela. As suas pendências e as automáticas ela não vê.</div>
+      <div class="formgrid">
+        <div class="full"><label>Recado no topo do painel dela</label><textarea rows="2" placeholder="Ex.: Esta semana o roteiro do Culture Club chega na quinta." onchange="eqSetNote(this.value);renderEquipe()">${esc(DB.teamNote||"")}</textarea></div>
+        <div><label>Valor da hora (R$)</label><input type="number" min="0" value="${teamRate()}" onchange="eqSetRate(this.value)"></div>
+      </div>
+      <div style="margin-top:12px"><b class="small">Semanas de cobertura de férias</b>
+        ${eqCovers().map(c=>`<div class="toolbar" style="gap:8px;margin-top:6px"><span>📅 ${covTxt(c)}</span><button class="cs-x" title="Tirar" onclick="eqDelCover('${esc(c.id)}')">×</button></div>`).join("")||`<div class="muted small">Nenhuma ainda.</div>`}
+        <div class="toolbar" style="gap:6px;margin-top:8px;flex-wrap:wrap"><input type="date" id="eqCs" style="width:auto"><span class="muted small">até</span><input type="date" id="eqCe" style="width:auto"><input id="eqCn" placeholder="Observação (opcional)" style="width:auto;flex:1;min-width:160px"><button class="btn small primary" onclick="eqAddCover()">Adicionar semana</button></div>
+      </div>
+    </div>`}
+  </div>`;
+}
 /* ---------- Culture Club: sessões do mês, presença e notas ---------- */
 const CC_TYPES=["📺 Série","🎬 Filme","🧸 Desenho","📚 Livro","🎞️ Documentário","🎮 Jogo","✨ Outro"];
 const CC_ATT=[["P","✅","Presente"],["F","❌","Falta"],["M","↔️","Entrou/saiu no meio"]];
@@ -4892,29 +4965,29 @@ function renderCulture(){
 function renderPendencias(){
   const box=document.getElementById("pendencias"); if(!box||!box.classList.contains("active")) return;
   hubExtraInit();
-  PEND_UI.owner=PEND_UI.owner||myOwner();
+  PEND_UI.owner=isTeam()?"liayna":(PEND_UI.owner||myOwner());
   const open=pendOpen(), done=(DB.pendencias||[]).filter(p=>p.done&&pendOwner(p)===PEND_UI.owner).sort((a,b)=>(b.doneAt||"").localeCompare(a.doneAt||""));
   const over=open.filter(p=>p.due&&p.due<todayISO()).length, tod=open.filter(p=>p.due===todayISO()).length;
   const auto=autoPendencias();
   const list=PEND_UI.view==="feitas"?done:open;
   const cnt=o=>pendOpen(o).length;
   box.innerHTML=`
-  <div class="tabs" style="margin-bottom:14px"><button class="${PEND_UI.owner==="denise"?"on":""}" onclick="PEND_UI.owner='denise';renderPendencias()">👩‍🏫 Denise <span class="muted small">${cnt("denise")}</span></button><button class="${PEND_UI.owner==="liayna"?"on":""}" onclick="PEND_UI.owner='liayna';renderPendencias()">🎬 ${esc(teamName())} <span class="muted small">${cnt("liayna")}</span></button></div>
+  ${isTeam()?"":`<div class="tabs" style="margin-bottom:14px"><button class="${PEND_UI.owner==="denise"?"on":""}" onclick="PEND_UI.owner='denise';renderPendencias()">👩‍🏫 Denise <span class="muted small">${cnt("denise")}</span></button><button class="${PEND_UI.owner==="liayna"?"on":""}" onclick="PEND_UI.owner='liayna';renderPendencias()">🎬 ${esc(teamName())} <span class="muted small">${cnt("liayna")}</span></button></div>`}
   <div class="kpis">
     <div class="kpic hl"><div class="k">Abertas</div><div class="v">${open.length}</div><div class="d">pendências de ${PEND_UI.owner==="liayna"?esc(teamName()):"Denise"}</div></div>
     <div class="kpic"><div class="k">Atrasadas</div><div class="v" style="color:${over?"#B4472F":"inherit"}">${over}</div><div class="d">passaram do prazo</div></div>
     <div class="kpic"><div class="k">Para hoje</div><div class="v">${tod}</div><div class="d">${dateBR(todayISO())}</div></div>
-    <div class="kpic"><div class="k">Automáticas</div><div class="v">${auto.length}</div><div class="d">geradas pelo Studio</div></div>
+    ${isTeam()?`<div class="kpic"><div class="k">Concluídas</div><div class="v">${done.length}</div><div class="d">no total</div></div>`:`<div class="kpic"><div class="k">Automáticas</div><div class="v">${auto.length}</div><div class="d">geradas pelo Studio</div></div>`}
   </div>
   <div class="grid">
-    <div class="card span8">
+    <div class="card ${isTeam()?"span12":"span8"}">
       <div class="quick-add"><input id="pdQuick" placeholder="+ Nova pendência… (Enter para salvar)" onkeydown="if(event.key==='Enter')quickPend('pdQuick','pdQuickDue')"><input id="pdQuickDue" type="date"><button class="btn primary" onclick="quickPend('pdQuick','pdQuickDue')">Adicionar</button><button class="btn" onclick="openPend()">Detalhes…</button></div>
       <div class="pills" style="margin:12px 0 6px"><button class="pill ${PEND_UI.view!=="feitas"?"on":""}" onclick="PEND_UI.view='abertas';renderPendencias()">Abertas (${open.length})</button><button class="pill ${PEND_UI.view==="feitas"?"on":""}" onclick="PEND_UI.view='feitas';renderPendencias()">Concluídas (${done.length})</button></div>
       ${list.map(p=>pendRow(p)).join("")||`<div class="empty-state">${STAR_SVG}<div>${PEND_UI.view==="feitas"?"Nada concluído ainda.":"Nenhuma pendência aberta. ✨"}</div></div>`}
     </div>
-    <div class="card span4"><h3>⚡ Pendências automáticas</h3><div class="muted small" style="margin:-4px 0 10px">O Studio encontra sozinho o que está faltando.</div>
+    ${isTeam()?"":`<div class="card span4"><h3>⚡ Pendências automáticas</h3><div class="muted small" style="margin:-4px 0 10px">O Studio encontra sozinho o que está faltando.</div>
       ${auto.map(x=>`<div class="auto-item ${x.hot?"hot":""}" onclick="${x.go==='__incomplete'?'openIncomplete()':`go('${x.go}')`}"><span>${x.ic}</span><b>${esc(x.t)}</b><span class="go">→</span></div>`).join("")||`<div class="muted small">Tudo em dia ✨</div>`}
-    </div>
+    </div>`}
   </div>`;
 }
 function quickPend(inputId,dueId){
@@ -4930,7 +5003,7 @@ function openPend(id){
     <div class="full"><label>O que precisa ser feito</label><input id="pdT" value="${esc(p.title)}" placeholder="Ex.: Enviar contrato 2027 para a Glenda"></div>
     <div><label>Prazo</label><input type="date" id="pdD" value="${esc(p.due||"")}"></div>
     <div><label>Prioridade</label><select id="pdP">${PEND_PRI.map(k=>`<option ${p.pri===k?"selected":""}>${k}</option>`).join("")}</select></div>
-    <div><label>De quem</label><select id="pdO"><option value="denise" ${pendOwner(p)==="denise"?"selected":""}>👩‍🏫 Denise</option><option value="liayna" ${pendOwner(p)==="liayna"?"selected":""}>🎬 ${esc(teamName())}</option></select></div>
+    <div ${isTeam()?'style="display:none"':""}><label>De quem</label><select id="pdO"><option value="denise" ${pendOwner(p)==="denise"?"selected":""}>👩‍🏫 Denise</option><option value="liayna" ${pendOwner(p)==="liayna"?"selected":""}>🎬 ${esc(teamName())}</option></select></div>
     <div class="full"><label>Aluno / relacionado a (opcional)</label><input id="pdW" list="pdNames" value="${esc(p.who||"")}"><datalist id="pdNames">${allMemberNames().map(x=>`<option value="${esc(x.n)}">`).join("")}</datalist></div>
     <div class="full"><label>Observação</label><textarea id="pdN" rows="2">${esc(p.note||"")}</textarea></div>
   </div>
@@ -4939,7 +5012,7 @@ function openPend(id){
 }
 function savePend(id){
   const t=pdT.value.trim(); if(!t){ alert("Escreva a pendência."); return; }
-  const o={title:t,due:pdD.value,pri:pdP.value,who:pdW.value.trim(),note:pdN.value.trim(),owner:document.getElementById("pdO")?.value||myOwner()};
+  const o={title:t,due:pdD.value,pri:pdP.value,who:pdW.value.trim(),note:pdN.value.trim(),owner:isTeam()?"liayna":(document.getElementById("pdO")?.value||myOwner())};
   if(id) Object.assign(DB.pendencias.find(x=>x.id===id),o); else DB.pendencias.push({id:Date.now(),done:false,createdAt:todayISO(),...o});
   save(); closeModal(); renderPendencias(); renderToday();
 }
@@ -5381,6 +5454,7 @@ function listaRows(){
 const DAY_ORDER=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
 function renderLista(){
   const box=document.getElementById("lista"); if(!box||!box.classList.contains("active")) return;
+  if(isTeam()) return renderListaEquipe(box);
   const all=listaRows(), q=normName(LISTA.q);
   let rows=all.filter(r=>(LISTA.view==="todos"||(LISTA.view==="ativos")===r.act)&&(!LISTA.level||r.level===LISTA.level)&&(!LISTA.day||r.day===LISTA.day)&&(!q||normName([r.n,r.turma,r.phone,r.email,r.level].join(" ")).includes(q)));
   const k=LISTA.sort;
@@ -5419,6 +5493,45 @@ function renderLista(){
     </tr>`).join("")||`<tr><td colspan="10" class="muted">Nenhum aluno encontrado.</td></tr>`}
   </tbody></table></div>
   <div class="muted small" style="margin-top:8px">${rows.length} aluno(s) na lista · as informações vêm das fichas — editou na ficha, muda aqui na hora.</div>`;
+}
+
+/* Lista para a equipe: só contato e agenda — sem contratos, valores ou pagamentos */
+function renderListaEquipe(box){
+  const q=normName(LISTA.q), k=["name","level","day","bday"].includes(LISTA.sort)?LISTA.sort:"day";
+  const all=DB.students.flatMap(s=>groupMembers(s).filter(n=>!/^a adicionar$/i.test(n)).map(n=>{
+    const mi=(s.memberInfo||{})[n]||{}, nx=nextPlanned(s);
+    return {n,s,turma:s.name,level:s.level||"",day:s.day||"",time:s.time||"",phone:mi.phone||s.phone||"",bday:memberField(s,n,"birthday",""),next:nx?nx.title:""};
+  }));
+  const lv=[...new Set(all.map(r=>r.level).filter(Boolean))].sort();
+  let rows=all.filter(r=>(!LISTA.level||r.level===LISTA.level)&&(!LISTA.day||r.day===LISTA.day)&&(!q||normName([r.n,r.turma,r.phone,r.level].join(" ")).includes(q)));
+  rows.sort((a,b)=>k==="name"?a.n.localeCompare(b.n):k==="level"?(a.level.localeCompare(b.level)||a.n.localeCompare(b.n)):k==="bday"?((a.bday||"9999").slice(5).localeCompare((b.bday||"9999").slice(5))):(DAY_ORDER.indexOf(a.day)-DAY_ORDER.indexOf(b.day)||String(a.time).localeCompare(String(b.time))));
+  const th=(key,label)=>`<th class="sortable ${k===key?"on":""}" onclick="LISTA.sort='${key}';renderLista()">${label}${k===key?" ↓":""}</th>`;
+  const wa=p=>p?`<a href="https://wa.me/55${String(p).replace(/\D/g,"").replace(/^55/,"")}" target="_blank" rel="noopener">${esc(p)}</a>`:'<span class="muted">—</span>';
+  const mmdd=todayISO().slice(5), soon=r=>{ if(!r.bday) return false; const d=(new Date("2027-"+r.bday.slice(5))-new Date("2027-"+mmdd))/864e5; return d>=0&&d<=7; };
+  box.innerHTML=`
+  <div class="kpis">
+    <div class="kpic hl"><div class="k">Alunos</div><div class="v">${all.length}</div><div class="d">${DB.students.length} turma(s)/horário(s)</div></div>
+    <div class="kpic"><div class="k">Por nível</div><div class="v" style="font-size:18px">${lv.map(l=>`${l} ${all.filter(r=>r.level===l).length}`).join(" · ")||"—"}</div><div class="d">alunos ativos</div></div>
+    <div class="kpic"><div class="k">Aniversários (7 dias)</div><div class="v">${all.filter(soon).length}</div><div class="d">${all.filter(soon).map(r=>esc(r.n.split(" ")[0])).join(", ")||"nenhum"}</div></div>
+  </div>
+  <div class="toolbar" style="margin:4px 0 12px">
+    <input placeholder="Buscar por nome, turma ou WhatsApp…" value="${esc(LISTA.q)}" oninput="LISTA.q=this.value;clearTimeout(window.__lsq);window.__lsq=setTimeout(()=>{renderLista();const i=document.querySelector('#lista input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" style="flex:1;min-width:200px">
+    <select onchange="LISTA.level=this.value;renderLista()" style="width:auto"><option value="">Todos os níveis</option>${lv.map(l=>`<option ${LISTA.level===l?"selected":""}>${l}</option>`).join("")}</select>
+    <select onchange="LISTA.day=this.value;renderLista()" style="width:auto"><option value="">Todos os dias</option>${DAY_ORDER.map(d=>`<option ${LISTA.day===d?"selected":""}>${d}</option>`).join("")}</select>
+  </div>
+  <div class="card tablewrap"><table class="table lista-table"><thead><tr>
+    ${th("name","Aluno")}${th("level","Nível")}${th("day","Dia e horário")}<th>WhatsApp</th>${th("bday","Aniversário")}<th>Próxima aula</th>
+  </tr></thead><tbody>
+    ${rows.map(r=>`<tr>
+      <td><b>${esc(r.n)}</b>${r.turma!==r.n?`<div class="muted small">${esc(r.turma)}</div>`:""}</td>
+      <td>${r.level?badge(r.level):""}</td>
+      <td class="small">${esc(r.day)}${r.time?`<div class="muted">${esc(r.time)}</div>`:""}</td>
+      <td class="small">${wa(r.phone)}</td>
+      <td class="small">${r.bday?esc(dateBR(r.bday).slice(0,5))+(soon(r)?" 🎂":""):'<span class="muted">—</span>'}</td>
+      <td class="small">${r.next?esc(r.next):'<span class="muted">—</span>'}</td>
+    </tr>`).join("")||`<tr><td colspan="6" class="muted">Nenhum aluno encontrado.</td></tr>`}
+  </tbody></table></div>
+  <div class="muted small" style="margin-top:8px">${rows.length} aluno(s) · a Denise mantém os cadastros atualizados.</div>`;
 }
 
 /* ================= Projetos 2027 ================= */

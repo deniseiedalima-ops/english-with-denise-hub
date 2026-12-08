@@ -267,8 +267,10 @@ async function ping() {
 }
 
 /* ---------- Acesso da equipe (Liayna): vê e edita só diários, cronogramas, pendências e Culture Club ---------- */
-const TEAM_READ = ["students", "inactiveStudents", "records", "schedules", "lessons", "customLessons", "a1OrderVersion", "pendencias", "cultureClub", "meetingNotes", "teamName", "saldoCfg"];
-const TEAM_WRITE = ["records", "schedules", "pendencias", "cultureClub", "meetingNotes"];
+const TEAM_READ = ["students", "inactiveStudents", "records", "schedules", "lessons", "customLessons", "a1OrderVersion", "pendencias", "cultureClub", "meetingNotes", "teamName", "saldoCfg", "teamCover", "teamNote", "teamRate", "seasonal", "seasonalV1", "persV1"];
+const TEAM_WRITE = ["records", "schedules", "cultureClub", "meetingNotes"];
+// Pendências: a equipe só vê e só mexe nas pendências dela (owner "liayna"); as da Denise ficam intactas.
+const isTeamPend = (p) => p && p.owner === "liayna";
 const MONEY = ["fee", "payMethod", "dueDay", "discount"];
 function cleanSlot(st) {
   const o = { ...st };
@@ -280,6 +282,7 @@ function teamView(data) {
   if (!data) return data;
   const out = { updatedAt: data.updatedAt, _kts: data._kts || {} };
   TEAM_READ.forEach((k) => { if (data[k] !== undefined) out[k] = data[k]; });
+  out.pendencias = (data.pendencias || []).filter(isTeamPend);
   out.students = (data.students || []).map(cleanSlot);
   out.inactiveStudents = (data.inactiveStudents || []).map(cleanSlot);
   return out;
@@ -288,6 +291,12 @@ const slotKey = (s) => `${s.name}|${s.day}|${s.time}`;
 function mergeTeam(full, inc) {
   const out = { ...(full || {}) }; out._kts = { ...(out._kts || {}) };
   TEAM_WRITE.forEach((k) => { if (inc[k] !== undefined) { out[k] = inc[k]; out._kts[k] = (inc._kts || {})[k] || Date.now(); } });
+  if (inc.pendencias !== undefined) {
+    const deDenise = (out.pendencias || []).filter((p) => !isTeamPend(p));
+    const daEquipe = (inc.pendencias || []).map((p) => ({ ...p, owner: "liayna" }));
+    out.pendencias = deDenise.concat(daEquipe);
+    out._kts.pendencias = (inc._kts || {}).pendencias || Date.now();
+  }
   ["students", "inactiveStudents"].forEach((list) => {
     const map = new Map((out[list] || []).map((s) => [slotKey(s), s]));
     (inc[list] || []).forEach((s) => {
