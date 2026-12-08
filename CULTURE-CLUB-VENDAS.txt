@@ -1,0 +1,80 @@
+CULTURE CLUB — VENDA AUTOMÁTICA (página /clube)
+================================================
+
+Como funciona
+-------------
+1. O aluno abre  seu-studio.vercel.app/clube , escolhe sessão avulsa, combo do mês ou trimestral,
+   preenche os dados e paga por Pix ou cartão (página de pagamento do ASAAS).
+2. Assim que o pagamento é aprovado, o ASAAS avisa o Studio: a inscrição vira "Pago" no Notion
+   e o aluno recebe NA HORA um e-mail com o link do Meet.
+3. O link chega de novo 1h antes, 10 min antes e na hora de cada sessão.
+4. As vendas de cada sessão fecham sozinhas 1h antes do início.
+
+Preços (em api/_clube.js → PRODUTOS)
+-------------------------------------
+Sessão avulsa R$ 20 (aluno EWD com cupom: R$ 15)
+Combo do mês R$ 60 (aluno EWD com cupom: R$ 30)
+Trimestral R$ 150
+O link do Meet NUNCA aparece na página: só vai por e-mail para quem pagou.
+
+PASSO 1 — Variáveis na Vercel (Settings → Environment Variables)
+----------------------------------------------------------------
+  ASAAS_API_KEY         chave de API do ASAAS (Integrações → Chave de API). Comece com a do sandbox para testar.
+  ASAAS_BASE_URL        só para teste: https://api-sandbox.asaas.com/v3  (apague depois para usar a conta real)
+  ASAAS_WEBHOOK_TOKEN   uma senha que você inventa (ex.: 30 letras e números). Use a mesma no PASSO 2.
+  SMTP_USER             seu e-mail que vai enviar (ex.: denise@englishwithdenise.com.br)
+  SMTP_PASS             "senha de app" do Google (PASSO 3) — NÃO é a sua senha normal
+  CRON_SECRET           outra senha inventada, para os lembretes (PASSO 4)
+  EWD_CUPOM             o cupom dos alunos EWD (ex.: ALUNOEWD2027)
+  ASAAS_SUCCESS_URL     opcional: https://seu-studio.vercel.app/clube?ok=1 (o domínio precisa estar cadastrado
+                        no ASAAS em Minha conta → Informações; se der erro, apague esta variável)
+Depois de salvar: Deployments → ••• → Redeploy.
+
+PASSO 2 — Webhook no ASAAS
+--------------------------
+ASAAS → Integrações → Webhooks → Novo webhook:
+  URL:            https://seu-studio.vercel.app/api/asaas-webhook
+  Token:          o mesmo valor de ASAAS_WEBHOOK_TOKEN
+  Fila:           sequencial
+  Eventos:        Cobranças → PAYMENT_CONFIRMED, PAYMENT_RECEIVED, PAYMENT_REFUNDED, PAYMENT_DELETED
+
+PASSO 3 — Senha de app do Google (para enviar os e-mails)
+---------------------------------------------------------
+Na conta que vai enviar: myaccount.google.com → Segurança → ative a Verificação em duas etapas
+→ "Senhas de app" → crie uma chamada "EWD Studio" → copie os 16 caracteres para SMTP_PASS.
+(Funciona com o Gmail atual e depois com o Google Workspace: é só trocar SMTP_USER e SMTP_PASS.)
+
+PASSO 4 — Lembretes a cada 5 minutos (grátis)
+---------------------------------------------
+O plano gratuito da Vercel só roda tarefas agendadas 1 vez por dia, então use o cron-job.org (gratuito):
+  Crie uma conta → Create cronjob
+  URL:       https://seu-studio.vercel.app/api/clube-lembretes?chave=SEU_CRON_SECRET
+  Schedule:  every 5 minutes
+  Salvar.
+
+PASSO 5 — Cadastrar as sessões no Notion
+----------------------------------------
+Abra /clube uma vez: o Studio cria sozinho, dentro de "EWD Studio — Dashboard (Base de Dados)", as bases
+"Culture Club — Sessões" e "Culture Club — Inscrições".
+Em "Culture Club — Sessões", uma linha por sessão:
+  Sessão        nome livre (ex.: Paddington 2 · parte 1)
+  ID            código curto e único (ex.: MAR-1, MAR-2, MAR-3, MAR-4)
+  Início        data COM horário (ative "Incluir horário" no Notion)
+  Conteúdo      Paddington 2
+  Parte         1
+  Link do Meet  o link fixo do Culture Club
+  Conduz        Liayna ou Denise
+  Ativa         ✓ (desmarque para esconder da venda)
+
+Aluno EWD com o conteúdo grátis do mês: crie a linha você mesma em "Culture Club — Inscrições"
+(Produto: EWD grátis · Status: Pago · Sessões: MAR-1, MAR-2). Ele recebe os lembretes igual aos outros.
+
+PASSO 6 — Testar antes de abrir
+-------------------------------
+Com a chave do SANDBOX do ASAAS: compre uma sessão em /clube, pague no ambiente de teste
+e confira: Status "Pago" no Notion + e-mail de confirmação. Depois troque para a chave real
+e apague ASAAS_BASE_URL.
+
+PASSO 7 — Divulgar
+------------------
+Na aba 🌐 Página de links do Studio, adicione um botão "Culture Club" apontando para /clube.

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Culture Club · English with Denise</title>
+<meta name="description" content="Culture Club do English with Denise: filmes, séries, documentários e desenhos em inglês, ao vivo pelo Google Meet, sem pressão para falar.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--card:#fffefa;--ink:#2f2a3a;--muted:#857d8f;--line:#ece5df;--accent:#7a5fa6;--lil:#B19CD9;--org:#e8821e;--soft:#f0eaf7;--softo:#fdf1e6;--shadow:0 14px 40px rgba(60,42,80,.09)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:"Fraunces",Georgia,serif;letter-spacing:-.02em;margin:0;line-height:1.08}
+a{color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+.hero{background:var(--lil);color:#1d1726;padding:44px 0 38px;position:relative;overflow:hidden}
+.hero .wrap{position:relative;z-index:1}
+.kicker{font-weight:800;font-size:14px;display:flex;align-items:center;gap:8px}
+.hero h1{font-size:clamp(38px,7vw,64px);margin:12px 0 10px}
+.hero p{font-size:18px;max-width:560px;margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.facts span{background:#fff;border-radius:99px;padding:7px 14px;font-weight:700;font-size:14px}
+.reel{position:absolute;right:-40px;top:20px;width:340px;height:340px;opacity:.95}
+@media(max-width:760px){.reel{display:none}}
+.ok{background:#e5f4e4;border:1px solid #bfe3bd;border-radius:16px;padding:14px 18px;margin:22px 0 0;font-weight:700}
+section{margin-top:40px}
+h2{font-size:clamp(26px,3.6vw,34px);margin-bottom:6px}
+.sub{color:var(--muted);margin:0 0 16px}
+.prods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:12px}
+.prod{position:relative;display:block;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px 18px 16px;transition:border-color .15s,box-shadow .15s}
+.prod input{position:absolute;opacity:0;pointer-events:none}
+.prod:has(input:checked){border-color:var(--accent);box-shadow:var(--shadow)}
+.prod:has(input:focus-visible){outline:3px solid var(--org);outline-offset:2px}
+.prod b{display:block;font-size:17px}
+.prod .pr{font:800 30px/1.1 "Fraunces",serif;margin:8px 0 2px;white-space:nowrap}
+.prod .pr s{font:600 16px "Nunito";color:var(--muted)}
+.prod small{color:var(--muted);font-size:14px}
+.months{display:grid;gap:18px}
+.mh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.mh h3{font-size:22px;text-transform:capitalize}
+.pick{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;background:var(--soft);padding:8px 14px;border-radius:99px;cursor:pointer}
+.pick input{width:18px;height:18px;accent-color:var(--accent)}
+.sess{display:grid;gap:8px}
+.ses{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.ses.off{opacity:.5}
+.ses .dt{text-align:center;background:var(--softo);border-radius:12px;padding:6px 10px;min-width:74px}
+.ses .dt b{display:block;font-size:18px;white-space:nowrap}
+.ses .dt span{font-size:12px;color:#7a5530;text-transform:capitalize}
+.ses .ct b{display:block}
+.ses .ct span{font-size:14px;color:var(--muted)}
+.ses label{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.ses input{width:20px;height:20px;accent-color:var(--org)}
+.empty{background:var(--soft);border-radius:16px;padding:18px;font-weight:600}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+form .full{grid-column:1/-1}
+label.f{display:grid;gap:4px;font-weight:700;font-size:14px}
+label.f small{font-weight:400;color:var(--muted)}
+input[type=text],input[type=email],input[type=tel]{font:16px "Nunito",sans-serif;padding:12px 14px;border:1px solid #d9cfe3;border-radius:12px;background:#fff;color:var(--ink);width:100%}
+input:focus-visible{outline:3px solid var(--lil);outline-offset:1px}
+.pays{display:flex;flex-wrap:wrap;gap:10px}
+.pays label{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:2px solid var(--line);border-radius:14px;font-weight:700;cursor:pointer}
+.pays label:has(input:checked){border-color:var(--accent);background:var(--soft)}
+.pays input{accent-color:var(--accent)}
+.sum{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:#1d1726;color:#fff;border-radius:18px;padding:16px 18px;margin-top:4px}
+.sum .tot{font:800 28px "Fraunces",serif;white-space:nowrap}
+.sum .what{font-size:14px;color:#d9cfe3}
+.btn{font:800 16px "Nunito",sans-serif;min-height:48px;padding:12px 22px;border:0;border-radius:14px;background:var(--org);color:#1d1726;cursor:pointer}
+.btn[disabled]{opacity:.6;cursor:wait}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.err{grid-column:1/-1;color:#b42318;font-weight:700;min-height:1.2em}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));gap:10px}
+.how div{background:var(--soft);border-radius:16px;padding:14px 16px}
+.how b{display:block;font-family:"Fraunces",serif;font-size:18px;margin-bottom:2px}
+footer{margin:48px 0 30px;color:var(--muted);font-size:14px;text-align:center}
+@media(max-width:560px){form{grid-template-columns:minmax(0,1fr)}.ses{grid-template-columns:auto minmax(0,1fr)}.ses label{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <svg class="reel" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="#1d1726"/><circle cx="100" cy="100" r="16" fill="#B19CD9"/><g fill="#B19CD9"><circle cx="100" cy="50" r="20"/><circle cx="143" cy="75" r="20"/><circle cx="143" cy="125" r="20"/><circle cx="100" cy="150" r="20"/><circle cx="57" cy="125" r="20"/><circle cx="57" cy="75" r="20"/></g><path d="M100 12l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z" fill="#e8821e"/></svg>
+  <div class="wrap">
+    <div class="kicker"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#e8821e" d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6l-6.4 3.5L7 14l-5.3-5 7.2-.9z"/></svg>English with Denise</div>
+    <h1>Culture Club</h1>
+    <p>Filmes, séries, documentários e desenhos em inglês, ao vivo pelo Google Meet. A professora passa na tela e você só escuta, sem pressão para falar e sem precisar de streaming.</p>
+    <div class="facts"><span>Sessões de até 1h</span><span>4 sessões por mês</span><span>Online</span><span>Prêmio de frequência por semestre</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="okMsg" class="ok" hidden>Pagamento recebido! O link do Meet já está a caminho do seu e-mail. Confira também a caixa de spam.</div>
+
+  <section>
+    <h2>1. Escolha como quer participar</h2>
+    <p class="sub">Aluno do English with Denise tem preço especial com o cupom de aluno.</p>
+    <div class="prods" id="prods"></div>
+  </section>
+
+  <section>
+    <h2>2. Programação</h2>
+    <p class="sub" id="progSub">Carregando as próximas sessões…</p>
+    <div class="months" id="months"></div>
+  </section>
+
+  <section>
+    <h2>3. Seus dados</h2>
+    <p class="sub">O link do Meet chega no seu e-mail assim que o pagamento for confirmado.</p>
+    <form id="form" novalidate>
+      <label class="f full">Nome completo<input type="text" id="nome" autocomplete="name" required></label>
+      <label class="f">E-mail<input type="email" id="email" autocomplete="email" required></label>
+      <label class="f">WhatsApp com DDD<input type="tel" id="whats" autocomplete="tel" inputmode="tel" required></label>
+      <label class="f">CPF<small>exigido pelo sistema de pagamento</small><input type="text" id="cpf" inputmode="numeric" required></label>
+      <label class="f">Cupom de aluno EWD<small>opcional</small><input type="text" id="cupom" autocomplete="off"></label>
+      <div class="full"><div class="f" style="font-weight:700;font-size:14px;margin-bottom:6px">Forma de pagamento</div>
+        <div class="pays"><label><input type="radio" name="forma" value="PIX" checked> Pix</label><label><input type="radio" name="forma" value="CREDIT_CARD"> Cartão de crédito</label></div>
+      </div>
+      <div class="sum"><div><div class="what" id="what">Escolha uma opção e uma sessão</div><div class="tot" id="tot">R$ 0</div></div><button class="btn" id="buy" type="submit">Ir para o pagamento</button></div>
+      <p class="err" id="err" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section>
+    <h2>Como funciona</h2>
+    <div class="how">
+      <div><b>Pagou, garantiu</b>Assim que o Pix ou o cartão for aprovado, o link chega no seu e-mail.</div>
+      <div><b>Lembretes</b>O link chega de novo 1h antes, 10 minutos antes e na hora da sessão.</div>
+      <div><b>Até 1h antes</b>As vendas de cada sessão fecham 1 hora antes do início.</div>
+      <div><b>Sempre acontece</b>Se você comprou, a sessão acontece, mesmo que seja só você.</div>
+    </div>
+  </section>
+  <footer>English with Denise · Culture Club</footer>
+</main>
+
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const brl = (v) => "R$ " + Number(v).toLocaleString("pt-BR", { minimumFractionDigits: v % 1 ? 2 : 0 });
+  let DATA = null, produto = "avulso", sessao = "", mes = "";
+
+  if (new URLSearchParams(location.search).get("ok")) $("okMsg").hidden = false;
+
+  function cupomOn() { return $("cupom").value.trim().length > 0; }
+  function preco(p) { const d = DATA.produtos[p]; return cupomOn() && d.ewd ? d.ewd : d.preco; }
+
+  function renderProds() {
+    const info = { avulso: "Escolha 1 sessão da programação", mes: "Todas as sessões do mês escolhido", trimestral: "Todas as sessões de 3 meses seguidos" };
+    $("prods").innerHTML = Object.entries(DATA.produtos).map(([k, d]) =>
+      '<label class="prod"><input type="radio" name="prod" value="' + k + '"' + (k === produto ? " checked" : "") + '><b>' + esc(d.nome.split(" (")[0]) + '</b>' +
+      '<div class="pr">' + (cupomOn() && d.ewd ? "<s>" + brl(d.preco) + "</s> " + brl(d.ewd) : brl(d.preco)) + '</div><small>' + info[k] + (d.ewd ? " · aluno EWD: " + brl(d.ewd) : "") + '</small></label>').join("");
+  }
+
+  function renderMonths() {
+    const ms = DATA.meses;
+    if (!ms.length) { $("progSub").textContent = ""; $("months").innerHTML = '<div class="empty">A programação do próximo mês sai no dia 15. Volte em breve!</div>'; return; }
+    $("progSub").textContent = produto === "avulso" ? "Marque a sessão que você quer." : "Escolha o mês do seu combo.";
+    $("months").innerHTML = ms.map((m) =>
+      '<div><div class="mh"><h3>' + esc(m.nome) + '</h3>' +
+      (produto !== "avulso" ? (m.comboAberto ? '<label class="pick"><input type="radio" name="mes" value="' + esc(m.mes) + '"' + (mes === m.mes ? " checked" : "") + '> ' + (produto === "mes" ? "Quero este mês" : "Começar neste mês") + '</label>' : '<span class="sub" style="margin:0">Combo fechado: compre sessões avulsas</span>') : "") +
+      '</div><div class="sess">' + m.sessoes.map((s) =>
+        '<div class="ses' + (s.aberta ? "" : " off") + '"><div class="dt"><b>' + esc(s.hora) + '</b><span>' + esc(s.data) + '</span></div>' +
+        '<div class="ct"><b>' + esc(s.conteudo) + (s.parte ? " · parte " + esc(s.parte) : "") + '</b><span>' + (s.conduz ? "com a prof. " + esc(s.conduz) : "Culture Club") + '</span></div>' +
+        (produto === "avulso" ? (s.aberta ? '<label><input type="radio" name="ses" value="' + esc(s.id) + '"' + (sessao === s.id ? " checked" : "") + '> Escolher</label>' : '<label>Vendas fechadas</label>') : "") +
+        '</div>').join("") + '</div></div>').join("");
+  }
+
+  function renderSum() {
+    if (!DATA) return;
+    const v = preco(produto);
+    let what = DATA.produtos[produto].nome;
+    if (produto === "avulso" && !sessao) what = "Escolha uma sessão na programação";
+    if (produto !== "avulso" && !mes) what = "Escolha o mês na programação";
+    $("what").textContent = what;
+    $("tot").textContent = brl(v);
+  }
+
+  function renderAll() { renderProds(); renderMonths(); renderSum(); }
+
+  document.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.name === "prod") { produto = t.value; sessao = ""; mes = ""; renderMonths(); renderSum(); }
+    if (t.name === "ses") { sessao = t.value; renderSum(); }
+    if (t.name === "mes") { mes = t.value; renderSum(); }
+  });
+  $("cupom").addEventListener("input", () => { renderProds(); renderSum(); });
+
+  $("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("err").textContent = "";
+    if (produto === "avulso" && !sessao) return $("err").textContent = "Escolha uma sessão na programação.";
+    if (produto !== "avulso" && !mes) return $("err").textContent = "Escolha o mês na programação.";
+    const btn = $("buy"); btn.disabled = true; btn.textContent = "Gerando pagamento…";
+    try {
+      const r = await fetch("/api/clube", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+        action: "comprar", produto, sessaoId: sessao, mes,
+        nome: $("nome").value, email: $("email").value, whatsapp: $("whats").value, cpf: $("cpf").value, cupom: $("cupom").value,
+        forma: (document.querySelector('input[name="forma"]:checked') || {}).value,
+      }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.pagarEm) throw new Error(d.error || "Não deu para gerar o pagamento agora.");
+      location.href = d.pagarEm;
+    } catch (err) {
+      $("err").textContent = err.message;
+      btn.disabled = false; btn.textContent = "Ir para o pagamento";
+    }
+  });
+
+  fetch("/api/clube", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "sessoes" }) })
+    .then((r) => r.json()).then((d) => { if (!d.meses) throw new Error(d.error); DATA = d; renderAll(); })
+    .catch(() => { $("progSub").textContent = "Não deu para carregar a programação agora. Tente de novo em instantes."; });
+}
+</script>
+</body>
+</html>
