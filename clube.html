@@ -40,7 +40,7 @@ h2{font-size:clamp(26px,3.6vw,34px);margin-bottom:6px}
 .prod small{color:var(--muted);font-size:14px}
 .months{display:grid;gap:18px}
 .mh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.mh h3{font-size:22px;text-transform:capitalize}
+.mh h3{font-size:22px}
 .pick{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;background:var(--soft);padding:8px 14px;border-radius:99px;cursor:pointer}
 .pick input{width:18px;height:18px;accent-color:var(--accent)}
 .sess{display:grid;gap:8px}
@@ -48,7 +48,7 @@ h2{font-size:clamp(26px,3.6vw,34px);margin-bottom:6px}
 .ses.off{opacity:.5}
 .ses .dt{text-align:center;background:var(--softo);border-radius:12px;padding:6px 10px;min-width:74px}
 .ses .dt b{display:block;font-size:18px;white-space:nowrap}
-.ses .dt span{font-size:12px;color:#7a5530;text-transform:capitalize}
+.ses .dt span{font-size:12px;color:#7a5530}
 .ses .ct b{display:block}
 .ses .ct span{font-size:14px;color:var(--muted)}
 .ses label{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
@@ -158,7 +158,7 @@ footer{margin:48px 0 30px;color:var(--muted);font-size:14px;text-align:center}
     if (!ms.length) { $("progSub").textContent = ""; $("months").innerHTML = '<div class="empty">A programação do próximo mês sai no dia 15. Volte em breve!</div>'; return; }
     $("progSub").textContent = produto === "avulso" ? "Marque a sessão que você quer." : "Escolha o mês do seu combo.";
     $("months").innerHTML = ms.map((m) =>
-      '<div><div class="mh"><h3>' + esc(m.nome) + '</h3>' +
+      '<div><div class="mh"><h3>' + esc(m.nome.charAt(0).toUpperCase() + m.nome.slice(1)) + '</h3>' +
       (produto !== "avulso" ? (m.comboAberto ? '<label class="pick"><input type="radio" name="mes" value="' + esc(m.mes) + '"' + (mes === m.mes ? " checked" : "") + '> ' + (produto === "mes" ? "Quero este mês" : "Começar neste mês") + '</label>' : '<span class="sub" style="margin:0">Combo fechado: compre sessões avulsas</span>') : "") +
       '</div><div class="sess">' + m.sessoes.map((s) =>
         '<div class="ses' + (s.aberta ? "" : " off") + '"><div class="dt"><b>' + esc(s.hora) + '</b><span>' + esc(s.data) + '</span></div>' +
