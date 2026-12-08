@@ -4903,6 +4903,28 @@ function ccStats(m){
   ccData().members.forEach(mb=>{ const att=ss.map(s=>(s.att||{})[mb.id]).filter(Boolean); out[mb.id]={p:att.filter(a=>a==="P").length,f:att.filter(a=>a==="F").length,mid:att.filter(a=>a==="M").length}; });
   return out;
 }
+/* ---------- Culture Club: cupons dos alunos EWD (G = sessões grátis do mês · D = desconto) ---------- */
+function cupRand(n){ const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let o=""; const r=crypto.getRandomValues(new Uint32Array(n)); for(let i=0;i<n;i++) o+=a[r[i]%a.length]; return o; }
+function cupSlug(nome){ return (normName(nome).split(" ")[0]||"ALUNO").replace(/[^a-z0-9]/g,"").toUpperCase().slice(0,10)||"ALUNO"; }
+function cupGerar(nome){ const b=cupSlug(nome); return {gratis:b+"-G"+cupRand(4),desconto:b+"-D"+cupRand(4),ativo:true}; }
+function cupGerarTodos(){ DB.ccCupons=DB.ccCupons||{}; let n=0; allMemberNames().filter(x=>x.active).forEach(x=>{ if(!DB.ccCupons[x.n]){ DB.ccCupons[x.n]=cupGerar(x.n); n++; } }); save(); renderCulture(); alert(n?`${n} aluno(s) ganharam cupons.`:"Todos os alunos ativos já têm cupons."); }
+function cupNovo(nome){ if(!confirm(`Gerar cupons novos para ${nome}? Os antigos param de funcionar.`)) return; DB.ccCupons=DB.ccCupons||{}; DB.ccCupons[nome]=cupGerar(nome); save(); renderCulture(); }
+function cupAtivo(nome,v){ const c=(DB.ccCupons||{})[nome]; if(!c) return; c.ativo=v; save(); renderCulture(); }
+function cupMsg(nome){ const c=(DB.ccCupons||{})[nome]; if(!c) return; const t=`Oi, ${nome.split(" ")[0]}! 🎬 Seus cupons do Culture Club:\n\n🎟️ ${c.gratis}: use para garantir suas 2 sessões grátis do mês.\n🎟️ ${c.desconto}: use nas próximas sessões, que saem por R$ 15.\n\nÉ só escolher a sessão na página do Culture Club, preencher seus dados e colocar o cupom no final.`; navigator.clipboard.writeText(t).then(()=>alert("Mensagem copiada!")).catch(()=>prompt("Copie a mensagem:",t)); }
+function cupCard(){
+  if(isTeam()) return "";
+  const cs=DB.ccCupons||{}, alunos=allMemberNames().filter(x=>x.active), falta=alunos.filter(x=>!cs[x.n]).length;
+  return `<div class="card span12"><h3>🎟️ Cupons dos alunos EWD</h3>
+    <div class="muted small" style="margin:-4px 0 10px">Cada aluno tem 2 cupons pessoais. <b>G</b>: até 2 sessões grátis por mês (o Studio conta sozinho). <b>D</b>: sessões seguintes por R$ 15. A página de vendas não mostra nenhum desconto: o aluno coloca o cupom no final.</div>
+    <div class="toolbar" style="gap:8px;margin-bottom:10px"><button class="btn primary small" onclick="cupGerarTodos()">Gerar cupons ${falta?`(${falta} aluno(s) sem cupom)`:"para alunos novos"}</button></div>
+    <div class="tablewrap"><table class="table"><thead><tr><th>Aluno</th><th>Grátis (2/mês)</th><th>Desconto (R$ 15)</th><th></th></tr></thead><tbody>
+    ${alunos.map(x=>{ const c=cs[x.n]; return `<tr style="${c&&c.ativo===false?"opacity:.5":""}"><td><b>${esc(x.n)}</b></td>
+      <td>${c?`<code>${esc(c.gratis)}</code>`:`<span class="muted small">—</span>`}</td><td>${c?`<code>${esc(c.desconto)}</code>`:`<span class="muted small">—</span>`}</td>
+      <td style="white-space:nowrap">${c?`<button class="btn small" onclick='cupMsg(${JSON.stringify(x.n)})'>📋 Mensagem</button> <button class="btn small" onclick='cupAtivo(${JSON.stringify(x.n)},${c.ativo===false})'>${c.ativo===false?"Reativar":"Pausar"}</button> <button class="btn small" title="Gerar códigos novos" onclick='cupNovo(${JSON.stringify(x.n)})'>↻</button>`:""}</td></tr>`; }).join("")||`<tr><td colspan="4" class="muted">Nenhum aluno ativo.</td></tr>`}
+    </tbody></table></div>
+    <div class="muted small" style="margin-top:6px">Quem usou cada cupom fica na base “Culture Club — Inscrições” do Notion (coluna Cupom).</div>
+  </div>`;
+}
 function renderCulture(){
   const box=document.getElementById("culture"); if(!box||!box.classList.contains("active")) return;
   const c=ccData(); if(!CC_UI.month||CC_UI.month<c.start) CC_UI.month=monthISO()<c.start?c.start:monthISO(); const m=CC_UI.month; ccEnsureMonth(m);
@@ -4960,6 +4982,7 @@ function renderCulture(){
       </tbody></table></div>
       <div class="muted small" style="margin-top:6px">Alunos EWD têm 2 sessões grátis por mês; acima disso aparece como sessão extra.</div>
     </div>
+    ${cupCard()}
   </div>`;
 }
 function renderPendencias(){

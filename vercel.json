@@ -17,6 +17,15 @@
     },
     "api/report.js": {
       "maxDuration": 30
+    },
+    "api/clube.js": {
+      "maxDuration": 30
+    },
+    "api/asaas-webhook.js": {
+      "maxDuration": 30
+    },
+    "api/clube-lembretes.js": {
+      "maxDuration": 60
     }
   },
   "cleanUrls": true,
