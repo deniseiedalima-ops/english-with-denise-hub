@@ -831,6 +831,12 @@ function applyCurriculum(data){
     extra.forEach((l,i)=>l.code=String(B2.length+i+1));
     data.b2Version="2026-12-08-b2-2027";
   }
+  // Links de aulas prontas (Claude Docs)
+  if(data.lessonLinksVersion !== "2026-12-08-chores"){
+    const L=(data.lessons||[]).find(l=>l.level==="A2"&&/household chores/i.test(l.title||""));
+    if(L&&!L.link){ L.link="https://claude.ai/artifact/Ei7rfTvgVqk6Su1px2Kn71"; L.status=L.status||"✅ Pronta"; }
+    data.lessonLinksVersion="2026-12-08-chores";
+  }
   // Atualização pontual do nível da dupla; a versão impede sobrescrever futuras edições manuais.
   if(data.studentLevelVersion !== "2026-11-06-pedro-isabella-a2"){
     const dupla = (data.students||[]).find(s=>s.name === "Pedro Henrique + Isabella Rissi" && s.day === "Sexta" && s.time === "14:00–15:00");
