@@ -22,18 +22,7 @@ module.exports = async (req, res) => {
 
     if (ev === "PAYMENT_CONFIRMED" || ev === "PAYMENT_RECEIVED") {
       if (insc.status === "Pago") return L.send(res, 200, { ok: true, already: true });
-      const agora = new Date();
-      const sessoes = (await C.lerSessoes({ desde: new Date(agora.getTime() - 3 * 3600000) }))
-        .filter((s) => C.inscricaoCobre(insc, s) && s.inicio.getTime() + 60 * 60000 > agora.getTime());
-      if (insc.email) {
-        await C.enviarEmail({
-          para: insc.email,
-          assunto: "Sua vaga no Culture Club está garantida 🎬",
-          nome: (insc.nome || "").split(" ")[0] || "tudo bem",
-          frase: "Pagamento confirmado, sua vaga está garantida! Aqui estão suas sessões e o link para entrar.",
-          sessoes,
-        });
-      }
+      await C.enviarConfirmacao(insc);
       await L.notion(`/pages/${ref}`, "PATCH", { properties: { "Status": L.select("Pago") } });
       return L.send(res, 200, { ok: true });
     }

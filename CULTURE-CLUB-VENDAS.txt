@@ -12,10 +12,19 @@ Como funciona
 
 Preços (em api/_clube.js → PRODUTOS)
 -------------------------------------
-Sessão avulsa R$ 20 (aluno EWD com cupom: R$ 15)
-Combo do mês R$ 60 (aluno EWD com cupom: R$ 30)
-Trimestral R$ 150
-O link do Meet NUNCA aparece na página: só vai por e-mail para quem pagou.
+Sessão avulsa R$ 20 · Combo do mês R$ 60 · Trimestral R$ 150
+A página NÃO mostra desconto para alunos: o aluno preenche tudo e coloca o cupom dele no final.
+O link do Meet NUNCA aparece na página: só vai por e-mail para quem garantiu a vaga.
+
+Cupons dos alunos EWD (Studio → Culture Club → Cupons dos alunos EWD)
+--------------------------------------------------------------------
+Cada aluno tem 2 cupons pessoais:
+  ...-G....  sessões grátis: até 2 sessões avulsas por mês. Não passa pelo ASAAS: a vaga é garantida na hora
+             e o Studio conta sozinho (na 3ª vez no mesmo mês, avisa que acabaram as grátis).
+  ...-D....  desconto: sessões avulsas seguintes por R$ 15 (pagas no ASAAS).
+Clique em "Gerar cupons" e depois em "📋 Mensagem" para copiar o texto e mandar para cada aluno.
+"Pausar" desliga os cupons de quem saiu; "↻" troca os códigos (os antigos param de funcionar).
+Quem usou cada cupom aparece na coluna "Cupom" da base "Culture Club — Inscrições".
 
 PASSO 1 — Variáveis na Vercel (Settings → Environment Variables)
 ----------------------------------------------------------------
@@ -25,7 +34,6 @@ PASSO 1 — Variáveis na Vercel (Settings → Environment Variables)
   SMTP_USER             seu e-mail que vai enviar (ex.: denise@englishwithdenise.com.br)
   SMTP_PASS             "senha de app" do Google (PASSO 3) — NÃO é a sua senha normal
   CRON_SECRET           outra senha inventada, para os lembretes (PASSO 4)
-  EWD_CUPOM             o cupom dos alunos EWD (ex.: ALUNOEWD2027)
   ASAAS_SUCCESS_URL     opcional: https://seu-studio.vercel.app/clube?ok=1 (o domínio precisa estar cadastrado
                         no ASAAS em Minha conta → Informações; se der erro, apague esta variável)
 Depois de salvar: Deployments → ••• → Redeploy.
@@ -66,8 +74,9 @@ Em "Culture Club — Sessões", uma linha por sessão:
   Conduz        Liayna ou Denise
   Ativa         ✓ (desmarque para esconder da venda)
 
-Aluno EWD com o conteúdo grátis do mês: crie a linha você mesma em "Culture Club — Inscrições"
-(Produto: EWD grátis · Status: Pago · Sessões: MAR-1, MAR-2). Ele recebe os lembretes igual aos outros.
+Se quiser inscrever alguém sem passar pela página (cortesia), crie a linha você mesma em
+"Culture Club — Inscrições" (Produto: Cortesia · Status: Pago · Sessões: MAR-1, MAR-2).
+A pessoa recebe os lembretes igual aos outros.
 
 PASSO 6 — Testar antes de abrir
 -------------------------------

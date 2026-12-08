@@ -13,12 +13,16 @@ const LEMBRETES = [
   { tipo: "agora", min: 0, assunto: "Começou! Entra aqui no Culture Club 🍿", frase: "Começou! A sala já está aberta esperando por você." },
 ];
 
-// Preços (R$). Com o cupom de aluno EWD (variável EWD_CUPOM na Vercel) valem os preços "ewd".
+// Preços (R$). Alunos EWD têm dois cupons pessoais, criados no Studio (Culture Club → Cupons dos alunos):
+//   cupom G (grátis): até GRATIS_POR_MES sessões avulsas grátis por mês
+//   cupom D (desconto): sessão avulsa por PRECO_DESCONTO
 const PRODUTOS = {
-  avulso: { nome: "Sessão avulsa", preco: 20, ewd: 15 },
-  mes: { nome: "Combo do mês (todas as sessões do mês)", preco: 60, ewd: 30 },
-  trimestral: { nome: "Trimestral (3 meses de sessões)", preco: 150, ewd: null },
+  avulso: { nome: "Sessão avulsa", preco: 20 },
+  mes: { nome: "Combo do mês (todas as sessões do mês)", preco: 60 },
+  trimestral: { nome: "Trimestral (3 meses de sessões)", preco: 150 },
 };
+const GRATIS_POR_MES = 2;
+const PRECO_DESCONTO = 15;
 
 const DB_SESSOES = "Culture Club — Sessões";
 const DB_INSCRICOES = "Culture Club — Inscrições";
@@ -70,6 +74,7 @@ async function ensureDbs() {
         "Valor": { number: { format: "real" } },
         "Status": { select: { options: [{ name: "Aguardando pagamento", color: "yellow" }, { name: "Pago", color: "green" }, { name: "Cancelado", color: "red" }] } },
         "Aluno EWD": { checkbox: {} },
+        "Cupom": { rich_text: {} },
         "ASAAS": { rich_text: {} },
         "Lembretes": { rich_text: {} },
         "Criado em": { date: {} },
@@ -77,6 +82,11 @@ async function ensureDbs() {
     });
     inscricoes = db.id;
   }
+  // bases criadas por uma versão anterior: garante a coluna "Cupom"
+  try {
+    const info = await L.notion(`/databases/${inscricoes}`);
+    if (!info.properties || !info.properties["Cupom"]) await L.notion(`/databases/${inscricoes}`, "PATCH", { properties: { "Cupom": { rich_text: {} } } });
+  } catch (e) { /* segue sem travar a venda */ }
   cacheIds = { sessoes, inscricoes };
   return cacheIds;
 }
@@ -158,6 +168,34 @@ async function lerInscricoesPagas() {
   return out;
 }
 
+// ---------- cupons dos alunos (guardados no Studio) ----------
+let cacheCupons = { at: 0, map: null };
+async function lerCupons() {
+  if (cacheCupons.map && Date.now() - cacheCupons.at < 30000) return cacheCupons.map;
+  const { loadSnapshot } = require("./notion.js");
+  const { data } = await loadSnapshot();
+  const map = {};
+  Object.entries((data && data.ccCupons) || {}).forEach(([nome, c]) => {
+    if (c && c.ativo === false) return;
+    if (c && c.gratis) map[String(c.gratis).toUpperCase()] = { nome, tipo: "gratis" };
+    if (c && c.desconto) map[String(c.desconto).toUpperCase()] = { nome, tipo: "desconto" };
+  });
+  cacheCupons = { at: Date.now(), map };
+  return map;
+}
+
+async function usoGratis(codigo, mes) {
+  const { inscricoes } = await ensureDbs();
+  const r = await L.notion(`/databases/${inscricoes}/query`, "POST", {
+    filter: { and: [
+      { property: "Cupom", rich_text: { equals: codigo } },
+      { property: "Meses", rich_text: { equals: mes } },
+      { property: "Status", select: { equals: "Pago" } },
+    ] }, page_size: 100,
+  });
+  return r.results.length;
+}
+
 // ---------- e-mail (SMTP do Google Workspace com senha de app) ----------
 let transporter = null;
 function mailer() {
@@ -236,12 +274,27 @@ async function asaas(path, method = "GET", body) {
   return data;
 }
 
+async function enviarConfirmacao(insc) {
+  if (!insc.email) return;
+  const agora = new Date();
+  const sessoes = (await lerSessoes({ desde: new Date(agora.getTime() - 3 * 3600000) }))
+    .filter((s) => inscricaoCobre(insc, s) && s.inicio.getTime() + 60 * 60000 > agora.getTime());
+  await enviarEmail({
+    para: insc.email,
+    assunto: "Sua vaga no Culture Club está garantida 🎬",
+    nome: (insc.nome || "").split(" ")[0] || "tudo bem",
+    frase: "Sua vaga está garantida! Aqui estão suas sessões e o link para entrar.",
+    sessoes,
+  });
+}
+
 function hojeISO() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: FUSO, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 }
 
 module.exports = {
-  FUSO, FECHA_VENDA_MIN, JANELA_LEMBRETE_MIN, LEMBRETES, PRODUTOS,
+  FUSO, FECHA_VENDA_MIN, JANELA_LEMBRETE_MIN, LEMBRETES, PRODUTOS, GRATIS_POR_MES, PRECO_DESCONTO,
+  lerCupons, usoGratis, enviarConfirmacao,
   ensureDbs, lerSessoes, lerInscricoesPagas, parseInscricao, inscricaoCobre, plain, mesDe, fmtData, fmtHora,
   enviarEmail, asaas, hojeISO,
 };
