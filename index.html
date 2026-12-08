@@ -2174,6 +2174,14 @@ function isTeam(){ return localStorage.getItem("ewd_role")==="team"; }
 function teamName(){ return DB.teamName||"Liayna"; }
 function setRole(role){
   const was=localStorage.getItem("ewd_role"); try{ localStorage.setItem("ewd_role",role); }catch(e){}
+  if(was&&was!==role){
+    // trocou de acesso (dona ⇄ equipe) neste navegador: descarta a cópia local e recarrega do Notion,
+    // para nunca subir a versão da equipe (sem valores) por cima dos dados completos.
+    try{ localStorage.removeItem("ewd_cloud_queue"); localStorage.removeItem("ewd_sync_base_local"); localStorage.removeItem("ewd_sync_base_saved"); }catch(e){}
+    if(typeof Cloud!=="undefined") Cloud.queue=[];
+    const d=applyCurriculum(ensureGroupData(deepClone(INITIAL))); d.updatedAt=0; d._fromInitial=true;
+    DB=d; save(DB,{touch:false});
+  }
   applyRole(); if(was!==role&&role==="team") go("equipe");
 }
 function applyRole(){
