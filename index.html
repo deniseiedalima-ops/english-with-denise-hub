@@ -3764,7 +3764,8 @@ function renderFicha(){
   if(!s){ box.innerHTML=`<div class="card">Aluno não encontrado. <button class="btn small" onclick="go('students')">Voltar</button></div>`; return; }
   const members=groupMembers(s), hist=studentHistory(s.name);
   const fee=members.map(n=>memberFee(s,n)).filter(v=>v!==null);
-  const tabs=[["resumo","Resumo"],["cronograma","Cronograma"],["diario","Diário"],["aulas","Aulas"],["relatorios","Relatórios"],["financeiro","Financeiro"],["cadastro","Cadastro"]];
+  const tabs=[["resumo","Resumo"],["cronograma","Cronograma"],["diario","Diário"],["aulas","Aulas"],["relatorios","Relatórios"],["financeiro","Financeiro"],["cadastro","Cadastro"]].filter(([k])=>!isTeam()||!["financeiro","cadastro"].includes(k));
+  if(isTeam()&&["financeiro","cadastro"].includes(FICHA.tab)) FICHA.tab="resumo";
   let body="";
   if(FICHA.tab==="resumo") body=fichaResumo(s,hist);
   if(FICHA.tab==="cronograma") body=fichaCronograma(s);
@@ -3779,10 +3780,10 @@ function renderFicha(){
       <div>
         <div class="eyebrow">Ficha ${members.length>1?"da turma":"do aluno"} · ${esc(s.group||"Individual")}</div>
         <h2 class="ficha-name">${esc(s.name)}</h2>
-        <div class="chips"><span class="chip ok">🟢 Ativo</span>${badge(s.level)}<span class="chip">${esc(s.day)} · ${esc(s.time)}</span>${fee.length?`<span class="chip or">${members.length>1&&new Set(fee).size>1?fee.map(v=>fmtBRL(v)).join(" · "):fmtBRL(fee[0])}/mês${members.length>1?" por aluno":""}</span>`:""}${s.startDate?`<span class="chip">desde ${dateBR(s.startDate)}</span>`:""}</div>
+        <div class="chips"><span class="chip ok">🟢 Ativo</span>${badge(s.level)}<span class="chip">${esc(s.day)} · ${esc(s.time)}</span>${fee.length&&!isTeam()?`<span class="chip or">${members.length>1&&new Set(fee).size>1?fee.map(v=>fmtBRL(v)).join(" · "):fmtBRL(fee[0])}/mês${members.length>1?" por aluno":""}</span>`:""}${s.startDate?`<span class="chip">desde ${dateBR(s.startDate)}</span>`:""}</div>
       </div>
       <div class="toolbar">
-        <button class="btn" onclick="setFichaTab('cadastro')">✏️ Editar cadastro</button>
+        ${isTeam()?"":`<button class="btn" onclick="setFichaTab('cadastro')">✏️ Editar cadastro</button>`}
         ${s.meet?`<a class="btn" href="${esc(s.meet)}" target="_blank" rel="noopener" style="text-decoration:none">🎥 Abrir Meet</a>`:""}
         <button class="btn" onclick="setFichaTab('relatorios')">📄 Relatórios</button>
         <button class="btn primary" onclick='openRegister(${JSON.stringify(FICHA.key)})'>✍️ Registrar aula</button>
@@ -5453,6 +5454,7 @@ function listaRows(){
 const DAY_ORDER=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
 function renderLista(){
   const box=document.getElementById("lista"); if(!box||!box.classList.contains("active")) return;
+  if(isTeam()) return renderListaEquipe(box);
   const all=listaRows(), q=normName(LISTA.q);
   let rows=all.filter(r=>(LISTA.view==="todos"||(LISTA.view==="ativos")===r.act)&&(!LISTA.level||r.level===LISTA.level)&&(!LISTA.day||r.day===LISTA.day)&&(!q||normName([r.n,r.turma,r.phone,r.email,r.level].join(" ")).includes(q)));
   const k=LISTA.sort;
@@ -5491,6 +5493,45 @@ function renderLista(){
     </tr>`).join("")||`<tr><td colspan="10" class="muted">Nenhum aluno encontrado.</td></tr>`}
   </tbody></table></div>
   <div class="muted small" style="margin-top:8px">${rows.length} aluno(s) na lista · as informações vêm das fichas — editou na ficha, muda aqui na hora.</div>`;
+}
+
+/* Lista para a equipe: só contato e agenda — sem contratos, valores ou pagamentos */
+function renderListaEquipe(box){
+  const q=normName(LISTA.q), k=["name","level","day","bday"].includes(LISTA.sort)?LISTA.sort:"day";
+  const all=DB.students.flatMap(s=>groupMembers(s).filter(n=>!/^a adicionar$/i.test(n)).map(n=>{
+    const mi=(s.memberInfo||{})[n]||{}, nx=nextPlanned(s);
+    return {n,s,turma:s.name,level:s.level||"",day:s.day||"",time:s.time||"",phone:mi.phone||s.phone||"",bday:memberField(s,n,"birthday",""),next:nx?nx.title:""};
+  }));
+  const lv=[...new Set(all.map(r=>r.level).filter(Boolean))].sort();
+  let rows=all.filter(r=>(!LISTA.level||r.level===LISTA.level)&&(!LISTA.day||r.day===LISTA.day)&&(!q||normName([r.n,r.turma,r.phone,r.level].join(" ")).includes(q)));
+  rows.sort((a,b)=>k==="name"?a.n.localeCompare(b.n):k==="level"?(a.level.localeCompare(b.level)||a.n.localeCompare(b.n)):k==="bday"?((a.bday||"9999").slice(5).localeCompare((b.bday||"9999").slice(5))):(DAY_ORDER.indexOf(a.day)-DAY_ORDER.indexOf(b.day)||String(a.time).localeCompare(String(b.time))));
+  const th=(key,label)=>`<th class="sortable ${k===key?"on":""}" onclick="LISTA.sort='${key}';renderLista()">${label}${k===key?" ↓":""}</th>`;
+  const wa=p=>p?`<a href="https://wa.me/55${String(p).replace(/\D/g,"").replace(/^55/,"")}" target="_blank" rel="noopener">${esc(p)}</a>`:'<span class="muted">—</span>';
+  const mmdd=todayISO().slice(5), soon=r=>{ if(!r.bday) return false; const d=(new Date("2027-"+r.bday.slice(5))-new Date("2027-"+mmdd))/864e5; return d>=0&&d<=7; };
+  box.innerHTML=`
+  <div class="kpis">
+    <div class="kpic hl"><div class="k">Alunos</div><div class="v">${all.length}</div><div class="d">${DB.students.length} turma(s)/horário(s)</div></div>
+    <div class="kpic"><div class="k">Por nível</div><div class="v" style="font-size:18px">${lv.map(l=>`${l} ${all.filter(r=>r.level===l).length}`).join(" · ")||"—"}</div><div class="d">alunos ativos</div></div>
+    <div class="kpic"><div class="k">Aniversários (7 dias)</div><div class="v">${all.filter(soon).length}</div><div class="d">${all.filter(soon).map(r=>esc(r.n.split(" ")[0])).join(", ")||"nenhum"}</div></div>
+  </div>
+  <div class="toolbar" style="margin:4px 0 12px">
+    <input placeholder="Buscar por nome, turma ou WhatsApp…" value="${esc(LISTA.q)}" oninput="LISTA.q=this.value;clearTimeout(window.__lsq);window.__lsq=setTimeout(()=>{renderLista();const i=document.querySelector('#lista input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" style="flex:1;min-width:200px">
+    <select onchange="LISTA.level=this.value;renderLista()" style="width:auto"><option value="">Todos os níveis</option>${lv.map(l=>`<option ${LISTA.level===l?"selected":""}>${l}</option>`).join("")}</select>
+    <select onchange="LISTA.day=this.value;renderLista()" style="width:auto"><option value="">Todos os dias</option>${DAY_ORDER.map(d=>`<option ${LISTA.day===d?"selected":""}>${d}</option>`).join("")}</select>
+  </div>
+  <div class="card tablewrap"><table class="table lista-table"><thead><tr>
+    ${th("name","Aluno")}${th("level","Nível")}${th("day","Dia e horário")}<th>WhatsApp</th>${th("bday","Aniversário")}<th>Próxima aula</th>
+  </tr></thead><tbody>
+    ${rows.map(r=>`<tr>
+      <td><b>${esc(r.n)}</b>${r.turma!==r.n?`<div class="muted small">${esc(r.turma)}</div>`:""}</td>
+      <td>${r.level?badge(r.level):""}</td>
+      <td class="small">${esc(r.day)}${r.time?`<div class="muted">${esc(r.time)}</div>`:""}</td>
+      <td class="small">${wa(r.phone)}</td>
+      <td class="small">${r.bday?esc(dateBR(r.bday).slice(0,5))+(soon(r)?" 🎂":""):'<span class="muted">—</span>'}</td>
+      <td class="small">${r.next?esc(r.next):'<span class="muted">—</span>'}</td>
+    </tr>`).join("")||`<tr><td colspan="6" class="muted">Nenhum aluno encontrado.</td></tr>`}
+  </tbody></table></div>
+  <div class="muted small" style="margin-top:8px">${rows.length} aluno(s) · a Denise mantém os cadastros atualizados.</div>`;
 }
 
 /* ================= Projetos 2027 ================= */
