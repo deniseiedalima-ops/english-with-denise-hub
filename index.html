@@ -4909,8 +4909,20 @@ function renderCulture(){
       </tbody></table></div>
       <div class="muted small" style="margin-top:6px">Alunos EWD têm 2 sessões grátis por mês; acima disso aparece como sessão extra.</div>
     </div>
+    ${vendaCard()}
     ${cupCard()}
   </div>`;
+}
+function vendaCard(){
+  if(isTeam()) return "";
+  const url=location.origin+"/clube";
+  return `<div class="card span12" style="border:2px solid var(--accent,#e8821e)"><h3>🛒 Página de vendas do Culture Club</h3>
+    <div class="muted small" style="margin:-4px 0 10px">Mande este link pros alunos e pra quem é de fora. A pessoa escolhe a sessão, paga (Pix ou cartão) e recebe o link do Meet por e-mail na hora. As vendas fecham 1h antes de cada sessão.</div>
+    <div class="toolbar" style="gap:8px;flex-wrap:wrap">
+      <input readonly value="${esc(url)}" style="flex:1;min-width:220px" onclick="this.select()">
+      <a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener" style="text-decoration:none">Abrir página</a>
+      <button class="btn" onclick="navigator.clipboard.writeText('${esc(url)}').then(()=>toast('Link copiado!'))">📋 Copiar link</button>
+    </div></div>`;
 }
 function renderPendencias(){
   const box=document.getElementById("pendencias"); if(!box||!box.classList.contains("active")) return;
