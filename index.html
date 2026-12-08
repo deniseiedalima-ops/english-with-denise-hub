@@ -837,6 +837,11 @@ function applyCurriculum(data){
     if(L&&(!L.link||L.link==="https://claude.ai/artifact/Ei7rfTvgVqk6Su1px2Kn71")){ L.link="https://claude.ai/artifact/GNK5Qp3rQ2Ctt6vuF1d8Mk"; L.status=L.status||"✅ Pronta"; }
     data.lessonLinksVersion="2026-12-08-chores-interativa";
   }
+  if(data.lessonLinksV2 !== "2026-12-08-propose"){
+    const L=(data.lessons||[]).find(l=>l.level==="A2"&&/didn.t propose/i.test(l.title||""));
+    if(L&&!L.link){ L.link="https://claude.ai/artifact/H9mJ7ogUf7obvij8ksaKEZ"; L.status=L.status||"✅ Pronta"; }
+    data.lessonLinksV2="2026-12-08-propose";
+  }
   // Atualização pontual do nível da dupla; a versão impede sobrescrever futuras edições manuais.
   if(data.studentLevelVersion !== "2026-11-06-pedro-isabella-a2"){
     const dupla = (data.students||[]).find(s=>s.name === "Pedro Henrique + Isabella Rissi" && s.day === "Sexta" && s.time === "14:00–15:00");
