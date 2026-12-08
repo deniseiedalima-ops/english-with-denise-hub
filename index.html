@@ -646,6 +646,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
 </style>
 <style id="ewd-cert">.cert-preview{position:relative;width:100%;aspect-ratio:297/210;border-radius:14px;overflow:hidden;background:#2a211c}.cert-preview iframe{position:absolute;left:0;top:0;width:1123px;height:794px;border:0;transform-origin:0 0}.cert-form label{margin-top:8px}</style>
 <style id="ewd-next">.ag-next{margin-top:6px;font-size:16px;line-height:1.45}.ag-next b{font-size:17px}.ag-next .chip{font-size:12.5px}.ag-body>.meta{font-size:12px!important;color:var(--muted,#8a7f76)!important;margin-top:2px}.ag-next .lib-link{width:24px;height:24px;font-size:12px;border-radius:7px;vertical-align:middle}</style>
+<style id="ewd-aulas">.au-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 16px}.au-tabs button{border:1px solid #f0dccb;background:#fff;border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer;color:#5b4637}.au-tabs button span{font-size:11px;background:#fbefe4;border-radius:99px;padding:1px 7px;margin-left:4px}.au-tabs button.on{background:#e8742a;border-color:#e8742a;color:#fff}.au-tabs button.on span{background:#ffffff33}.au-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}.au-card{background:#fff;border:1px solid #f0e2d6;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:2px;box-shadow:0 2px 10px #3c2e230a}.au-card h3{margin:8px 0 2px;font-size:17px}.au-card.sz{background:linear-gradient(160deg,#fff,#fbf6ff);border-color:#e7ddf3}.au-card.sz.now{border-color:#e8742a;box-shadow:0 4px 18px #e8742a22}.au-top{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.au-code{font-weight:800;color:#c0621f;font-size:13px}.au-foot{display:flex;gap:6px;align-items:center;margin-top:auto;padding-top:12px;flex-wrap:wrap}.au-foot .btn:last-child{margin-left:auto}.au-add{border:2px dashed #f0d2bb;background:#fffaf5;cursor:pointer;align-items:center;justify-content:center;font-size:28px;color:#e8742a;min-height:150px}.au-add span{font-size:13px;font-weight:800}</style>
 <style id="ewd-cx">.ag-item.cx{opacity:.92;background:#fff7f3}.ag-item.cx .ag-time{color:#b4472f;text-decoration:line-through}</style>
 <style id="ewd-culture">.cc-sessions{display:flex;flex-direction:column;gap:10px}.cc-s{padding:0;overflow:hidden}.cc-head{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}.cc-head:hover{background:#fffaf5}.cc-num{flex:0 0 36px;height:36px;border-radius:50%;background:#e7ddf3;color:#4b3a6b;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px}.cc-s.open .cc-num{background:#7a5fa6;color:#fff}.cc-title{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cc-chev{color:#a89a8f}.cc-body{padding:4px 16px 16px;border-top:1px solid #f0e2d6}.cc-att{margin:14px 0;background:#fbf8ff;border:1px solid #ece3f7;border-radius:14px;padding:10px 12px}.cc-att-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.cc-row{display:grid;grid-template-columns:minmax(120px,1fr) auto minmax(120px,1fr);gap:10px;align-items:center;padding:7px 0;border-top:1px dashed #e6dcf2}.cc-btns{display:flex;gap:4px}.cc-b{border:1px solid #e3d8f0;background:#fff;border-radius:10px;padding:6px 9px;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:4px}.cc-b span{font-size:12px;color:#6b6075}.cc-b.on.P{background:#e3f3e8;border-color:#7cc394}.cc-b.on.F{background:#fbe4dc;border-color:#e59a83}.cc-b.on.M{background:#fdf1d8;border-color:#e6c27a}.cc-grade{padding:6px 8px!important;font-size:13px}.cc-mem{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px dashed #f0e2d6}.cc-mem b{flex:1}
 @media(max-width:700px){.cc-row{grid-template-columns:1fr}.cc-b span{display:none}}</style>
@@ -692,6 +693,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
       <button data-view="makeups">🔄 Reposições</button>
     </div>
     <div class="navgroup" data-g="ped"><div class="navhead" onclick="toggleNavGroup('ped')">Pedagógico <span class="chev">⌄</span></div>
+      <button data-view="aulas">📚 Aulas</button>
       <button data-view="students" data-team>📒 Diários de aulas</button>
       <button data-view="lista" data-team>📋 Lista de alunos</button>
       <button data-view="cronogramas" data-team>🗂️ Cronogramas</button>
@@ -745,7 +747,8 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
   <section id="avisos" class="section"></section>
   <section id="notas" class="section"></section>
   <section id="pendencias" class="section"></section>
-  <section id="culture" class="section"></section>
+  <section id="aulas" class="section"></section>
+<section id="culture" class="section"></section>
   <section id="contratos" class="section"></section>
   <section id="finance" class="section"></section>
   <section id="leads" class="section"></section>
@@ -900,7 +903,7 @@ function go(view){
   document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
   document.getElementById(view).classList.add("active");
   document.querySelector(`#nav button[data-view="${view==="ficha"?"students":view}"]`)?.classList.add("active");
-  const titles={notas:"Notas",lista:"Lista de alunos",certificados:"Certificados",cronogramas:"Cronogramas",wrapped:"Wrappeds",ficha:"Ficha do aluno",avisos:"Avisos",pendencias:"Pendências",contratos:"Contratos",finance:"Financeiro",leads:"Leads",today:"Início",students:"Diários de aulas",culture:"Culture Club",lessons:"Lições",warmups:"Warm-ups",planning:"Sugestão de Aulas da Semana",meeting:"Aulas & Feedback",ideas:"Posts & Ideias",projects:"Projetos 2027",site:"Página de links",assessment:"Notas & Avaliações",makeups:"Reposições",history:"Histórico",admin:"Administração"};
+  const titles={aulas:"Aulas",notas:"Notas",lista:"Lista de alunos",certificados:"Certificados",cronogramas:"Cronogramas",wrapped:"Wrappeds",ficha:"Ficha do aluno",avisos:"Avisos",pendencias:"Pendências",contratos:"Contratos",finance:"Financeiro",leads:"Leads",today:"Início",students:"Diários de aulas",culture:"Culture Club",lessons:"Lições",warmups:"Warm-ups",planning:"Sugestão de Aulas da Semana",meeting:"Aulas & Feedback",ideas:"Posts & Ideias",projects:"Projetos 2027",site:"Página de links",assessment:"Notas & Avaliações",makeups:"Reposições",history:"Histórico",admin:"Administração"};
   pageTitle.textContent=titles[view];
   renderAll();
   window.scrollTo(0,0);
@@ -911,7 +914,7 @@ try{ const st=JSON.parse(localStorage.getItem("ewd_nav")||"{}"); Object.entries(
 todayLabel.textContent = new Intl.DateTimeFormat("pt-BR",{dateStyle:"full"}).format(new Date());
 
 function renderAll(){
-  renderToday(); renderStudents(); renderLessons(); renderCronogramas(); renderWarmups(); renderPlanning(); renderMeetingNotes(); renderIdeas(); renderProjects(); renderSite(); renderAvisos(); renderNotas(); renderPendencias(); renderCulture(); renderContratos(); renderFinance(); renderLeads(); renderFicha(); renderWrapped(); renderCertificados(); renderLista(); renderAssessment(); renderMakeups(); renderHistory(); renderAdmin();
+  renderToday(); renderStudents(); renderLessons(); renderCronogramas(); renderWarmups(); renderPlanning(); renderMeetingNotes(); renderIdeas(); renderProjects(); renderSite(); renderAvisos(); renderNotas(); renderPendencias(); renderCulture(); renderAulas(); renderContratos(); renderFinance(); renderLeads(); renderFicha(); renderWrapped(); renderCertificados(); renderLista(); renderAssessment(); renderMakeups(); renderHistory(); renderAdmin();
 }
 
 function homeworkKey(name){
@@ -1533,6 +1536,62 @@ function saveCancelClass(key,wa){
   if(wa&&msg){ const ph=members.length===1?memberPhone(members[0]):""; window.open(ph?`https://wa.me/55${String(ph).replace(/\D/g,"").replace(/^55/,"")}?text=${encodeURIComponent(msg)}`:`https://wa.me/?text=${encodeURIComponent(msg)}`,"_blank"); }
 }
 function undoCancel(id){ if(!confirm("Desfazer o cancelamento e apagar a reposição marcada?")) return; DB.records=(DB.records||[]).filter(r=>r.id!==id); save(); closeModal(); renderAll(); }
+/* ---------- Aulas: por nível + sazonais ---------- */
+const SEASONS=["🎄 Natal","🎆 Ano Novo","🎭 Carnaval","🐰 Páscoa","💘 Valentine's Day","🎃 Halloween","🦃 Thanksgiving","🌎 Datas culturais","✨ Outra"];
+var AULAS_UI={tab:"A1",q:""};
+function seasonalList(){
+  DB.seasonal=DB.seasonal||[];
+  if(!DB.seasonalV1){ DB.seasonalV1=1; DB.seasonal.push({id:"sz_xmas",title:"Christmas & New Year",seasons:["🎄 Natal","🎆 Ano Novo"],level:"Todos",desc:"Aula sazonal de fim de ano: Christmas e New Year.",link:"https://claude.ai/artifact/1CnN7r5QvMveeHxMbmQm1j",month:"12"}); }
+  return DB.seasonal;
+}
+function openSeasonal(id){
+  const x=id?seasonalList().find(s=>s.id===id):{title:"",seasons:[],level:"Todos",desc:"",link:"",extra:"",month:""}; if(!x) return;
+  showModal(`<div class="modalhead"><div><h2>${id?"✏️ "+esc(x.title):"+ Nova aula sazonal"}</h2></div><button class="btn" onclick="closeModal()">Fechar</button></div>
+  <div class="formgrid">
+    <div class="full"><label>Título</label><input id="sz_title" value="${esc(x.title)}" placeholder="Ex.: Halloween Vibes"></div>
+    <div class="full"><label>Data / tema</label><div class="skill-pick" id="sz_seasons">${SEASONS.map(k=>`<span class="skillchip ${(x.seasons||[]).includes(k)?"on":""}" onclick="this.classList.toggle('on')">${k}</span>`).join("")}</div></div>
+    <div><label>Nível</label><select id="sz_level">${["Todos","A1","A2","B1","B2","A1–A2","B1–B2"].map(l=>`<option ${x.level===l?"selected":""}>${l}</option>`).join("")}</select></div>
+    <div><label>Mês em que costuma usar</label><select id="sz_month"><option value="">—</option>${Array.from({length:12},(_,i)=>String(i+1).padStart(2,"0")).map(m=>`<option value="${m}" ${x.month===m?"selected":""}>${new Date(2026,Number(m)-1,1).toLocaleDateString("pt-BR",{month:"long"})}</option>`).join("")}</select></div>
+    <div class="full"><label>Descrição</label><textarea id="sz_desc" rows="2">${esc(x.desc||"")}</textarea></div>
+    <div class="full"><label>🔗 Link da aula</label><input id="sz_link" value="${esc(x.link||"")}" placeholder="https://…"></div>
+    <div class="full"><label>➕ Link extra (atividade, pasta, música…)</label><input id="sz_extra" value="${esc(x.extra||"")}" placeholder="https://…"></div>
+  </div>
+  <div class="toolbar" style="justify-content:space-between;margin-top:12px">${id?`<button class="btn danger" onclick="delSeasonal('${id}')">Excluir</button>`:"<span></span>"}<button class="btn primary" onclick="saveSeasonal('${id||""}')">Salvar</button></div>`);
+}
+function saveSeasonal(id){
+  const g=k=>(document.getElementById("sz_"+k)?.value||"").trim(); if(!g("title")){ alert("Dê um título."); return; }
+  let x=id?seasonalList().find(s=>s.id===id):null; if(!x){ x={id:"sz_"+Date.now().toString(36)}; seasonalList().push(x); }
+  ["title","level","month","desc","link","extra"].forEach(k=>x[k]=g(k)); x.seasons=[...document.querySelectorAll("#sz_seasons .skillchip.on")].map(e=>e.textContent);
+  save(); closeModal(); renderAulas();
+}
+function delSeasonal(id){ if(!confirm("Excluir esta aula sazonal?")) return; DB.seasonal=seasonalList().filter(s=>s.id!==id); save(); closeModal(); renderAulas(); }
+function renderAulas(){
+  const box=document.getElementById("aulas"); if(!box||!box.classList.contains("active")) return;
+  const tabs=["A1","A2","B1","B2","sazonais"], t=AULAS_UI.tab, q=normName(AULAS_UI.q||"");
+  const cnt=l=>l==="sazonais"?seasonalList().length:allLessons().filter(x=>x.level===l).length;
+  let body="";
+  if(t==="sazonais"){
+    const mNow=String(new Date().getMonth()+1).padStart(2,"0");
+    const list=seasonalList().filter(s=>!q||normName([s.title,s.desc,(s.seasons||[]).join(" ")].join(" ")).includes(q)).sort((a,b)=>((b.month===mNow)-(a.month===mNow))||(a.month||"99").localeCompare(b.month||"99"));
+    body=`<div class="au-grid">${list.map(s=>`<div class="au-card sz ${s.month===mNow?"now":""}">
+      <div class="au-top">${(s.seasons||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join(" ")}${s.month===mNow?`<span class="chip" style="background:#f6d9c2;color:#8a3e12">este mês</span>`:""}</div>
+      <h3>${esc(s.title)}</h3><div class="muted small">${esc(s.level||"")}${s.month?" · "+new Date(2026,Number(s.month)-1,1).toLocaleDateString("pt-BR",{month:"long"}):""}</div>
+      ${s.desc?`<p class="small" style="margin:8px 0 0">${esc(s.desc)}</p>`:""}
+      <div class="au-foot">${s.link?`<a class="btn primary small" href="${esc(s.link)}" target="_blank" rel="noopener">▶ Abrir aula</a>`:`<span class="muted small">sem link</span>`}${s.extra?`<a class="btn small" href="${esc(s.extra)}" target="_blank" rel="noopener">➕ Extra</a>`:""}<button class="btn small" onclick="openSeasonal('${s.id}')">✏️</button></div>
+    </div>`).join("")}<button class="au-card au-add" onclick="openSeasonal()">＋<span>Nova aula sazonal</span></button></div>`;
+  } else {
+    const list=allLessons().filter(l=>l.level===t).filter(l=>!q||normName([l.title,l.code,l.goal,l.grammar,l.tags].join(" ")).includes(q)).sort((a,b)=>String(a.code).localeCompare(String(b.code),undefined,{numeric:true}));
+    body=`<div class="au-grid">${list.map(l=>{ const id=JSON.stringify(lid(l)), st=libStatus(l); return `<div class="au-card">
+      <div class="au-top"><span class="au-code">${esc(l.code)}</span><span class="chip">${esc(st)}</span></div>
+      <h3 style="cursor:pointer" onclick='openLibLesson(${id})'>${esc(l.title)}</h3>
+      ${l.goal?`<div class="small muted">${esc(l.goal)}</div>`:""}${l.grammar?`<div class="small" style="margin-top:4px">📐 ${esc(l.grammar)}</div>`:""}
+      <div class="au-foot">${libLinks(l)||`<span class="muted small">sem material</span>`}<button class="btn small" onclick='openLibLesson(${id})'>✏️</button></div></div>`; }).join("")||`<div class="muted">Nenhuma aula de ${t} ainda.</div>`}
+      <button class="au-card au-add" onclick="CRONO.level='${t}';openLibLesson()">＋<span>Nova aula ${t}</span></button></div>`;
+  }
+  box.innerHTML=`<div class="page-head"><div class="muted small">Material de cada nível e aulas temáticas do ano. As aulas dos níveis são as mesmas da Biblioteca dos Cronogramas.</div>
+    <input style="max-width:260px" placeholder="🔎 Buscar aula…" value="${esc(AULAS_UI.q)}" oninput="AULAS_UI.q=this.value;clearTimeout(window._auT);window._auT=setTimeout(()=>{renderAulas();const i=document.querySelector('#aulas .page-head input');i&&(i.focus(),i.setSelectionRange(i.value.length,i.value.length))},250)"></div>
+  <div class="au-tabs">${tabs.map(x=>`<button class="${t===x?"on":""}" onclick="AULAS_UI.tab='${x}';renderAulas()">${x==="sazonais"?"✨ Aulas sazonais":x} <span>${cnt(x)}</span></button>`).join("")}</div>${body}`;
+}
 function openAddMakeup(){
   const options=DB.students.map(s=>`<option value="${esc(s.name)}">${esc(s.name)} · ${esc(s.level)} · ${esc(s.day)} ${esc(s.time)}</option>`).join("");
   showModal(`<div class="modalhead"><div><h2>Adicionar reposição</h2><div class="muted">Agende manualmente uma reposição e a aula correspondente.</div></div><button class="btn" onclick="closeModal()">Fechar</button></div>
@@ -4948,7 +5007,7 @@ function libLinks(l){
   const L=[[l.link||l.docUrl,"📄","Aula (Docs)"],[l.activityUrl,"📝","Atividade"],[l.extraUrl,"➕","Extra studies"],[l.audioUrl,"🎧","Listening"],[l.folderUrl,"📁","Pasta"]].filter(x=>x[0]);
   return L.map(([u,i,t])=>`<a class="lib-link" href="${esc(u)}" target="_blank" rel="noopener" title="${t}">${i}</a>`).join("");
 }
-function libSet(id,field,value){ const l=libFind(id); if(!l) return; l[field]=value; save(); renderCronogramas(); }
+function libSet(id,field,value){ const l=libFind(id); if(!l) return; l[field]=value; save(); renderCronogramas(); renderAulas(); }
 function openLibLesson(id){
   const l=id?libFind(id):{level:CRONO.level||"A2",code:"",title:"",goal:"",grammar:"",vocab:"",status:"🛠️ Em construção",skills:[]};
   if(!l) return;
@@ -4981,9 +5040,9 @@ function saveLibLesson(id){
   ["level","code","title","status","goal","grammar","vocab","expressions","link","activityUrl","extraUrl","audioUrl","folderUrl","homework","tags","content","notes"].forEach(k=>l[k]=g(k));
   if(!l.code) l.code=String(Date.now()).slice(-4);
   l.skills=[...document.querySelectorAll("#lb_skills .skillchip.on")].map(x=>x.textContent);
-  save(); closeModal(); renderCronogramas();
+  save(); closeModal(); renderCronogramas(); renderAulas();
 }
-function delLibLesson(id){ if(!confirm("Excluir esta aula da biblioteca?")) return; DB.customLessons=(DB.customLessons||[]).filter(x=>lid(x)!==id); save(); closeModal(); renderCronogramas(); }
+function delLibLesson(id){ if(!confirm("Excluir esta aula da biblioteca?")) return; DB.customLessons=(DB.customLessons||[]).filter(x=>lid(x)!==id); save(); closeModal(); renderCronogramas(); renderAulas(); }
 
 /* ---------- 2. Cronograma por aluno ---------- */
 const PLAN_ST=["📌 Planejada","🟡 Em andamento","✅ Feita","⏭️ Pulada"];
