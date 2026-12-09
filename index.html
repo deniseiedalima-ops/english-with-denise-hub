@@ -841,6 +841,10 @@ function applyCurriculum(data){
     data.lessonLinksVersion="2026-12-08-chores-interativa";
   }
   {
+    const L=(data.lessons||[]).find(l=>l.level==="A2"&&/^i would/i.test(l.title||""));
+    if(L&&!L.link){ L.link="https://claude.ai/artifact/J28HuUcwwK6Vpwo75hCC1h"; L.status=L.status||"✅ Pronta"; libTouch(); }
+  }
+  {
     const L=(data.lessons||[]).find(l=>l.level==="A2"&&/didn.t propose/i.test(l.title||""));
     if(L&&!L.link){ L.link="https://claude.ai/artifact/H9mJ7ogUf7obvij8ksaKEZ"; L.status=L.status||"✅ Pronta"; libTouch(); }
     data.lessonLinksV2="2026-12-08-propose";
