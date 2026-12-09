@@ -132,6 +132,15 @@ async function lerSessoes({ desde } = {}) {
     }
     cursor = r.has_more ? r.next_cursor : null;
   } while (cursor);
+  try {
+    const ids = new Set(out.map((x) => x.id));
+    sessoesDoStudio(await lerStudio()).forEach((x) => {
+      if (ids.has(x.id)) return;
+      if (desde && x.inicio < desde) return;
+      out.push(x);
+    });
+    out.sort((a, b) => a.inicio - b.inicio);
+  } catch (e) { /* sem o Studio, segue só com o Notion */ }
   return out;
 }
 
@@ -168,12 +177,79 @@ async function lerInscricoesPagas() {
   return out;
 }
 
+// ---------- dados do Studio (snapshot no Notion), com cache curto ----------
+let cacheSnap = { at: 0, data: null };
+async function lerStudio() {
+  if (cacheSnap.data && Date.now() - cacheSnap.at < 30000) return cacheSnap.data;
+  const { loadSnapshot } = require("./notion.js");
+  const { data } = await loadSnapshot();
+  cacheSnap = { at: Date.now(), data: data || {} };
+  return cacheSnap.data;
+}
+
+// Preços, textos e "como funciona" editáveis no Studio (Culture Club → Página de vendas)
+const PAGINA_PADRAO = {
+  titulo: "Culture Club",
+  texto: "Filmes, séries, documentários e desenhos em inglês, ao vivo pelo Google Meet. A professora passa na tela e você só escuta, sem pressão para falar e sem precisar de streaming.",
+  fatos: ["Sessões de até 1h", "4 sessões por mês", "Online", "Prêmio de frequência por semestre"],
+  como: [
+    { t: "Pagou, garantiu", d: "Assim que o Pix ou o cartão for aprovado, o link chega no seu e-mail." },
+    { t: "Lembretes", d: "O link chega de novo 1h antes, 10 minutos antes e na hora da sessão." },
+    { t: "Até 1h antes", d: "As vendas de cada sessão fecham 1 hora antes do início." },
+    { t: "Sempre acontece", d: "Se você comprou, a sessão acontece, mesmo que seja só você." },
+  ],
+  vazio: "A programação do próximo mês sai no dia 15. Volte em breve!",
+};
+const INFO_PADRAO = { avulso: "Escolha 1 sessão da programação", mes: "Todas as sessões do mês escolhido", trimestral: "Todas as sessões de 3 meses seguidos" };
+async function config() {
+  let v = {};
+  try { v = (await lerStudio()).ccVenda || {}; } catch (e) { v = {}; }
+  const produtos = {};
+  Object.entries(PRODUTOS).forEach(([k, d]) => {
+    const o = (v.produtos || {})[k] || {};
+    if (o.on === false) return;
+    const preco = Number(o.preco);
+    produtos[k] = { nome: String(o.nome || d.nome).slice(0, 80), preco: Number.isFinite(preco) && preco >= 0 ? preco : d.preco, info: String(o.info || INFO_PADRAO[k]).slice(0, 160) };
+  });
+  if (!Object.keys(produtos).length) produtos.avulso = { ...PRODUTOS.avulso, info: INFO_PADRAO.avulso };
+  const p = v.pagina || {};
+  const pagina = {
+    titulo: String(p.titulo || PAGINA_PADRAO.titulo).slice(0, 80),
+    texto: String(p.texto || PAGINA_PADRAO.texto).slice(0, 600),
+    fatos: (Array.isArray(p.fatos) && p.fatos.length ? p.fatos : PAGINA_PADRAO.fatos).map((x) => String(x).slice(0, 60)).filter(Boolean).slice(0, 8),
+    como: (Array.isArray(p.como) && p.como.length ? p.como : PAGINA_PADRAO.como).map((x) => ({ t: String(x.t || "").slice(0, 60), d: String(x.d || "").slice(0, 300) })).filter((x) => x.t || x.d).slice(0, 8),
+    vazio: String(p.vazio || PAGINA_PADRAO.vazio).slice(0, 200),
+  };
+  const g = Number(v.gratisPorMes), dsc = Number(v.precoDesconto);
+  return { produtos, pagina, gratisPorMes: Number.isFinite(g) && g >= 0 ? g : GRATIS_POR_MES, precoDesconto: Number.isFinite(dsc) && dsc >= 0 ? dsc : PRECO_DESCONTO };
+}
+
+// Sessões criadas no Studio (Culture Club → Sessões) com data e horário entram na programação
+function sessoesDoStudio(data) {
+  const cc = (data && data.cultureClub) || {};
+  const out = [];
+  (cc.sessions || []).forEach((s) => {
+    if (!s || !s.date || s.venda === false) return;
+    const m = String(s.time || "").match(/(\d{1,2})(?:\s*[:hH]\s*(\d{2}))?/);
+    if (!m) return;
+    const hh = String(Math.min(23, Number(m[1]))).padStart(2, "0"), mm = m[2] ? m[2] : "00";
+    const inicio = new Date(`${s.date}T${hh}:${mm}:00-03:00`);
+    if (isNaN(inicio)) return;
+    const titulo = s.title || ("Sessão " + (s.num || "") + " do mês");
+    out.push({
+      pageId: null, id: String(s.id).toUpperCase(), inicio, mes: mesDe(inicio),
+      titulo, conteudo: [s.type ? String(s.type).replace(/^\S+\s/, "") : "", titulo].filter(Boolean).join(" · "),
+      parte: null, link: s.link || null, conduz: s.host || "",
+    });
+  });
+  return out;
+}
+
 // ---------- cupons dos alunos (guardados no Studio) ----------
 let cacheCupons = { at: 0, map: null };
 async function lerCupons() {
   if (cacheCupons.map && Date.now() - cacheCupons.at < 30000) return cacheCupons.map;
-  const { loadSnapshot } = require("./notion.js");
-  const { data } = await loadSnapshot();
+  const data = await lerStudio();
   const map = {};
   Object.entries((data && data.ccCupons) || {}).forEach(([nome, c]) => {
     if (c && c.ativo === false) return;
@@ -294,7 +370,7 @@ function hojeISO() {
 
 module.exports = {
   FUSO, FECHA_VENDA_MIN, JANELA_LEMBRETE_MIN, LEMBRETES, PRODUTOS, GRATIS_POR_MES, PRECO_DESCONTO,
-  lerCupons, usoGratis, enviarConfirmacao,
+  lerCupons, usoGratis, enviarConfirmacao, config, lerStudio,
   ensureDbs, lerSessoes, lerInscricoesPagas, parseInscricao, inscricaoCobre, plain, mesDe, fmtData, fmtHora,
   enviarEmail, asaas, hojeISO,
 };

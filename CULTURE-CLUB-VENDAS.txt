@@ -10,9 +10,12 @@ Como funciona
 3. O link chega de novo 1h antes, 10 min antes e na hora de cada sessão.
 4. As vendas de cada sessão fecham sozinhas 1h antes do início.
 
-Preços (em api/_clube.js → PRODUTOS)
--------------------------------------
-Sessão avulsa R$ 20 · Combo do mês R$ 60 · Trimestral R$ 150
+Preços, textos, programação e "como funciona"
+---------------------------------------------
+Editáveis no Studio → Culture Club → aba 🛒 Página de vendas (aparecem na página em até 1 minuto).
+A programação vem das sessões da aba 📅 Sessões que têm data e horário e estão marcadas "à venda"
+(sessões cadastradas direto na base do Notion também continuam valendo).
+Valores padrão, se nada for editado: sessão avulsa R$ 20 · combo do mês R$ 60 · trimestral R$ 150 (api/_clube.js).
 A página NÃO mostra desconto para alunos: o aluno preenche tudo e coloca o cupom dele no final.
 O link do Meet NUNCA aparece na página: só vai por e-mail para quem garantiu a vaga.
 

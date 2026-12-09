@@ -39,12 +39,12 @@ function cpfValido(cpf) {
 }
 
 // Monta o pedido (o que está sendo comprado e quanto custa), aplicando o cupom se houver.
-async function montarPedido(body, agora) {
+async function montarPedido(body, agora, CFG) {
   const produto = limpa(body.produto, 20);
-  if (!C.PRODUTOS[produto]) return { erro: "Escolha uma opção de compra." };
+  if (!CFG.produtos[produto]) return { erro: "Escolha uma opção de compra." };
   const sessoes = await C.lerSessoes({ desde: new Date(agora.getTime() - 3 * 3600000) });
   const meses = abertas(sessoes, agora);
-  const def = C.PRODUTOS[produto];
+  const def = CFG.produtos[produto];
   const pedido = { produto, valor: def.preco, sessoesTxt: "", mesesTxt: "", descricao: "", produtoNotion: "", cupom: null };
 
   if (produto === "avulso") {
@@ -79,12 +79,12 @@ async function montarPedido(body, agora) {
     pedido.cupom = { codigo, ...c };
     if (c.tipo === "gratis") {
       const usadas = await C.usoGratis(codigo, pedido.sessao.mes);
-      if (usadas >= C.GRATIS_POR_MES) return { erro: `Você já usou suas ${C.GRATIS_POR_MES} sessões grátis deste mês. Use seu outro cupom de aluno para a sessão sair por R$ ${C.PRECO_DESCONTO}.` };
+      if (usadas >= CFG.gratisPorMes) return { erro: `Você já usou suas ${CFG.gratisPorMes} sessões grátis deste mês. Use seu outro cupom de aluno para a sessão sair por R$ ${CFG.precoDesconto}.` };
       pedido.valor = 0;
-      pedido.restantes = C.GRATIS_POR_MES - usadas - 1;
+      pedido.restantes = CFG.gratisPorMes - usadas - 1;
       pedido.produtoNotion = "EWD grátis";
     } else {
-      pedido.valor = C.PRECO_DESCONTO;
+      pedido.valor = CFG.precoDesconto;
     }
   }
   return { pedido };
@@ -95,18 +95,20 @@ module.exports = async (req, res) => {
     const body = req.method === "POST" ? await L.readJson(req) : {};
     const action = body.action || "sessoes";
     const agora = new Date();
+    const CFG = await C.config();
 
     if (action === "sessoes") {
       const sessoes = await C.lerSessoes({ desde: new Date(agora.getTime() - 3 * 3600000) });
       return L.send(res, 200, {
         meses: abertas(sessoes, agora),
-        produtos: Object.fromEntries(Object.entries(C.PRODUTOS).map(([k, v]) => [k, { nome: v.nome, preco: v.preco }])),
+        produtos: CFG.produtos,
+        pagina: CFG.pagina,
         fechaAntesMin: C.FECHA_VENDA_MIN,
       });
     }
 
     if (action === "cupom") {
-      const r = await montarPedido(body, agora);
+      const r = await montarPedido(body, agora, CFG);
       if (r.erro) return L.send(res, 400, { error: r.erro });
       const p = r.pedido;
       if (!p.cupom) return L.send(res, 400, { error: "Digite o cupom." });
@@ -114,7 +116,7 @@ module.exports = async (req, res) => {
         ok: true, tipo: p.cupom.tipo, valor: p.valor,
         msg: p.cupom.tipo === "gratis"
           ? `Cupom aplicado: esta sessão sai grátis.${p.restantes > 0 ? " Depois dela, você ainda tem " + p.restantes + " sessão grátis este mês." : " Era a sua última sessão grátis deste mês."}`
-          : `Cupom aplicado: a sessão sai por R$ ${C.PRECO_DESCONTO}.`,
+          : `Cupom aplicado: a sessão sai por R$ ${CFG.precoDesconto}.`,
       });
     }
 
@@ -128,7 +130,7 @@ module.exports = async (req, res) => {
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return L.send(res, 400, { error: "Confira seu e-mail: é por ele que o link chega." });
       if (whatsapp.length < 10) return L.send(res, 400, { error: "Confira seu WhatsApp com DDD." });
 
-      const r = await montarPedido(body, agora);
+      const r = await montarPedido(body, agora, CFG);
       if (r.erro) return L.send(res, 400, { error: r.erro });
       const p = r.pedido;
       const gratis = p.valor === 0;

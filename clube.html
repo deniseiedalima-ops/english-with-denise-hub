@@ -92,9 +92,9 @@ footer{margin:48px 0 30px;color:var(--muted);font-size:14px;text-align:center}
   <svg class="reel" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="#1d1726"/><circle cx="100" cy="100" r="16" fill="#B19CD9"/><g fill="#B19CD9"><circle cx="100" cy="50" r="20"/><circle cx="143" cy="75" r="20"/><circle cx="143" cy="125" r="20"/><circle cx="100" cy="150" r="20"/><circle cx="57" cy="125" r="20"/><circle cx="57" cy="75" r="20"/></g><path d="M100 12l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z" fill="#e8821e"/></svg>
   <div class="wrap">
     <div class="kicker"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#e8821e" d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6l-6.4 3.5L7 14l-5.3-5 7.2-.9z"/></svg>English with Denise</div>
-    <h1>Culture Club</h1>
-    <p>Filmes, séries, documentários e desenhos em inglês, ao vivo pelo Google Meet. A professora passa na tela e você só escuta, sem pressão para falar e sem precisar de streaming.</p>
-    <div class="facts"><span>Sessões de até 1h</span><span>4 sessões por mês</span><span>Online</span><span>Prêmio de frequência por semestre</span></div>
+    <h1 id="hTitle">Culture Club</h1>
+    <p id="hText">Filmes, séries, documentários e desenhos em inglês, ao vivo pelo Google Meet. A professora passa na tela e você só escuta, sem pressão para falar e sem precisar de streaming.</p>
+    <div class="facts" id="hFacts"><span>Sessões de até 1h</span><span>4 sessões por mês</span><span>Online</span><span>Prêmio de frequência por semestre</span></div>
   </div>
 </header>
 
@@ -135,7 +135,7 @@ footer{margin:48px 0 30px;color:var(--muted);font-size:14px;text-align:center}
 
   <section>
     <h2>Como funciona</h2>
-    <div class="how">
+    <div class="how" id="hHow">
       <div><b>Pagou, garantiu</b>Assim que o Pix ou o cartão for aprovado, o link chega no seu e-mail.</div>
       <div><b>Lembretes</b>O link chega de novo 1h antes, 10 minutos antes e na hora da sessão.</div>
       <div><b>Até 1h antes</b>As vendas de cada sessão fecham 1 hora antes do início.</div>
@@ -163,6 +163,7 @@ footer{margin:48px 0 30px;color:var(--muted);font-size:14px;text-align:center}
 
   function renderProds() {
     const info = { avulso: "Escolha 1 sessão da programação", mes: "Todas as sessões do mês escolhido", trimestral: "Todas as sessões de 3 meses seguidos" };
+    Object.entries(DATA.produtos).forEach(([k, d]) => { if (d.info) info[k] = d.info; });
     $("prods").innerHTML = Object.entries(DATA.produtos).map(([k, d]) =>
       '<label class="prod"><input type="radio" name="prod" value="' + k + '"' + (k === produto ? " checked" : "") + '><b>' + esc(d.nome.split(" (")[0]) + '</b>' +
       '<div class="pr">' + brl(d.preco) + '</div><small>' + info[k] + '</small></label>').join("");
@@ -170,7 +171,7 @@ footer{margin:48px 0 30px;color:var(--muted);font-size:14px;text-align:center}
 
   function renderMonths() {
     const ms = DATA.meses;
-    if (!ms.length) { $("progSub").textContent = ""; $("months").innerHTML = '<div class="empty">A programação do próximo mês sai no dia 15. Volte em breve!</div>'; return; }
+    if (!ms.length) { $("progSub").textContent = ""; $("months").innerHTML = '<div class="empty">' + esc((DATA.pagina && DATA.pagina.vazio) || "A programação do próximo mês sai no dia 15. Volte em breve!") + '</div>'; return; }
     $("progSub").textContent = produto === "avulso" ? "Marque a sessão que você quer." : "Escolha o mês do seu combo.";
     $("months").innerHTML = ms.map((m) =>
       '<div><div class="mh"><h3>' + esc(m.nome.charAt(0).toUpperCase() + m.nome.slice(1)) + '</h3>' +
@@ -194,7 +195,13 @@ footer{margin:48px 0 30px;color:var(--muted);font-size:14px;text-align:center}
     $("cpfBox").hidden = !!(cup && v === 0); $("payBox").hidden = !!(cup && v === 0);
   }
 
-  function renderAll() { renderProds(); renderMonths(); renderSum(); }
+  function renderPagina() {
+    const p = DATA.pagina; if (!p) return;
+    $("hTitle").textContent = p.titulo; $("hText").textContent = p.texto; document.title = p.titulo;
+    $("hFacts").innerHTML = (p.fatos || []).map((f) => "<span>" + esc(f) + "</span>").join("");
+    $("hHow").innerHTML = (p.como || []).map((c) => "<div><b>" + esc(c.t) + "</b>" + esc(c.d) + "</div>").join("");
+  }
+  function renderAll() { if (!DATA.produtos[produto]) produto = Object.keys(DATA.produtos)[0]; renderPagina(); renderProds(); renderMonths(); renderSum(); }
 
   document.addEventListener("change", (e) => {
     const t = e.target;
