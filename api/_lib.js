@@ -18,11 +18,34 @@ function send(res, status, obj) {
   res.end(JSON.stringify(obj));
 }
 
+// ---- Sessão da equipe por e-mail (código enviado por e-mail → token assinado, sem guardar nada) ----
+const crypto = require("crypto");
+function authSecret() { return crypto.createHash("sha256").update("ewd-team-auth|" + (process.env.EWD_AUTH_SECRET || process.env.EWD_PASSWORD || "")).digest(); }
+function teamEmails() { return String(process.env.EWD_TEAM_EMAILS || "").split(/[,;\s]+/).map((x) => x.trim().toLowerCase()).filter(Boolean); }
+function signSession(email, days = 30) {
+  const body = Buffer.from(JSON.stringify({ e: email, x: Date.now() + days * 864e5 })).toString("base64url");
+  const sig = crypto.createHmac("sha256", authSecret()).update(body).digest("base64url");
+  return body + "." + sig;
+}
+function readSession(token) {
+  const [body, sig] = String(token || "").split(".");
+  if (!body || !sig) return null;
+  const good = crypto.createHmac("sha256", authSecret()).update(body).digest("base64url");
+  if (good.length !== sig.length || !crypto.timingSafeEqual(Buffer.from(good), Buffer.from(sig))) return null;
+  try { const d = JSON.parse(Buffer.from(body, "base64url").toString("utf8")); if (!d.e || d.x < Date.now()) return null; if (!teamEmails().includes(d.e)) return null; return d.e; } catch (e) { return null; }
+}
+function loginCode(email, slot) {
+  const h = crypto.createHmac("sha256", authSecret()).update("code|" + email + "|" + slot).digest();
+  return String(h.readUInt32BE(0) % 1000000).padStart(6, "0");
+}
+
 // Every call must carry the dashboard password (set EWD_PASSWORD in Vercel).
 function checkAuth(req, res) {
   if (req.method !== "POST") { send(res, 405, { error: "Use POST." }); return false; }
   const expected = process.env.EWD_PASSWORD;
   if (!expected) { send(res, 500, { error: "Configure a variável EWD_PASSWORD na Vercel." }); return false; }
+  const sess = readSession(req.headers["x-ewd-session"]);
+  if (sess) { req.ewdRole = "team"; req.ewdEmail = sess; return true; }   // equipe entrando com e-mail + código
   const got = req.headers["x-ewd-password"] || "";
   const team = process.env.EWD_TEAM_PASSWORD;
   if (got === expected) { req.ewdRole = "owner"; return true; }
@@ -137,4 +160,4 @@ async function listChildren(blockId) {
   return all;
 }
 
-module.exports = { IDS, send, checkAuth, readJson, notion, rt, title, text, select, num, date, url, check, findByText, paragraphs, appendChildren, listChildren, sleep };
+module.exports = { IDS, send, checkAuth, readJson, teamEmails, signSession, readSession, loginCode, notion, rt, title, text, select, num, date, url, check, findByText, paragraphs, appendChildren, listChildren, sleep };

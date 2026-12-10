@@ -321,6 +321,20 @@ function textoEmail({ nome, frase, sessoes }) {
   }).join("\n\n");
 }
 
+async function enviarCodigo(para, code) {
+  const from = process.env.SMTP_FROM || process.env.SMTP_USER;
+  await mailer().sendMail({
+    from: `English with Denise <${from}>`, to: para,
+    subject: `Seu código de acesso ao EWD Studio: ${code}`,
+    text: `Seu código de acesso ao EWD Studio é ${code}. Ele vale por cerca de 20 minutos. Se não foi você que pediu, ignore este e-mail.`,
+    html: `<div style="font-family:Arial,sans-serif;max-width:460px;margin:auto;padding:24px;background:#fffaf5;border-radius:16px;color:#2e241d">
+      <div style="font-weight:700;color:#e8742a">★ English with Denise · Studio</div>
+      <p style="font-size:16px">Seu código de acesso é:</p>
+      <div style="font-size:34px;font-weight:800;letter-spacing:6px;background:#fff;border:2px solid #e8742a;border-radius:12px;padding:14px;text-align:center">${code}</div>
+      <p style="font-size:13px;color:#86766a">Ele vale por cerca de 20 minutos. Se não foi você que pediu, é só ignorar este e-mail.</p></div>`,
+  });
+}
+
 async function enviarEmail({ para, assunto, nome, frase, sessoes }) {
   const from = process.env.SMTP_FROM || process.env.SMTP_USER;
   await mailer().sendMail({
@@ -370,7 +384,7 @@ function hojeISO() {
 
 module.exports = {
   FUSO, FECHA_VENDA_MIN, JANELA_LEMBRETE_MIN, LEMBRETES, PRODUTOS, GRATIS_POR_MES, PRECO_DESCONTO,
-  lerCupons, usoGratis, enviarConfirmacao, config, lerStudio,
+  lerCupons, usoGratis, enviarConfirmacao, config, lerStudio, enviarCodigo,
   ensureDbs, lerSessoes, lerInscricoesPagas, parseInscricao, inscricaoCobre, plain, mesDe, fmtData, fmtHora,
   enviarEmail, asaas, hojeISO,
 };

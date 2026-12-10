@@ -101,6 +101,9 @@ input.inline-edit{font:inherit;width:100%;padding:3px 6px;border:1.5px solid #e9
 .fp-box:active{cursor:grabbing}
 .fp-dot{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;border:3px solid #e9915a;box-shadow:0 2px 6px #0004;cursor:move}
 body.team-mode #nav button[data-view]:not([data-team]){display:none!important}
+#nav .space-btn{display:none}body.team-mode:not(.space-mode) #navSpaceIn,body.space-mode #navSpaceOut{display:block!important}
+body.space-mode #nav button[data-view]:not([data-space]){display:none!important}body.space-mode #nav button[data-view][data-space]{display:block!important}
+body.space-mode.team-mode .topbar .btn[onclick*="exportBackup"],body.space-mode.team-mode .topbar label:has(#importFile){display:inline-flex!important}
 body.team-mode #nav .navgroup.team-off{display:none!important}
 body.team-mode .topbar .btn[onclick*="exportBackup"],body.team-mode .topbar label:has(#importFile){display:none!important}
 </style>
@@ -648,7 +651,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
 <style id="ewd-next">.ag-next{margin-top:6px;font-size:16px;line-height:1.45}.ag-next b{font-size:17px}.ag-next .chip{font-size:12.5px}.ag-body>.meta{font-size:12px!important;color:var(--muted,#8a7f76)!important;margin-top:2px}.ag-next .lib-link{width:24px;height:24px;font-size:12px;border-radius:7px;vertical-align:middle}</style>
 <style id="ewd-aulas">.au-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 16px}.au-tabs button{border:1px solid #f0dccb;background:#fff;border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer;color:#5b4637}.au-tabs button span{font-size:11px;background:#fbefe4;border-radius:99px;padding:1px 7px;margin-left:4px}.au-tabs button.on{background:#e8742a;border-color:#e8742a;color:#fff}.au-tabs button.on span{background:#ffffff33}.au-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}.au-card{background:#fff;border:1px solid #f0e2d6;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:2px;box-shadow:0 2px 10px #3c2e230a}.au-card h3{margin:8px 0 2px;font-size:17px}.au-card.sz{background:linear-gradient(160deg,#fff,#fbf6ff);border-color:#e7ddf3}.au-card.sz.now{border-color:#e8742a;box-shadow:0 4px 18px #e8742a22}.au-top{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.au-theme{display:flex;align-items:center;gap:8px;margin-top:10px;background:linear-gradient(90deg,#e7ddf3,#fbefe4);border-radius:12px;padding:8px 12px;font-size:14px;color:#4b3a6b}.au-theme span{font-size:20px}.au-expr{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.au-expr span{font-size:12px;background:#fff;border:1px solid #f0dccb;border-radius:99px;padding:2px 8px;color:#6b5646}.au-goal{font-size:13.5px;line-height:1.4;background:#fbefe4;border-radius:10px;padding:7px 10px;margin:4px 0 2px;color:#5b4637}.au-code{font-weight:800;color:#c0621f;font-size:13px}.au-foot{display:flex;gap:6px;align-items:center;margin-top:auto;padding-top:12px;flex-wrap:wrap}.au-foot .btn:last-child{margin-left:auto}.au-card[draggable]{cursor:grab}.au-card.dragging{opacity:.4}.au-drop{outline:2px dashed #e8742a!important;outline-offset:3px}.au-tabs button.au-drop{background:#fde6d4}.au-add{border:2px dashed #f0d2bb;background:#fffaf5;cursor:pointer;align-items:center;justify-content:center;font-size:28px;color:#e8742a;min-height:150px}.au-add span{font-size:13px;font-weight:800}</style>
 <style id="ewd-cx">.ag-item.cx{opacity:.92;background:#fff7f3}.ag-item.cx .ag-time{color:#b4472f;text-decoration:line-through}</style>
-<style id="ewd-culture">.cc-tabs{margin-bottom:14px}.ccv-prod{display:grid;grid-template-columns:auto minmax(0,1fr) 120px;gap:8px;align-items:center;padding:10px 0;border-top:1px dashed #f0e2d6}.ccv-prod .full{grid-column:1/-1}.ccv-prod.off{opacity:.55}.ccv-price{display:flex;align-items:center;gap:4px;font-weight:700}.ccv-ses{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed #f0e2d6}.ccv-ses.dim{opacity:.6}.ccv-como{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:8px 0;border-top:1px dashed #f0e2d6}.ccv-como textarea{grid-column:1/2}.ccv-como .cs-x{grid-row:1/3;grid-column:2}@media(max-width:600px){.ccv-prod{grid-template-columns:1fr}}.cc-sessions{display:flex;flex-direction:column;gap:10px}.cc-s{padding:0;overflow:hidden}.cc-head{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}.cc-head:hover{background:#fffaf5}.cc-num{flex:0 0 36px;height:36px;border-radius:50%;background:#e7ddf3;color:#4b3a6b;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px}.cc-s.open .cc-num{background:#7a5fa6;color:#fff}.cc-title{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cc-chev{color:#a89a8f}.cc-body{padding:4px 16px 16px;border-top:1px solid #f0e2d6}.cc-att{margin:14px 0;background:#fbf8ff;border:1px solid #ece3f7;border-radius:14px;padding:10px 12px}.cc-att-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.cc-row{display:grid;grid-template-columns:minmax(120px,1fr) auto minmax(120px,1fr);gap:10px;align-items:center;padding:7px 0;border-top:1px dashed #e6dcf2}.cc-btns{display:flex;gap:4px}.cc-b{border:1px solid #e3d8f0;background:#fff;border-radius:10px;padding:6px 9px;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:4px}.cc-b span{font-size:12px;color:#6b6075}.cc-b.on.P{background:#e3f3e8;border-color:#7cc394}.cc-b.on.F{background:#fbe4dc;border-color:#e59a83}.cc-b.on.M{background:#fdf1d8;border-color:#e6c27a}.cc-grade{padding:6px 8px!important;font-size:13px}.cc-mem{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px dashed #f0e2d6}.cc-mem b{flex:1}
+<style id="ewd-culture">.space-cta{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(90deg,#eef7ef,#fffaf5);border-color:#cfe6d3;margin-bottom:14px}.cc-tabs{margin-bottom:14px}.ccv-prod{display:grid;grid-template-columns:auto minmax(0,1fr) 120px;gap:8px;align-items:center;padding:10px 0;border-top:1px dashed #f0e2d6}.ccv-prod .full{grid-column:1/-1}.ccv-prod.off{opacity:.55}.ccv-price{display:flex;align-items:center;gap:4px;font-weight:700}.ccv-ses{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed #f0e2d6}.ccv-ses.dim{opacity:.6}.ccv-como{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:8px 0;border-top:1px dashed #f0e2d6}.ccv-como textarea{grid-column:1/2}.ccv-como .cs-x{grid-row:1/3;grid-column:2}@media(max-width:600px){.ccv-prod{grid-template-columns:1fr}}.cc-sessions{display:flex;flex-direction:column;gap:10px}.cc-s{padding:0;overflow:hidden}.cc-head{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}.cc-head:hover{background:#fffaf5}.cc-num{flex:0 0 36px;height:36px;border-radius:50%;background:#e7ddf3;color:#4b3a6b;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px}.cc-s.open .cc-num{background:#7a5fa6;color:#fff}.cc-title{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cc-chev{color:#a89a8f}.cc-body{padding:4px 16px 16px;border-top:1px solid #f0e2d6}.cc-att{margin:14px 0;background:#fbf8ff;border:1px solid #ece3f7;border-radius:14px;padding:10px 12px}.cc-att-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.cc-row{display:grid;grid-template-columns:minmax(120px,1fr) auto minmax(120px,1fr);gap:10px;align-items:center;padding:7px 0;border-top:1px dashed #e6dcf2}.cc-btns{display:flex;gap:4px}.cc-b{border:1px solid #e3d8f0;background:#fff;border-radius:10px;padding:6px 9px;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:4px}.cc-b span{font-size:12px;color:#6b6075}.cc-b.on.P{background:#e3f3e8;border-color:#7cc394}.cc-b.on.F{background:#fbe4dc;border-color:#e59a83}.cc-b.on.M{background:#fdf1d8;border-color:#e6c27a}.cc-grade{padding:6px 8px!important;font-size:13px}.cc-mem{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px dashed #f0e2d6}.cc-mem b{flex:1}
 @media(max-width:700px){.cc-row{grid-template-columns:1fr}.cc-b span{display:none}}</style>
 <style id="ewd-cash">.exit-plan{border:2px solid #f0d2bd}.exit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}.exit-step{display:flex;gap:10px;background:#fffaf5;border:1px solid #f0e2d6;border-radius:14px;padding:12px}.exit-step>span{flex:0 0 28px;height:28px;border-radius:50%;background:#E46A2E;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}.exit-step b{font-size:15px}
 .cs-wrap{display:grid;grid-template-columns:minmax(230px,.85fr) minmax(0,1.1fr) minmax(0,1.35fr);gap:14px;align-items:start}
@@ -688,16 +691,18 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
     <div class="navgroup" data-g="dia"><div class="navhead" onclick="toggleNavGroup('dia')">Dia a dia <span class="chev">⌄</span></div>
       <button data-view="today" class="active">🏠 Início</button>
       <button data-view="equipe" data-team id="navEquipe">🌟 Painel da Liayna</button>
+      <button class="space-btn" id="navSpaceIn" onclick="enterSpace()">🌱 Meu espaço</button>
+      <button class="space-btn" id="navSpaceOut" onclick="exitSpace()">⬅️ Voltar para o EWD</button>
       <button data-view="avisos">📣 Avisos</button>
       <button data-view="notas">🗒️ Notas</button>
       <button data-view="pendencias" data-team>✅ Pendências</button>
       <button data-view="makeups">🔄 Reposições</button>
     </div>
     <div class="navgroup" data-g="ped"><div class="navhead" onclick="toggleNavGroup('ped')">Pedagógico <span class="chev">⌄</span></div>
-      <button data-view="aulas" data-team>📚 Aulas</button>
-      <button data-view="students" data-team>📒 Diários de aulas</button>
-      <button data-view="lista" data-team>📋 Lista de alunos</button>
-      <button data-view="cronogramas" data-team>🗂️ Cronogramas</button>
+      <button data-view="aulas" data-team data-space>📚 Aulas</button>
+      <button data-view="students" data-team data-space>📒 Diários de aulas</button>
+      <button data-view="lista" data-team data-space>📋 Lista de alunos</button>
+      <button data-view="cronogramas" data-team data-space>🗂️ Cronogramas</button>
       <button data-view="culture" data-team>🎬 Culture Club</button>
       <button data-view="meeting">📄 Aulas & Feedback</button>
       <button data-view="assessment">📝 Notas & Avaliações</button>
@@ -705,7 +710,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
       <button data-view="certificados">🎓 Certificados</button>
     </div>
     <div class="navgroup" data-g="adm"><div class="navhead" onclick="toggleNavGroup('adm')">Administrativo <span class="chev">⌄</span></div>
-      <button data-view="finance">💰 Financeiro</button>
+      <button data-view="finance" data-space>💰 Financeiro</button>
       <button data-view="contratos">📑 Contratos</button>
       <button data-view="admin">⚙️ Administração</button>
     </div>
@@ -766,7 +771,14 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
 <script>
 const INITIAL = {"students":[{"name":"Glenda","level":"A2","day":"Segunda","time":"16:00–17:00","group":"Individual","last":"PLACEMENT TEST","progress":100,"notes":"Última aula: Placement Test."},{"name":"Sabrina","level":"A1","day":"Segunda","time":"17:00–18:00","group":"Individual","last":"PLACEMENT TEST","progress":100,"notes":"Última aula: Placement Test."},{"name":"Julio + Kawan","level":"B1","day":"Segunda","time":"19:00–20:00","group":"Dupla","last":"2B — Describe travel problems","progress":100,"notes":"Thais Botelho saiu e foi mantida como inativa fora da agenda."},{"name":"Alex","level":"A2","day":"Segunda","time":"20:00–21:00","group":"Individual","last":"PERSONALITY TRAITS — ADJECTIVES","progress":100,"notes":""},{"name":"Yara Naya","level":"B1","day":"Terça","time":"09:00–10:00","group":"Individual","last":"Aula personalizada — projeto de pós-doutorado","progress":100,"notes":"Aula personalizada."},{"name":"Raphaella + Maria Isabella","level":"B1","day":"Terça","time":"10:00–11:00","group":"Dupla","last":"THE WAY OF LIVING","progress":100,"notes":"Aula personalizada."},{"name":"Rafael Fontes","level":"A2","day":"Terça","time":"14:00–15:00","group":"Individual","last":"Adverbs of Frequency","progress":100,"notes":""},{"name":"Ana Karolina","level":"A2","day":"Terça","time":"15:00–16:00","group":"Individual","last":"","progress":0,"notes":"Sem última aula registrada."},{"name":"Roberta Letícia","level":"B1","day":"Terça","time":"17:00–18:00","group":"Individual","last":"2A — Talk about past vacations","progress":100,"notes":""},{"name":"Virginia","level":"A1","day":"Quarta","time":"09:00–10:00","group":"Individual","last":"6A — At the Café","progress":100,"notes":""},{"name":"Vitor","level":"A2","day":"Quarta","time":"10:00–11:00","group":"Individual","last":"Talk about jobs (Conversation)","progress":100,"notes":""},{"name":"Isadora","level":"A2","day":"Quarta","time":"14:15–15:15","group":"Individual","last":"","progress":0,"notes":"Sem última aula registrada."},{"name":"Milena Porto","level":"B1","day":"Quarta","time":"15:30–16:30","group":"Individual","last":"Aula personalizada — conversation about life","progress":100,"notes":"Warm-up anterior: Taboo."},{"name":"Fernanda","level":"B1","day":"Quarta","time":"17:00–18:00","group":"Individual","last":"THE WAY OF LIVING","progress":50,"notes":"Continuar a mesma aula."},{"name":"Yara Naya","level":"B1","day":"Quinta","time":"15:00–16:00","group":"Individual","last":"","progress":0,"notes":"Segundo encontro semanal."},{"name":"Naize Santos + Milena Inacio","level":"A1","day":"Quinta","time":"16:00–17:00","group":"Dupla","last":"5C — WH Questions","progress":100,"notes":""},{"name":"Laura Catarine","level":"A1","day":"Quinta","time":"17:00–18:00","group":"Individual","last":"2C — Jenny at the Hotel","progress":100,"notes":""},{"name":"Lorenna + Claudia","level":"B1","day":"Sexta","time":"11:00–12:00","group":"Dupla","last":"","progress":0,"notes":"Sem última aula registrada."},{"name":"Pedro Henrique + Isabella Rissi","level":"A2","day":"Sexta","time":"14:00–15:00","group":"Dupla","last":"12A — I Was So Nervous!","progress":100,"notes":""},{"name":"Gustavo","level":"B1","day":"Sexta","time":"15:00–16:00","group":"Individual","last":"2B — Describe travel problems","progress":100,"notes":""},{"name":"Thais de Fátima + Geovanna Inacio + Emilly Fonseca","level":"A2","day":"Sexta","time":"16:00–17:00","group":"Trio","last":"2A — Talk about jobs","progress":100,"notes":""}],"warmups":["Taboo","2 Pics = 1 Word","Last Word","Jeopardy","Supermarket Game","Visual Memory","Family Feud","Flashwords","2 Truths and 1 Lie","What Am I?","What's the Word?","Texting Language","Wheel of Fortune"],"lessons":[{"level":"CONV","code":"C1","title":"PLACEMENT CLASS","goal":"Saber o nivelamento da aluna e gostos","grammar":"","vocab":"","pages":"","homework":""},{"level":"CONV","code":"C2","title":"NEW FACES, NEW STORIES","goal":"Introduce yourself, ask and answer questions about personal information, and get to know other people.","grammar":"Verb to be + Have got","vocab":"age, country, nationality, student, job, family, pet, hobby","pages":"","homework":"Questões 9, 10, 11 e 12 (Extra Tasks)"},{"level":"CONV","code":"C3","title":"MY DAILY LIFE — EVERYDAY VERBS","goal":"Talk about everyday activities and describe what people do in their daily lives.","grammar":"Present Simple","vocab":"everyday verbs, daily activities, daily life, routine","pages":"","homework":"Atividades extras + Quizlet"},{"level":"CONV","code":"C4","title":"THE PERFECT PLACE TO WORK","goal":"Describe workspaces, talk about desk setups and express preferences.","grammar":"Present Simple","vocab":"desk, chair, computer, keyboard, mouse, monitor, lamp, notebook, tidy, messy, cosy, bright, modern, minimalist, workspace","pages":"","homework":"Revisão do vocabulário no Quizlet"},{"level":"CONV","code":"C5","title":"THE FIRST HOT DAYS","goal":"Falar sobre verão, dias quentes, atividades de lazer e experiências de verão.","grammar":"Present Simple","vocab":"summer, hot days, free time, summer activities, experiences","pages":"","homework":"Atividades extras + Quizlet"},{"level":"CONV","code":"C6","title":"EVERYDAY VERBS 2.0","goal":"Talk about everyday routines and use a wider range of everyday verbs.","grammar":"Present Simple","vocab":"20 additional everyday verbs; busy; routine; daily activities; advice","pages":"","homework":"A Very Strange Town + Quizlet"},{"level":"CONV","code":"C7","title":"IT'S TIME TO STUDY","goal":"Talk about study habits, ways of learning English and study techniques.","grammar":"Present Simple","vocab":"study online, do homework, practise English, make mistakes, learn new words, ask/answer a question, pass a test, Pomodoro, spaced repetition","pages":"","homework":"Atividades extras + Quizlet"},{"level":"CONV","code":"C8","title":"THE WAY OF LIVING","goal":"Rotinas, estilos de vida, vida em uma van e atividades do dia a dia.","grammar":"Present Simple x Present Continuous","vocab":"van, routine, wake up, travel, explore, campsite, laundry, cook, pack, outdoors","pages":"","homework":"Questões 14, 15, 16, 17 e 18"},{"level":"CONV","code":"C9","title":"COULD YOU TRAVEL THE WORLD WITHOUT FLYING?","goal":"Talk about travel preferences, choices and different ways of travelling.","grammar":"","vocab":"accommodation, arrival, departure, check in, hitchhike, delay, direction, sightseeing, currency, destination, suitcase","pages":"","homework":"Questões 15–19 + Quizlet"},{"level":"CONV","code":"C10","title":"NATURAL BEAUTY ROUTINE","goal":"Talk about beauty, makeup and different aspects of a beauty routine.","grammar":"","vocab":"beauty, makeup, face, beauty routine, makeup expressions","pages":"","homework":"Vocabulary task + make-up tutorial dubbing + Quizlet"},{"level":"CONV","code":"C11","title":"STAYING HEALTHY","goal":"Talk about health problems, symptoms and possible solutions/recommendations.","grammar":"Modal Verbs","vocab":"ache, pain, sore, hurt, illness, health problems, symptoms, solutions","pages":"","homework":"Extra Task + Quizlet"},{"level":"A1","code":"1","title":"1A — The Greetings","goal":"Aprender e praticar os pronomes pessoais do inglês","grammar":"Subject and object pronouns","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"2","title":"1C — As Pessoas do Inglês","goal":"Explicar os principais sons e fonemas do inglês americano + palavras chaves","grammar":"Main sounds and phonemes of American English","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"3","title":"2A — American Pronunciation","goal":"Praticar as saudações e começos de conversas","grammar":"Greetings, introductions, formal and informal expressions","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"4","title":"2C — Jenny at the Hotel","goal":"Praticar um diálogo real de check-in em hotel","grammar":"Verb to have, modal can, hotel check-in vocabulary","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"5","title":"3A — The Introductions","goal":"Praticar as apresentações em conversas + saudações","grammar":"Introducing yourself and others, spelling names","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"6","title":"3D — Verb to Be","goal":"Consolidar o uso do verbo to be em contextos variados","grammar":"Verb to be: full review and practice","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"7","title":"4A — Countries and Nationalities","goal":"Aprender sobre os países e nacionalidades + verbos usuais","grammar":"Countries, nationalities, common verbs","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"8","title":"4C — Proximity and Distance","goal":"Aprender a expressar proximidade e distância em inglês","grammar":"Demonstrative pronouns (this/that/these/those)","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"9","title":"5A — Occupations","goal":"Aprender sobre as profissões + características","grammar":"Jobs and personality traits","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"10","title":"5C — WH Questions","goal":"Aprender e praticar as perguntas com WH words","grammar":"What, where, when, who, why, how","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"11","title":"6A — At the Café","goal":"Praticar em situação de cafeteria tudo o que foi aprendido","grammar":"Real-life conversation at a café","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"12","title":"6C — Prepositions of Place","goal":"Aprender as preposições de lugar — parte 1","grammar":"Prepositions of place (in, on, under, next to, etc.)","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"13","title":"7 - AVALIAÇÃO 1 a 6","goal":"","grammar":"Review of 1-6","vocab":"","pages":"","homework":"","link":"https://wayground.com/admin/assessment/6a426a06a748caffcd313d59?source=lesson_share"},{"level":"A1","code":"14","title":"8A — The Places in the City","goal":"Aprender locais da cidade e introduzir o presente contínuo","grammar":"Places in the city, vocabulary","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"15","title":"8C — What's Everyone Doing?","goal":"Praticar o presente contínuo descrevendo ações em andamento","grammar":"Present continuous in real context","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"16","title":"9A — Family","goal":"Falar sobre a família e suas características","grammar":"Family members and personality/appearance description","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"17","title":"9C — This Is My Father","goal":"Aprender a perguntar e falar sobre fotos da família","grammar":"Talking about and asking about photos","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"18","title":"10A — You Are Going To…","goal":"Aprender sobre o futuro com going to","grammar":"Future with going to (introduction)","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"19","title":"10C — What Are You Going to Do This Weekend?","goal":"Praticar o going to perguntando e respondendo sobre planos","grammar":"Future plans in real context","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"20","title":"11A — At the Travel Agency","goal":"Praticar em situação de agência de viagens tudo o que foi aprendido","grammar":"Real-life conversation at a travel agency","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"21","title":"11B — Seasons, Days and Months","goal":"Aprender os dias da semana, meses e estações do ano","grammar":"Seasons of the year, days of the week, months","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"22","title":"12A - I was so nervous!","goal":"Aprender a falar o to be no passado","grammar":"Past Simple of to be","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"23","title":"12C - Yesterday was a very special day!","goal":"Praticar bem muito o to be no passado","grammar":"Practice of to be in the past","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"24","title":"13A - She was a nice person!","goal":"Praticar os irregulares e regulares no passado","grammar":"Practice of simple past affirmative","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"25","title":"13C - What did it happen?","goal":"Praticar as perguntas e as negativas no passado","grammar":"Practice of simple past interrogatives and questions","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"26","title":"14A - Final Review A1","goal":"","grammar":"Practice oral speaking + todo resto","vocab":"","pages":"","homework":"","link":""},{"level":"A1","code":"27","title":"15 - AVALIAÇÃO 1 a 12","goal":"","grammar":"Review of 7-12","vocab":"","pages":"","homework":"","link":""},{"level":"A2","code":"16","title":"WELCOME TO A2","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"A2","code":"17","title":"HOME SWEET HOME","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"A2","code":"18","title":"DO OR DOES?","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"A2","code":"19","title":"HOUSEHOLD CHORES","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"A2","code":"20","title":"ROUTINES","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"A2","code":"21","title":"A SCHEDULED ROUTINE","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"A2","code":"22","title":"MY ROUTINE PROJECT","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"A2","code":"23","title":"I WOULD…","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"A2","code":"24","title":"WHAT IS IT IN YOUR FRIDGE?","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"A2","code":"25","title":"I CAN OR I COULD?!","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"A2","code":"26","title":"SHOW DE PERGUNTAS 1","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"A2","code":"27","title":"PROGRESS CHECK A2","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"A2","code":"28","title":"TALKING ABOUT OUTFITS","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"A2","code":"29","title":"WHAT'S IN MY BAG?","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"A2","code":"30","title":"IN MY CHILDHOOD...","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"A2","code":"31","title":"I DIDN'T PROPOSE!","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"A2","code":"32","title":"WHAT DID YOU DO?","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"A2","code":"33","title":"THE LOST BACKPACK","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"A2","code":"34","title":"MY MONTH RECAP","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"A2","code":"35","title":"MY MIXED LIFE","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"A2","code":"36","title":"SHOW DE PERGUNTAS 2","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"A2","code":"37","title":"FINAL TEST 2","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"B1","code":"30","title":"WELCOME TO B1","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"B1","code":"31","title":"THE ELEVATOR INCIDENT","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"B1","code":"32","title":"BEST THING I NEVER HAD","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"B1","code":"33","title":"MY MILKSHAKE IS BETTER THAN YOURS!","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"B1","code":"34","title":"THIS OR THAT","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"B1","code":"35","title":"WHAT ARE YOU GOOD AT?","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"B1","code":"36","title":"WHAT DO YOU WORRY ABOUT?","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"B1","code":"37","title":"BEFORE DOING, AFTER DOING","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"B1","code":"38","title":"SHOW DE PERGUNTAS 3","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"B1","code":"39","title":"WHAT WILL YOU DO TONIGHT?","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"B1","code":"40","title":"FIRST CONDITIONAL","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"B1","code":"41","title":"MODAL VERBS","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"B1","code":"42","title":"SECOND CONDITIONAL","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"B1","code":"43","title":"MY OPINIONS","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"B1","code":"44","title":"SHOW DE PERGUNTAS 4","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"B1","code":"46.1","title":"PHRASAL VERBS 1","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"B1","code":"45","title":"PHRASAL VERBS 2","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"B1","code":"46.2","title":"I'VE WATCHED MANY THINGS","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"B1","code":"47","title":"HAVE YOU EVER...?","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"B1","code":"48","title":"MY LIFE RECAP","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"B1","code":"49","title":"FINAL REVIEW","goal":"","grammar":"","vocab":"","pages":"","homework":""},{"level":"B1","code":"50","title":"MOCK TEST 1","goal":"","grammar":"","vocab":"","pages":"","homework":""}],"inactiveStudents":[{"name":"Thais Botelho","level":"B1","reason":"Saiu","active":false}],"records":[{"id":1788561225894,"date":"2026-09-04","student":"Lorenna + Claudia","schedule":"Lorenna + Claudia|Sexta|11:00–12:00","status":"🔄 Rep. Pendente","warmup":"","lesson":"Não tivemos aulas. Motivo: eu estava no dentista","progress":100,"stoppedAt":"","homeworkDone":"✅ Sim","note":""},{"id":1788561270909,"date":"2026-09-04","student":"Pedro Henrique + Isabella Rissi","schedule":"Pedro Henrique + Isabella Rissi|Sexta|14:00–15:00","status":"✔️ Rep. Feita","warmup":"","lesson":"Não tivemos aulas. Motivo: Pedro e Isabella estavam ocupados. Foi enviado um listening.","progress":100,"stoppedAt":"","homeworkDone":"✅ Sim","note":""},{"id":1788561408195,"date":"2026-09-04","student":"Gustavo","schedule":"Gustavo|Sexta|15:00–16:00","status":"✅ Presente","warmup":"","lesson":"2B — Describe travel problems","progress":50,"stoppedAt":"","homeworkDone":"✅ Sim","note":"O homework enviado foi somente um PDF contendo a história do áudio 2.02 da unidade (Flight attendant had a problem in plane)"},{"id":1788561489677,"date":"2026-09-04","student":"Thais de Fátima + Geovanna Inacio + Emilly Fonseca","schedule":"Thais de Fátima + Geovanna Inacio + Emilly Fonseca|Sexta|16:00–17:00","status":"✅ Presente","warmup":"","lesson":"2B — Talk about study habits","progress":75,"stoppedAt":"","homeworkDone":"✅ Sim","note":"Faltou a página 2 da subunidade mas já passei o homework. Geovanna faltou."}],"warmupUsage":[],"customLessons":[]};
 const DAYMAP = ["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
-const STORAGE_KEY = "ewd_diario_v1";
+const SPACE_MODE = (()=>{ try{ return localStorage.getItem("ewd_role")==="team" && localStorage.getItem("ewd_space")==="1"; }catch(e){ return false; } })();
+const STORAGE_KEY = SPACE_MODE ? "ewd_space_v1" : "ewd_diario_v1";
+function isSpace(){ return SPACE_MODE; }
+// Meu espaço (equipe): a biblioteca de aulas vem sempre da cópia EWD deste navegador; alunos e financeiro são só dela.
+function spaceLibrary(data){
+  try{ const ewd=JSON.parse(localStorage.getItem("ewd_diario_v1")||"null"); if(ewd){ ["lessons","customLessons","a1OrderVersion"].forEach(k=>{ if(ewd[k]!==undefined) data[k]=deepClone(ewd[k]); }); } }catch(e){}
+  return data;
+}
 
 function deepClone(x){return JSON.parse(JSON.stringify(x))}
 function groupMembers(s){
@@ -878,10 +890,16 @@ function load(){
   const saved = localStorage.getItem(STORAGE_KEY);
   if(saved){
     try{
-      const data = applyCurriculum(ensureGroupData(JSON.parse(saved)));
+      let parsed=JSON.parse(saved); if(SPACE_MODE) parsed=spaceLibrary(parsed);
+      const data = applyCurriculum(ensureGroupData(parsed));
       save(data,{touch:false});
       return data;
     }catch(e){}
+  }
+  if(SPACE_MODE){
+    const base=deepClone(INITIAL); ["students","inactiveStudents","records","warmupUsage"].forEach(k=>base[k]=[]);
+    const data=applyCurriculum(ensureGroupData(spaceLibrary(base))); data.updatedAt=0; data._fromInitial=true; data._space=true;
+    save(data,{touch:false}); return data;
   }
   const data = applyCurriculum(ensureGroupData(deepClone(INITIAL)));
   data.updatedAt = 0; data._fromInitial = true; // base inicial: o Notion sempre tem prioridade sobre ela
@@ -942,7 +960,8 @@ function localISO(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()
 function todayISO(){return localISO()}
 
 function go(view){
-  if(isTeam()&&!TEAM_VIEWS.includes(view)) view="equipe";
+  if(isSpace()&&!SPACE_VIEWS.includes(view)) view="students";
+  else if(isTeam()&&!isSpace()&&!TEAM_VIEWS.includes(view)) view="equipe";
   document.body.classList.remove("nav-open");
   document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
   document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
@@ -953,7 +972,7 @@ function go(view){
   renderAll();
   window.scrollTo(0,0);
 }
-document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.view));
+document.querySelectorAll("#nav button[data-view]").forEach(b=>b.onclick=()=>go(b.dataset.view));
 function toggleNavGroup(g){ const el=document.querySelector(`.navgroup[data-g="${g}"]`); el.classList.toggle("closed"); try{ const st=JSON.parse(localStorage.getItem("ewd_nav")||"{}"); st[g]=el.classList.contains("closed"); localStorage.setItem("ewd_nav",JSON.stringify(st)); }catch(e){} }
 try{ const st=JSON.parse(localStorage.getItem("ewd_nav")||"{}"); Object.entries(st).forEach(([g,c])=>{ if(c) document.querySelector(`.navgroup[data-g="${g}"]`)?.classList.add("closed"); }); }catch(e){}
 todayLabel.textContent = new Intl.DateTimeFormat("pt-BR",{dateStyle:"full"}).format(new Date());
@@ -2180,6 +2199,9 @@ function userIsEditing(){
   return document.getElementById("modalBack")?.classList.contains("show");
 }
 /* ---------- Papel: dona (Denise) ou equipe (Liayna) ---------- */
+const SPACE_VIEWS=["students","lista","cronogramas","finance","aulas","ficha"];
+function enterSpace(){ const go2=()=>{ try{ localStorage.setItem("ewd_space","1"); }catch(e){} location.reload(); }; if(Cloud.enabled()&&!isSpace()) Cloud.sync("save").finally(go2); else go2(); }
+function exitSpace(){ const go2=()=>{ try{ localStorage.removeItem("ewd_space"); }catch(e){} location.reload(); }; if(Cloud.enabled()&&isSpace()) Cloud.spaceSync("save").finally(go2); else go2(); }
 const TEAM_VIEWS=["equipe","aulas","students","lista","cronogramas","pendencias","culture","ficha"];
 function isTeam(){ return localStorage.getItem("ewd_role")==="team"; }
 function teamName(){ return DB.teamName||"Liayna"; }
@@ -2196,22 +2218,24 @@ function setRole(role){
   applyRole(); if(was!==role&&role==="team") go("equipe");
 }
 function applyRole(){
-  const t=isTeam(); document.body.classList.toggle("team-mode",t);
-  document.querySelectorAll("#nav .navgroup").forEach(g=>{ const any=[...g.querySelectorAll("button[data-view]")].some(b=>b.hasAttribute("data-team")); g.classList.toggle("team-off",!any); });
-  const sub=document.querySelector(".brand-wrap .sub"); if(sub) sub.textContent=t?`Acesso da equipe · ${teamName()}`:"English with Denise · hub da escola";
+  const t=isTeam(), sp=isSpace(); document.body.classList.toggle("team-mode",t); document.body.classList.toggle("space-mode",sp);
+  const attr=sp?"data-space":"data-team";
+  document.querySelectorAll("#nav .navgroup").forEach(g=>{ const any=[...g.querySelectorAll("button[data-view]")].some(b=>b.hasAttribute(attr))||(sp&&!!g.querySelector("#navSpaceOut")); g.classList.toggle("team-off",t&&!any); });
+  const sub=document.querySelector(".brand-wrap .sub"); if(sub) sub.textContent=sp?"Meu espaço · alunos e financeiro só seus":t?`Acesso da equipe · ${teamName()}`:"English with Denise · hub da escola";
   const ne=document.getElementById("navEquipe"); if(ne) ne.textContent=t?"🌟 Meu painel":`🌟 Painel da ${teamName()}`;
 }
 var Cloud = {
   pw: localStorage.getItem("ewd_cloud_pw")||"",
+  session: localStorage.getItem("ewd_session")||"",
   state:"off", msg:"", lastPing:null,
   queue: (()=>{ try{return JSON.parse(localStorage.getItem("ewd_cloud_queue")||"[]")}catch(e){return []} })(),
   dropped: [],
   pushTimer:null, pushing:false, pushAgain:false, processing:false,
-  enabled(){ return !!this.pw; },
+  enabled(){ return !!(this.pw||this.session); },
   async call(path, body){
     let r;
     try{
-      r = await fetch("/api/"+path,{method:"POST",headers:{"Content-Type":"application/json","x-ewd-password":this.pw},body:JSON.stringify(body)});
+      r = await fetch("/api/"+path,{method:"POST",headers:Object.assign({"Content-Type":"application/json"},this.session?{"x-ewd-session":this.session}:{"x-ewd-password":this.pw}),body:JSON.stringify(body)});
     }catch(e){ throw new Error("Sem conexão com a internet."); }
     let data=null; try{ data=await r.json(); }catch(e){}
     if(!data){
@@ -2247,8 +2271,31 @@ var Cloud = {
   syncState(){ return {baseLocal:Number(localStorage.getItem("ewd_sync_base_local")||0), baseSaved:Number(localStorage.getItem("ewd_sync_base_saved")||0)}; },
   setBase(saved){ localStorage.setItem("ewd_sync_base_local",String(Date.now())); localStorage.setItem("ewd_sync_base_saved",String(saved||0)); this.lastSync=Date.now(); },
   // Sincronização nos dois sentidos: baixa o que o outro aparelho salvou, junta com o que tem aqui e sobe o resultado.
+  // Meu espaço: cópia particular, "vale a mais recente" entre este aparelho e a nuvem.
+  spaceSnap(){ const d=deepClone(DB); ["lessons","customLessons","a1OrderVersion"].forEach(k=>delete d[k]); return d; },
+  async spaceSync(reason){
+    if(this.syncing){ this.syncAgain=true; return; }
+    if(reason!=="save"&&userIsEditing()) return;
+    this.syncing=true; this.setState("busy","Sincronizando o seu espaço…");
+    try{
+      const r=await this.notion("spaceLoad");
+      const remoteAt=Number(r.data&&r.data.updatedAt||0), localAt=Number(DB.updatedAt||0);
+      if(r.data&&(DB._fromInitial||remoteAt>localAt)){
+        const d=applyCurriculum(ensureGroupData(spaceLibrary(deepClone(r.data)))); d._space=true;
+        DB=d; save(DB,{touch:false}); __keySig=keySigs(DB); renderAll();
+        this.setState("ok","Seu espaço foi atualizado com a cópia da nuvem");
+      } else if(!r.data||localAt>remoteAt){
+        const o=await this.notion("spaceSave",{data:this.spaceSnap(),expect:r.savedAt||0});
+        if(o.conflict){ this.syncing=false; setTimeout(()=>this.spaceSync("save"),600); return; }
+        this.setState("ok","Seu espaço foi salvo às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}));
+      } else this.setState("ok","Seu espaço está em dia");
+    }catch(e){ this.setState("err",e.message); }
+    this.syncing=false;
+    if(this.syncAgain){ this.syncAgain=false; setTimeout(()=>this.spaceSync("save"),300); }
+  },
   async sync(reason){
     if(!this.enabled()) return;
+    if(isSpace()) return this.spaceSync(reason);
     if(this.syncing){ this.syncAgain=true; return; }
     if(reason!=="save"&&userIsEditing()) return;      // não troca os dados enquanto você digita
     this.syncing=true; this.setState("busy","Sincronizando…");
@@ -2319,11 +2366,12 @@ var Cloud = {
     if(!this.enabled()){ this.setState("off","Clique para conectar ao Notion"); return; }
     localStorage.setItem("ewd_cloud_synced_v1","1");
     await this.sync("init");
-    if(DB._fromInitial&&this.state!=="err") this.setState("err","O Notion ainda está vazio e este navegador só tem a base inicial. Importe seu backup JSON (⬆️ Importar).");
+    if(DB._fromInitial&&!isSpace()&&this.state!=="err") this.setState("err","O Notion ainda está vazio e este navegador só tem a base inicial. Importe seu backup JSON (⬆️ Importar).");
     this.processQueue();
   },
   enqueue(action,payload){
     if(!this.enabled()) return;
+    if(isSpace()) return;   // Meu espaço: nada vai para as bases da Denise
     if(isTeam()&&!["upsertRecord","saveMeeting"].includes(action)) return;   // equipe: só registros de aula
     this.queue.push({action,payload:deepClone(payload),tries:0});
     this.persistQueue(); this.processQueue();
@@ -2378,16 +2426,41 @@ function openCloudSettings(){
     <div class="notice ${Cloud.state==="ok"?"ok":Cloud.state==="err"?"":"blue"}" style="margin-bottom:14px"><b>Status:</b> ${esc(Cloud.enabled()?(Cloud.msg||Cloud.state):"não conectado neste navegador")}
       ${Cloud.queue.length?`<br><span class="small">${Cloud.queue.length} item(ns) aguardando envio.</span>`:""}
       ${Cloud.dropped.length?`<br><span class="small">${Cloud.dropped.length} item(ns) não puderam ser enviados: ${esc(Cloud.dropped[Cloud.dropped.length-1].error)}</span>`:""}</div>
+    ${Cloud.session?`<div class="notice ok" style="margin-bottom:12px">Conectada com o e-mail <b>${esc(localStorage.getItem("ewd_session_email")||"")}</b>.</div>`:`
+    <div class="card" style="background:#fbf8ff;border-color:#e6dcf2;margin-bottom:14px"><b>🌟 É da equipe? Entre com o seu e-mail</b>
+      <div class="muted small" style="margin:4px 0 10px">Você recebe um código de 6 números no e-mail.</div>
+      <div class="toolbar" style="flex-wrap:wrap;gap:6px"><input id="teamEmail" type="email" placeholder="seu@email.com" autocomplete="email" style="flex:1;min-width:200px"><button class="btn primary" onclick="teamSendCode()">Enviar código</button></div>
+      <div class="toolbar" id="teamCodeRow" style="flex-wrap:wrap;gap:6px;margin-top:8px;display:none"><input id="teamCode" inputmode="numeric" maxlength="6" placeholder="Código de 6 números" style="flex:1;min-width:160px;letter-spacing:4px;font-weight:800"><button class="btn primary" onclick="teamVerify()">Entrar</button></div>
+      <div id="teamMsg" class="small muted" style="margin-top:8px"></div></div>
     <label>Senha do painel <span class="muted">(a mesma da variável EWD_PASSWORD na Vercel)</span></label>
-    <input id="cloudPw" type="password" value="${esc(Cloud.pw)}" placeholder="Digite a senha do painel" autocomplete="current-password">
+    <input id="cloudPw" type="password" value="${esc(Cloud.pw)}" placeholder="Digite a senha do painel" autocomplete="current-password">`}
     <div class="toolbar" style="margin-top:12px">
-      <button class="btn primary" onclick="cloudConnect()">Conectar e testar</button>
+      ${Cloud.session?"":`<button class="btn primary" onclick="cloudConnect()">Conectar e testar</button>`}
       ${Cloud.enabled()?`<button class="btn primary" onclick="Cloud.sync('manual').then(()=>{document.getElementById('cloudTest').textContent=Cloud.msg})">🔄 Sincronizar agora</button>
-      <button class="btn" onclick="cloudPullNow()">⬇️ Substituir pelo Notion</button>
-      <button class="btn" onclick="Cloud.syncAll()">⬆️ Enviar tudo para o Notion</button>
+      ${isTeam()?"":`<button class="btn" onclick="cloudPullNow()">⬇️ Substituir pelo Notion</button>
+      <button class="btn" onclick="Cloud.syncAll()">⬆️ Enviar tudo para o Notion</button>`}
       <button class="btn danger" onclick="cloudDisconnect()">Desconectar este navegador</button>`:""}
     </div>
     <div id="cloudTest" class="small muted" style="margin-top:12px"></div>`);
+}
+async function teamSendCode(){
+  const email=(document.getElementById("teamEmail").value||"").trim().toLowerCase(), msg=document.getElementById("teamMsg");
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ msg.textContent="Digite um e-mail válido."; return; }
+  msg.textContent="Enviando…";
+  try{ const r=await fetch("/api/auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"code",email})}); const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error||"Erro "+r.status);
+    document.getElementById("teamCodeRow").style.display="flex"; document.getElementById("teamCode").focus();
+    msg.textContent="Se esse e-mail tiver acesso, o código chega em instantes. Confira também o spam."; window._teamEmail=email;
+  }catch(e){ msg.textContent=e.message; }
+}
+async function teamVerify(){
+  const code=(document.getElementById("teamCode").value||"").replace(/\D/g,""), msg=document.getElementById("teamMsg"), email=window._teamEmail;
+  if(code.length!==6){ msg.textContent="O código tem 6 números."; return; }
+  msg.textContent="Conferindo…";
+  try{ const r=await fetch("/api/auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"verify",email,code})}); const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error||"Erro "+r.status);
+    localStorage.setItem("ewd_session",d.session); localStorage.setItem("ewd_session_email",d.email); localStorage.removeItem("ewd_cloud_pw");
+    Cloud.session=d.session; Cloud.pw="";
+    await Cloud.notion("ping"); closeModal(); await Cloud.init(); toast&&toast("Bem-vinda! ✨");
+  }catch(e){ msg.textContent=e.message; }
 }
 async function cloudConnect(){
   const pw=document.getElementById("cloudPw").value.trim();
@@ -2411,7 +2484,8 @@ async function cloudPullNow(){
 }
 function cloudDisconnect(){
   if(!confirm("Desconectar este navegador do Notion? Os dados continuam salvos no Notion.")) return;
-  localStorage.removeItem("ewd_cloud_pw"); Cloud.pw=""; Cloud.setState("off"); closeModal();
+  localStorage.removeItem("ewd_cloud_pw"); localStorage.removeItem("ewd_session"); localStorage.removeItem("ewd_session_email"); localStorage.removeItem("ewd_space");
+  Cloud.pw=""; Cloud.session=""; Cloud.setState("off"); closeModal(); if(isSpace()) location.reload();
 }
 
 
@@ -4216,7 +4290,7 @@ function cashHTML(){
       <table><thead><tr><th>Tipo</th><th>Categoria</th><th>Valor</th><th>✓</th><th></th></tr></thead><tbody>${d.fixas.map(fixRow).join("")}</tbody>
       <tfoot><tr><td></td><td></td><td class="cs-sum">${fmtBRL(d.fixTotal)}</td><td colspan="2"></td></tr></tfoot></table>
       <button class="cs-add" onclick="cashAddRow('fixas')">+ linha</button>
-      ${(()=>{ const eq=d.equipe; const eqRow=r=>`<tr data-row="${esc(r.id)}" class="${r.ok?"ok":""}"><td class="c-d">${cell("equipe",r,"day","text",'inputmode="numeric"')}</td>
+      ${isSpace()?"":(()=>{ const eq=d.equipe; const eqRow=r=>`<tr data-row="${esc(r.id)}" class="${r.ok?"ok":""}"><td class="c-d">${cell("equipe",r,"day","text",'inputmode="numeric"')}</td>
         <td class="c-c"><input data-f="who" value="${esc(r.who||"")}" placeholder="Liayna" style="font-weight:700" onchange='cashRow("equipe",${JSON.stringify(r.id)},"who",this.value)'><input data-f="act" list="csEqAct" value="${esc(r.act||"")}" placeholder="Atividade" style="font-size:12px;color:#5d7466" onchange='cashRow("equipe",${JSON.stringify(r.id)},"act",this.value)'></td>
         <td class="c-h"><input type="number" step="0.5" min="0" value="${r.hours??""}" title="Horas" onchange='cashRow("equipe",${JSON.stringify(r.id)},"hours",this.value)'></td>
         <td class="c-h"><input type="number" step="1" min="0" value="${r.rate??""}" title="Valor por hora" onchange='cashRow("equipe",${JSON.stringify(r.id)},"rate",this.value)'></td>
@@ -4245,7 +4319,7 @@ function cashHTML(){
           <div class="muted small">reservado ${fmtBRL(a)} · gasto ${fmtBRL(sp)} · ${over?`<b style="color:#B4472F">passou ${fmtBRL(sp-a)}</b>`:`sobra ${fmtBRL(a-sp)}`}</div></div>`; }).join("")}
       <div class="muted small">Gastos entram em cada parte pela coluna “De” das despesas.</div>
     </div>
-    <div class="card span6"><h3>🎯 Meta 2027: viver do English with Denise</h3>
+    <div class="card span6"><h3>🎯 ${isSpace()?"Minha meta: viver das minhas aulas":"Meta 2027: viver do English with Denise"}</h3>
       <div class="formgrid" style="grid-template-columns:1fr 1fr">
         <div><label>Salário que você quer por mês</label><input type="number" step="50" value="${g.salary||""}" placeholder="Ex.: 5000" onchange="cashGoal('salary',this.value)"></div>
         <div><label>Mensalidade por aluno</label><input type="number" step="5" value="${fee}" onchange="cashGoal('fee',this.value)"></div>
@@ -4258,7 +4332,7 @@ function cashHTML(){
       </div>`:`<div class="muted small" style="margin-top:8px">Coloque o salário que você quer ter para ver quanto o EWD precisa faturar e quantos alunos faltam.</div>`}
     </div>
   </div>
-  <div class="grid" style="margin-top:16px">${exitPlanHTML(d)}</div>
+  ${isSpace()?"":`<div class="grid" style="margin-top:16px">${exitPlanHTML(d)}</div>`}
   <div class="card" style="margin-top:16px"><h3>📅 ${y} mês a mês</h3>
     <div class="cash-year">${months.map(x=>`<div class="cy" onclick="FIN_UI.month='${x.mm}';renderFinance()" title="${monthLabel(x.mm)} · receitas ${fmtBRL(x.income)} · despesas ${fmtBRL(x.totalDesp)}"><div class="cy-bars"><i style="height:${x.income/maxY*100}%;background:#6fa57a"></i><i style="height:${x.totalDesp/maxY*100}%;background:#E46A2E"></i></div><span class="${x.mm===m?"on":""}">${monthLabel(x.mm).slice(0,3).toLowerCase()}</span></div>`).join("")}</div>
     <div class="muted small" style="margin-top:6px"><span style="color:#6fa57a">■</span> receitas · <span style="color:#E46A2E">■</span> despesas · clique num mês para abrir</div>
@@ -4869,6 +4943,7 @@ function renderEquipe(){
   const covTxt=c=>`${dateBR(c.start).slice(0,5)} a ${dateBR(c.end).slice(0,5)}${c.note?" · "+esc(c.note):""}`;
   box.innerHTML=`
   <div class="page-head"><div><h2 style="margin:0;font-family:Georgia,serif">Oi, ${esc(name)}! 🌟</h2><div class="muted small">${isTeam()?"Seu painel no EWD Studio":"Assim o painel aparece para "+esc(name)+" (ela vê só o que é dela)"}</div></div><button class="btn primary" onclick="openCombinado()">📄 Nosso combinado 2027</button></div>
+  ${isTeam()?`<div class="card space-cta"><div><b>🌱 Meu espaço</b><div class="muted small">Seus alunos, cronogramas, diários e financeiro, usando as aulas EWD. Só você vê essa parte.</div></div><button class="btn primary" onclick="enterSpace()">Abrir meu espaço</button></div>`:""}
   ${DB.teamNote?`<div class="card" style="background:#f4eefa;border-color:#e2d6f0;margin-bottom:14px"><b>📌 Recado da Denise</b><div style="white-space:pre-line;margin-top:6px">${esc(DB.teamNote)}</div></div>`:""}
   <div class="kpis">
     <div class="kpic hl"><div class="k">Minhas pendências</div><div class="v">${open.length}</div><div class="d">${late?late+" atrasada(s)":"nenhuma atrasada"}</div></div>

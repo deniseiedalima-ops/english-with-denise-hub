@@ -3,8 +3,8 @@ const L = require("./_lib");
 const { IDS, notion } = L;
 
 // ---------- Snapshot (full dashboard copy stored as JSON code blocks) ----------
-async function loadSnapshot() {
-  const blocks = await L.listChildren(IDS.snapshot);
+async function loadSnapshot(pageId = IDS.snapshot) {
+  const blocks = await L.listChildren(pageId);
   const groups = {};
   for (const b of blocks) {
     if (b.type !== "code") continue;
@@ -19,7 +19,7 @@ async function loadSnapshot() {
   return { data: null, savedAt: 0 };
 }
 
-async function saveSnapshot(data, expect) {
+async function saveSnapshot(data, expect, pageId = IDS.snapshot) {
   const json = JSON.stringify(data);
   if (json.length > 3_800_000) throw new Error(`Dados grandes demais para salvar (${Math.round(json.length / 1024)} KB). Use fotos menores ou remova algumas imagens da página de links.`);
   const stamp = String(Date.now());
@@ -28,7 +28,7 @@ async function saveSnapshot(data, expect) {
   for (let i = 0; i < json.length; i += perBlock) {
     children.push({ object: "block", type: "code", code: { language: "json", caption: L.rt(stamp, 1), rich_text: L.rt(json.slice(i, i + perBlock), 100) } });
   }
-  const before = await L.listChildren(IDS.snapshot);
+  const before = await L.listChildren(pageId);
   if (expect != null) {
     // Só grava se ninguém salvou depois da cópia que este aparelho leu (evita um aparelho apagar o que o outro acabou de salvar)
     const stamps = before.filter((b) => b.type === "code").map((b) => Number((b.code.caption || []).map((x) => x.plain_text).join("") || 0));
@@ -36,14 +36,14 @@ async function saveSnapshot(data, expect) {
     if (current !== Number(expect)) return { conflict: true, savedAt: current };
   }
   // Um bloco por envio: o Notion recusa pedidos acima de ~500 KB (fotos da página deixam a cópia grande).
-  for (const ch of children) await L.notion(`/blocks/${IDS.snapshot}/children`, "PATCH", { children: [ch] });
+  for (const ch of children) await L.notion(`/blocks/${pageId}/children`, "PATCH", { children: [ch] });
   // Remove previous copies only after the new one is written.
   for (const b of before) {
     if (b.type === "code") await notion(`/blocks/${b.id}`, "DELETE").catch(() => {});
   }
   if (expect != null) {
     // Outro aparelho gravou ao mesmo tempo? Avisa para este aparelho juntar de novo.
-    const after = await L.listChildren(IDS.snapshot);
+    const after = await L.listChildren(pageId);
     const newer = after.some((b) => b.type === "code" && Number((b.code.caption || []).map((x) => x.plain_text).join("") || 0) > Number(stamp));
     if (newer) return { conflict: true, savedAt: Number(stamp) };
   }
@@ -315,7 +315,20 @@ async function teamSave({ data, expect }) {
   return saveSnapshot(mergeTeam(cur.data, data || {}), cur.savedAt || 0);
 }
 const combinado = async () => ({ html: require("./_combinado.js") });
-const TEAM_ACTIONS = { ping: async () => ({ ...(await ping()), role: "team" }), load: teamLoad, save: teamSave, upsertRecord, saveMeeting, combinado };
+// ---------- Espaço particular de cada pessoa da equipe (alunos e financeiro dela) ----------
+// Fica numa página filha da página do snapshot. A dona não recebe esses dados pelo Studio (não há ação para isso).
+async function spacePage(who) {
+  const titulo = "🌱 Espaço — " + who;
+  const kids = await L.listChildren(IDS.snapshot);
+  const found = kids.find((k) => k.type === "child_page" && k.child_page && k.child_page.title === titulo);
+  if (found) return found.id;
+  const p = await notion("/pages", "POST", { parent: { page_id: IDS.snapshot }, properties: { title: { title: L.rt(titulo, 1) } } });
+  return p.id;
+}
+async function spaceLoad(body) { const id = await spacePage(body._who); return { ...(await loadSnapshot(id)), who: body._who }; }
+async function spaceSave(body) { const id = await spacePage(body._who); return saveSnapshot(body.data || {}, body.expect, id); }
+
+const TEAM_ACTIONS = { spaceLoad, spaceSave, ping: async () => ({ ...(await ping()), role: "team" }), load: teamLoad, save: teamSave, upsertRecord, saveMeeting, combinado };
 
 const ACTIONS = { ping: async () => ({ ...(await ping()), role: "owner" }), combinado, load: async (b) => ({ ...(await loadSnapshot(b)), role: "owner" }), save: ({ data, expect }) => saveSnapshot(data, expect), upsertStudent, upsertRecord, saveMeeting, deleteMeeting, publishReport, unpublishReport, upsertProject, upsertPost, deleteItem };
 
@@ -323,6 +336,7 @@ module.exports = async (req, res) => {
   if (!L.checkAuth(req, res)) return;
   try {
     const body = await L.readJson(req);
+    body._who = req.ewdEmail || "equipe";   // nunca vem do navegador
     const fn = req.ewdRole === "team" ? TEAM_ACTIONS[body.action] : ACTIONS[body.action];
     if (!fn && req.ewdRole === "team") return L.send(res, 403, { error: "Acesso da equipe não permite esta ação." });
     if (!fn) return L.send(res, 400, { error: "Ação desconhecida." });
