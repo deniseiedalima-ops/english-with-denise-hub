@@ -314,9 +314,10 @@ async function teamSave({ data, expect }) {
   if (expect != null && Number(cur.savedAt || 0) !== Number(expect)) return { conflict: true, savedAt: cur.savedAt };
   return saveSnapshot(mergeTeam(cur.data, data || {}), cur.savedAt || 0);
 }
-const TEAM_ACTIONS = { ping: async () => ({ ...(await ping()), role: "team" }), load: teamLoad, save: teamSave, upsertRecord, saveMeeting };
+const combinado = async () => ({ html: require("./_combinado.js") });
+const TEAM_ACTIONS = { ping: async () => ({ ...(await ping()), role: "team" }), load: teamLoad, save: teamSave, upsertRecord, saveMeeting, combinado };
 
-const ACTIONS = { ping: async () => ({ ...(await ping()), role: "owner" }), load: async (b) => ({ ...(await loadSnapshot(b)), role: "owner" }), save: ({ data, expect }) => saveSnapshot(data, expect), upsertStudent, upsertRecord, saveMeeting, deleteMeeting, publishReport, unpublishReport, upsertProject, upsertPost, deleteItem };
+const ACTIONS = { ping: async () => ({ ...(await ping()), role: "owner" }), combinado, load: async (b) => ({ ...(await loadSnapshot(b)), role: "owner" }), save: ({ data, expect }) => saveSnapshot(data, expect), upsertStudent, upsertRecord, saveMeeting, deleteMeeting, publishReport, unpublishReport, upsertProject, upsertPost, deleteItem };
 
 module.exports = async (req, res) => {
   if (!L.checkAuth(req, res)) return;

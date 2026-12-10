@@ -4839,6 +4839,14 @@ function eqSetNote(v){ DB.teamNote=v; save(); }
 function eqSetRate(v){ DB.teamRate=Number(v)||40; save(); renderEquipe(); }
 function eqAddCover(){ const g=x=>document.getElementById(x), a=g("eqCs").value, b=g("eqCe").value; if(!a||!b||b<a){ alert("Escolha o início e o fim da semana de cobertura."); return; } DB.teamCover=DB.teamCover||[]; DB.teamCover.push({id:"cv_"+Date.now().toString(36),start:a,end:b,note:(g("eqCn").value||"").trim()}); save(); renderEquipe(); }
 function eqDelCover(id){ if(!confirm("Tirar esta semana de cobertura?")) return; DB.teamCover=(DB.teamCover||[]).filter(c=>c.id!==id); save(); renderEquipe(); }
+/* Pré-contrato da Liayna: só abre com senha (dona ou equipe) */
+async function openCombinado(){
+  const w=window.open("","_blank"); if(!w){ alert("O navegador bloqueou a janela. Permita pop-ups para o Studio e tente de novo."); return; }
+  w.document.write('<p style="font-family:sans-serif;padding:24px">Carregando o combinado…</p>');
+  try{ const d=await Cloud.notion("combinado"); if(!d||!d.html) throw new Error(d&&d.error||"sem conteúdo");
+    w.document.open(); w.document.write(d.html); w.document.close();
+  }catch(e){ w.document.body.innerHTML='<p style="font-family:sans-serif;padding:24px">Não deu para abrir: '+esc(e.message||String(e))+'. Confira se o Studio está conectado (☁️).</p>'; }
+}
 function renderEquipe(){
   const box=document.getElementById("equipe"); if(!box||!box.classList.contains("active")) return;
   const name=teamName(), t=todayISO(), m=monthISO();
@@ -4860,7 +4868,7 @@ function renderEquipe(){
       <div class="ag-next">${nx?`➡️ Próxima: <b>${esc(nx.title)}</b>${l?` <span class="muted small">${esc(l.level)} · ${esc(l.code)}</span> ${libLinks(l)}`:""}`:`<span class="muted small">Sem cronograma: veja o diário</span>`}</div></div></div>`; };
   const covTxt=c=>`${dateBR(c.start).slice(0,5)} a ${dateBR(c.end).slice(0,5)}${c.note?" · "+esc(c.note):""}`;
   box.innerHTML=`
-  <div class="page-head"><div><h2 style="margin:0;font-family:Georgia,serif">Oi, ${esc(name)}! 🌟</h2><div class="muted small">${isTeam()?"Seu painel no EWD Studio":"Assim o painel aparece para "+esc(name)+" (ela vê só o que é dela)"}</div></div></div>
+  <div class="page-head"><div><h2 style="margin:0;font-family:Georgia,serif">Oi, ${esc(name)}! 🌟</h2><div class="muted small">${isTeam()?"Seu painel no EWD Studio":"Assim o painel aparece para "+esc(name)+" (ela vê só o que é dela)"}</div></div><button class="btn primary" onclick="openCombinado()">📄 Nosso combinado 2027</button></div>
   ${DB.teamNote?`<div class="card" style="background:#f4eefa;border-color:#e2d6f0;margin-bottom:14px"><b>📌 Recado da Denise</b><div style="white-space:pre-line;margin-top:6px">${esc(DB.teamNote)}</div></div>`:""}
   <div class="kpis">
     <div class="kpic hl"><div class="k">Minhas pendências</div><div class="v">${open.length}</div><div class="d">${late?late+" atrasada(s)":"nenhuma atrasada"}</div></div>
