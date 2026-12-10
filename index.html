@@ -2508,13 +2508,13 @@ function renderHistory(){
       ${selected?`<button class="btn primary" onclick='openIndividualHistory(${JSON.stringify(selected)})'>Abrir histórico completo de ${esc(selected)}</button>`:""}
     </div>
   </div>
-  <div class="card tablewrap"><table class="table"><thead><tr><th>Data</th><th>Aluno / turma</th><th>Status individual</th><th>Warm-up</th><th>Lição</th><th>Progresso</th><th>Onde parou</th></tr></thead><tbody>
+  <div class="card tablewrap"><table class="table"><thead><tr><th>Data</th><th>Aluno / turma</th><th>Status individual</th><th>Warm-up</th><th>Lição</th><th>Progresso</th><th>Onde parou</th><th></th></tr></thead><tbody>
     ${rows.map(r=>{
       const st=selected?memberStatus(r,selected):r.status;
       const attendanceText=Array.isArray(r.attendance)&&r.attendance.length>1
         ? r.attendance.map(a=>`${esc(a.name)}: ${esc(a.status)}`).join("<br>")
         : esc(st);
-      return `<tr><td>${dateBR(r.date)}</td><td>${esc(r.student)}</td><td>${attendanceText}</td><td>${esc(r.warmup||"")}</td><td>${esc(r.lesson||"")}</td><td>${esc(r.progress||0)}%</td><td>${esc(r.stoppedAt||"")}</td></tr>`;
+      return `<tr><td>${dateBR(r.date)}</td><td>${esc(r.student)}</td><td>${attendanceText}</td><td>${esc(r.warmup||"")}</td><td>${esc(r.lesson||"")}</td><td>${esc(r.progress||0)}%</td><td>${esc(r.stoppedAt||"")}</td><td>${recEditBtn(r)}</td></tr>`;
     }).join("") || `<tr><td colspan="7" class="muted">Nenhum registro encontrado.</td></tr>`}
   </tbody></table></div>`;
 }
@@ -2541,11 +2541,11 @@ function openIndividualHistory(name){
     <br><span class="small"><b>Presença:</b> ${esc(memberStatus(last,name))}</span>
     ${last.stoppedAt?`<br><span class="small"><b>Onde parou:</b> ${esc(last.stoppedAt)}</span>`:""}
   </div>`:""}
-  <div class="card tablewrap"><table class="table"><thead><tr><th>Data</th><th>Turma</th><th>Presença</th><th>Warm-up</th><th>Lição</th><th>Progresso</th><th>Homework / Obs.</th></tr></thead><tbody>
+  <div class="card tablewrap"><table class="table"><thead><tr><th>Data</th><th>Turma</th><th>Presença</th><th>Warm-up</th><th>Lição</th><th>Progresso</th><th>Homework / Obs.</th><th></th></tr></thead><tbody>
     ${hist.map(r=>`<tr>
       <td>${dateBR(r.date)}</td><td>${esc(r.student)}</td><td><b>${esc(memberStatus(r,name))}</b></td>
       <td>${esc(r.warmup||"—")}</td><td><b>${esc(r.lesson||"—")}</b></td><td>${esc(r.progress??0)}%</td>
-      <td>${esc([r.homeworkDone||"",r.note||""].filter(Boolean).join(" · ")||"—")}</td>
+      <td>${esc([r.homeworkDone||"",r.note||""].filter(Boolean).join(" · ")||"—")}</td><td>${recEditBtn(r)}</td>
     </tr>`).join("")||`<tr><td colspan="8">Sem registros.</td></tr>`}
   </tbody></table></div>
   <div class="toolbar" style="margin-top:14px"><button class="btn primary" onclick="closeModal()">Fechar histórico</button></div>`);
@@ -2640,16 +2640,25 @@ function renderAdmin(){
   </div>`;
 }
 
-function openRegister(key){
+function recEditBtn(r){ return `<button class="btn small" title="Editar este registro" onclick='openEditRecord(${JSON.stringify(r.id)})'>✏️</button>`; }
+function openEditRecord(id){
+  const r=(DB.records||[]).find(x=>String(x.id)===String(id)); if(!r) return;
+  let s=DB.students.find(x=>studentKey(x)===r.schedule)||DB.students.find(x=>x.name===r.student)||(DB.inactiveStudents||[]).find(x=>x.name===r.student);
+  if(!s){ alert("Não encontrei a turma deste registro."); return; }
+  if(!DB.students.includes(s)){ alert("Esta turma está inativa. Reative para editar o registro."); return; }
+  openRegister(studentKey(s), r.id);
+}
+function openRegister(key, editId){
   const s=DB.students.find(x=>studentKey(x)===key); if(!s)return;
+  const ed=editId!=null?(DB.records||[]).find(x=>String(x.id)===String(editId)):null;
   const hist=studentHistory(s.name), last=hist[0];
   const lastLesson=last?.lesson || s.last || "";
   const lastProg=last?.progress ?? s.progress ?? 0;
   const suggestions=suggestWarmups(s.name);
   const lvLessons=allLessons().filter(l=>l.level===s.level || l.level==="CONV");
   showModal(`
-    <div class="modalhead"><div><h2>${esc(s.name)}</h2><div class="muted">${esc(s.day)} · ${esc(s.time)} · ${esc(s.level)}</div></div><button class="btn" onclick="closeModal()">Fechar</button></div>
-    ${lastLesson?`<div class="notice ${lastProg<100?'':'blue'}"><b>Última aula:</b> ${esc(lastLesson)} · ${lastProg}% ${lastProg<100?"— continuar mesma aula":""}</div>`:""}
+    <div class="modalhead"><div><h2>${ed?"✏️ Editar registro · ":""}${esc(s.name)}</h2><div class="muted">${esc(s.day)} · ${esc(s.time)} · ${esc(s.level)}</div></div><button class="btn" onclick="closeModal()">Fechar</button></div>
+    ${ed?`<div class="notice blue">Você está corrigindo o registro de <b>${esc(dateBR(ed.date))}</b>. Ao salvar, ele é atualizado (não cria outro).</div>`:lastLesson?`<div class="notice ${lastProg<100?'':'blue'}"><b>Última aula:</b> ${esc(lastLesson)} · ${lastProg}% ${lastProg<100?"— continuar mesma aula":""}</div>`:""}
     <div class="hr"></div>
     <div class="formgrid">
       <div><label>Data</label><input id="rDate" type="date" value="${todayISO()}"></div>
@@ -2683,14 +2692,43 @@ function openRegister(key){
       <div><label>Homework enviado?</label><select id="rHwDone"><option>✅ Sim</option><option>❌ Não</option></select></div>
       <div class="full"><label>Homework / observação</label><textarea id="rNote" placeholder="Opcional"></textarea></div>
     </div>
-    <div class="toolbar" style="margin-top:14px"><button class="btn primary" onclick='saveRecord(${JSON.stringify(key)})'>Salvar aula</button></div>
+    <div class="toolbar" style="margin-top:14px;justify-content:space-between">${ed?`<button class="btn danger" onclick='deleteRecord(${JSON.stringify(ed.id)})'>Apagar registro</button>`:"<span></span>"}<button class="btn primary" onclick='saveRecord(${JSON.stringify(key)}${ed?","+JSON.stringify(ed.id):""})'>${ed?"Salvar alterações":"Salvar aula"}</button></div>
   `);
+  if(ed){ fillRecordForm(s,ed); return; }
   if(lastLesson && lastProg<100){
     let match = last?.lessonCode ? lvLessons.find(l=>l.level===last.lessonLevel && l.code===last.lessonCode) : null;
     if(!match) match=lvLessons.find(l=>lastLesson.toLowerCase().includes(l.title.toLowerCase())||lastLesson.toLowerCase().includes(l.code.toLowerCase()));
     if(match){rLesson.value=match.level+"||"+match.code; updateLessonPreview()}
     if(last?.stoppedAt) rStop.value=last.stoppedAt;
   }
+}
+function fillRecordForm(s,r){
+  rDate.value=r.date||todayISO();
+  if(r.warmup){ if(![...rWarm.options].some(o=>o.value===r.warmup)) rWarm.add(new Option(r.warmup,r.warmup)); rWarm.value=r.warmup; }
+  const lv=allLessons().find(l=>(r.lessonCode&&l.level===r.lessonLevel&&l.code===r.lessonCode)||(r.lesson&&r.lesson===`${l.code} — ${l.title}`));
+  if(lv){ if(![...rLesson.options].some(o=>o.value===lv.level+"||"+lv.code)) rLesson.add(new Option(`${lv.level} · ${lv.code} — ${lv.title}`,lv.level+"||"+lv.code)); rLesson.value=lv.level+"||"+lv.code; updateLessonPreview(); }
+  else if(r.lesson){ rCustom.value=r.lesson; }
+  const att=Array.isArray(r.attendance)?r.attendance:[];
+  if(document.querySelector(".member-statuses")){
+    document.querySelectorAll(".member-statuses").forEach(box=>{ const a=att.find(x=>x.name===box.dataset.member); const st=a?a.status:r.status; box.querySelectorAll(".status").forEach(b=>b.classList.toggle("selected",b.dataset.status===st)); if(!box.querySelector(".selected")) box.querySelector(".status").classList.add("selected"); });
+  } else {
+    const st=(att[0]&&att[0].status)||r.status; document.querySelectorAll("#statusGroup .status").forEach(b=>b.classList.toggle("selected",b.dataset.status===st)); if(!document.querySelector("#statusGroup .selected")) document.querySelector("#statusGroup .status")?.classList.add("selected");
+  }
+  const pg=Number(r.progress??100); document.querySelectorAll("#progGroup .status").forEach(b=>b.classList.toggle("selected",Number(b.dataset.prog)===pg));
+  document.querySelectorAll("#rSkills .skillchip").forEach(b=>b.classList.toggle("on",(r.skills||[]).includes(b.dataset.skill)));
+  if(r.participation) rPart.value=r.participation;
+  rStop.value=r.stoppedAt||""; if(r.homeworkDone) rHwDone.value=r.homeworkDone; rNote.value=r.note||"";
+}
+function syncStudentLast(s){
+  const h=studentHistory(s.name).filter(x=>!x.canceled); const last=h[0];
+  if(last){ s.last=last.lesson||s.last; s.progress=Number(last.progress??s.progress); }
+}
+function deleteRecord(id){
+  const r=(DB.records||[]).find(x=>String(x.id)===String(id)); if(!r) return;
+  if(!confirm(`Apagar o registro de ${dateBR(r.date)} (${r.lesson||"aula"})? Isso não dá para desfazer.`)) return;
+  DB.records=DB.records.filter(x=>x!==r); DB.warmupUsage=(DB.warmupUsage||[]).filter(w=>String(w.recordId)!==String(r.id));
+  const s=DB.students.find(x=>studentKey(x)===r.schedule)||DB.students.find(x=>x.name===r.student); if(s) syncStudentLast(s);
+  save(); closeModal(); renderAll(); toast&&toast("Registro apagado");
 }
 function selectStatus(el){document.querySelectorAll("#statusGroup .status").forEach(x=>x.classList.remove("selected"));el.classList.add("selected")}
 function selectMemberStatus(el){
@@ -2710,8 +2748,9 @@ function updateLessonPreview(){
   const l=allLessons().find(x=>x.level===level&&x.code===code);
   rPreview.innerHTML=l?`<b>${esc(l.code)} — ${esc(l.title)}</b><br><b>Grammar:</b> ${esc(l.grammar||"—")}<br><b>Vocabulary:</b> ${esc(l.vocab||"—")}<br><b>Homework:</b> ${esc(l.homework||"—")}`:"Selecione uma lição.";
 }
-function saveRecord(key){
+function saveRecord(key, editId){
   const s=DB.students.find(x=>studentKey(x)===key); if(!s)return;
+  const ed=editId!=null?(DB.records||[]).find(x=>String(x.id)===String(editId)):null;
   const prog=Number(document.querySelector("#progGroup .selected")?.dataset.prog||100);
   let lesson="";
   const custom=(rCustom.value||"").trim();
@@ -2734,8 +2773,17 @@ function saveRecord(key){
     attendance=[{name:members[0]||s.name,status:st}];
   }
   const st=attendance.every(a=>a.status===attendance[0].status) ? attendance[0].status : "👥 Presenças individuais";
-  const rec={id:Date.now(),date:rDate.value,student:s.name,schedule:key,status:st,attendance,warmup:rWarm.value,lesson,lessonCode:selectedCode||"",lessonLevel:selectedLevel||"",progress:prog,stoppedAt:rStop.value,homeworkDone:rHwDone.value,note:rNote.value,
+  const rec={id:ed?ed.id:Date.now(),date:rDate.value,student:s.name,schedule:key,status:st,attendance,warmup:rWarm.value,lesson,lessonCode:selectedCode||"",lessonLevel:selectedLevel||"",progress:prog,stoppedAt:rStop.value,homeworkDone:rHwDone.value,note:rNote.value,
     skills:[...document.querySelectorAll("#rSkills .skillchip.on")].map(x=>x.dataset.skill),participation:document.getElementById("rPart")?.value||""};
+  if(ed){
+    Object.assign(ed,rec);   // mantém campos extras (reposição, cancelamento…)
+    DB.warmupUsage=(DB.warmupUsage||[]).filter(w=>String(w.recordId)!==String(ed.id));
+    if(rWarm.value) DB.warmupUsage.push({date:rDate.value,student:s.name,warmup:rWarm.value,recordId:ed.id});
+    syncStudentLast(s);
+    save(); closeModal(); renderAll(); toast&&toast("Registro atualizado");
+    Cloud.enqueue("upsertRecord",{record:ed}); Cloud.enqueue("upsertStudent",{student:s,key:studentKey(s)});
+    return;
+  }
   DB.records.push(rec);
   if(rWarm.value) DB.warmupUsage.push({date:rDate.value,student:s.name,warmup:rWarm.value,recordId:rec.id});
   s.last=lesson||s.last; s.progress=prog;
@@ -2777,15 +2825,15 @@ function openStudent(i){
     ${last.stoppedAt?`<br><span class="small"><b>Onde parou:</b> ${esc(last.stoppedAt)}</span>`:""}
   </div>`:""}
   <div class="card tablewrap"><table class="table"><thead><tr>
-    <th>Data</th><th>Status</th><th>Presenças individuais</th><th>Warm-up</th><th>Lição</th><th>Progresso</th><th>Onde parou</th><th>Homework / Obs.</th>
+    <th>Data</th><th>Status</th><th>Presenças individuais</th><th>Warm-up</th><th>Lição</th><th>Progresso</th><th>Onde parou</th><th>Homework / Obs.</th><th></th>
   </tr></thead><tbody>
     ${hist.map(r=>`<tr>
       <td>${dateBR(r.date)}</td><td>${esc(r.status)}</td>
       <td>${Array.isArray(r.attendance)?r.attendance.map(a=>`${esc(a.name)}: ${esc(a.status)}`).join("<br>"):"—"}</td>
       <td>${esc(r.warmup||"—")}</td><td><b>${esc(r.lesson||"—")}</b></td><td>${esc(r.progress??0)}%</td>
       <td>${esc(r.stoppedAt||"—")}</td>
-      <td>${esc([r.homeworkDone||"",r.note||""].filter(Boolean).join(" · ")||"—")}</td>
-    </tr>`).join("")||`<tr><td colspan="7">Sem registros.</td></tr>`}
+      <td>${esc([r.homeworkDone||"",r.note||""].filter(Boolean).join(" · ")||"—")}</td><td>${recEditBtn(r)}</td>
+    </tr>`).join("")||`<tr><td colspan="9">Sem registros.</td></tr>`}
   </tbody></table></div>
   <div class="toolbar" style="margin-top:14px">
     <button class="btn primary" onclick='closeModal();openRegister(${JSON.stringify(studentKey(s))})'>Registrar nova aula</button>
@@ -3926,8 +3974,8 @@ function fichaDiario(s,hist){
 function addDiary(){ const t=(document.getElementById("diaryText").value||"").trim(); if(!t) return; DB.diary.push({id:Date.now(),key:FICHA.key,date:document.getElementById("diaryDate").value||todayISO(),text:t}); save(); renderFicha(); }
 function delDiary(id){ if(!confirm("Excluir esta anotação?")) return; DB.diary=DB.diary.filter(d=>d.id!==id); save(); renderFicha(); }
 function fichaAulas(s,hist){
-  return `<div class="card tablewrap"><table class="table"><thead><tr><th>Data</th><th>Presença</th><th>Lição</th><th>Skills</th><th>Participação</th><th>Progresso</th><th>Homework / Obs.</th></tr></thead><tbody>
-    ${hist.map(r=>`<tr><td>${dateBR(r.date)}</td><td>${Array.isArray(r.attendance)&&r.attendance.length>1?r.attendance.map(a=>`${esc(a.name)}: ${esc(a.status)}`).join("<br>"):esc(r.status||"")}</td><td><b>${esc(r.lesson||"—")}</b>${r.warmup?`<div class="muted small">Warm-up: ${esc(r.warmup)}</div>`:""}</td><td>${esc((r.skills||[]).join(", ")||"—")}</td><td>${esc(r.participation||"—")}</td><td>${esc(r.progress??0)}%</td><td>${esc([r.homeworkDone||"",r.note||""].filter(Boolean).join(" · ")||"—")}</td></tr>`).join("")||`<tr><td colspan="7" class="muted">Sem registros.</td></tr>`}
+  return `<div class="card tablewrap"><table class="table"><thead><tr><th>Data</th><th>Presença</th><th>Lição</th><th>Skills</th><th>Participação</th><th>Progresso</th><th>Homework / Obs.</th><th></th></tr></thead><tbody>
+    ${hist.map(r=>`<tr><td>${dateBR(r.date)}</td><td>${Array.isArray(r.attendance)&&r.attendance.length>1?r.attendance.map(a=>`${esc(a.name)}: ${esc(a.status)}`).join("<br>"):esc(r.status||"")}</td><td><b>${esc(r.lesson||"—")}</b>${r.warmup?`<div class="muted small">Warm-up: ${esc(r.warmup)}</div>`:""}</td><td>${esc((r.skills||[]).join(", ")||"—")}</td><td>${esc(r.participation||"—")}</td><td>${esc(r.progress??0)}%</td><td>${esc([r.homeworkDone||"",r.note||""].filter(Boolean).join(" · ")||"—")}</td><td>${recEditBtn(r)}</td></tr>`).join("")||`<tr><td colspan="7" class="muted">Sem registros.</td></tr>`}
   </tbody></table></div>`;
 }
 function fichaRelatorios(s){
