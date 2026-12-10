@@ -857,6 +857,10 @@ function applyCurriculum(data){
     if(L&&!L.link){ L.link="https://claude.ai/artifact/J28HuUcwwK6Vpwo75hCC1h"; L.status=L.status||"✅ Pronta"; libTouch(); }
   }
   {
+    const L=(data.lessons||[]).find(l=>l.level==="A2"&&/^routines?$/i.test((l.title||"").trim()));
+    if(L&&!L.link){ L.link="https://claude.ai/artifact/3gzpEeK64J2JUNqsJTFLcP"; L.status=L.status||"✅ Pronta"; libTouch(); }
+  }
+  {
     const L=(data.lessons||[]).find(l=>l.level==="A2"&&/didn.t propose/i.test(l.title||""));
     if(L&&!L.link){ L.link="https://claude.ai/artifact/H9mJ7ogUf7obvij8ksaKEZ"; L.status=L.status||"✅ Pronta"; libTouch(); }
     data.lessonLinksV2="2026-12-08-propose";
@@ -1606,6 +1610,13 @@ var AULAS_UI={tab:"A1",q:""};
 function seasonalList(){
   DB.seasonal=DB.seasonal||[];
   if(!DB.seasonalV1){ DB.seasonalV1=1; DB.seasonal.push({id:"sz_xmas",title:"Christmas & New Year",seasons:["🎄 Natal","🎆 Ano Novo"],level:"Todos",desc:"Aula sazonal de fim de ano: Christmas e New Year.",link:"https://claude.ai/artifact/1CnN7r5QvMveeHxMbmQm1j",month:"12"}); }
+  const OLD="https://claude.ai/artifact/1CnN7r5QvMveeHxMbmQm1j", i=DB.seasonal.findIndex(s=>s.link===OLD);
+  if(i>=0){
+    DB.seasonal.splice(i,1,
+      {id:"sz_xmas",title:"Merry Christmas!",seasons:["🎄 Natal"],level:"Todos",desc:"Aula interativa de Natal: e-mail do RH, vocabulário, cenas de Friends e Elf, diálogo e Around the table.",link:"https://claude.ai/artifact/J8Un53ZgnHcsPTizSjDm2A",month:"12"},
+      {id:"sz_ny",title:"Happy New Year!",seasons:["🎆 Ano Novo"],level:"Todos",desc:"Aula interativa de Ano Novo: mensagem da Bia, vocabulário, cena de When Harry Met Sally, diálogo, countdown de resoluções.",link:"https://claude.ai/artifact/CtNJKr5jXqnY3F2kHR4PWh",month:"12"});
+    setTimeout(()=>save(),0);
+  }
   return DB.seasonal;
 }
 function openSeasonal(id){
