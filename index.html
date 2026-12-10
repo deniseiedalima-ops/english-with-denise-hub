@@ -440,10 +440,18 @@ a{color:var(--or-d)}
 .kpic .v{font-family:Georgia,serif;font-size:32px;margin-top:6px;line-height:1}
 .kpic .v small{font-size:15px}
 .kpic .d{font-size:11px;color:#9A8676;margin-top:6px}
-.bars .bar{display:grid;grid-template-columns:100px 1fr 44px;align-items:center;gap:10px;margin:9px 0;font-size:12.5px}
+.bars .bar{display:grid;grid-template-columns:110px 1fr 46px;align-items:center;gap:10px;margin:9px 0;font-size:13px;height:auto;overflow:visible;background:none;border-radius:0;line-height:1.3}
 .bars .track{height:7px;background:#F4ECE4;border-radius:99px;overflow:hidden}
 .bars .fill{height:100%;background:linear-gradient(90deg,#F0A04E,var(--or-d));border-radius:99px}
-.bars .pct{text-align:right;font-weight:700;color:#6B5545}
+.bars .pct{text-align:right;font-weight:700;color:#6B5545;white-space:nowrap}
+.eng-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;margin-bottom:12px}
+.eng-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px}
+.eng-kpis{display:grid;gap:10px}.eng-k{background:#FBF4EC;border-radius:14px;padding:12px 14px}.eng-k .k{font-size:12px;font-weight:800;color:#8a5a3c;text-transform:uppercase;letter-spacing:.04em}.eng-k .v{font-size:26px;font-weight:800;margin:4px 0}.eng-k .v small{font-size:13px;color:#8a7766}.eng-k .d{font-size:13px;color:#6B5545}
+.eng-k .track{height:8px;background:#fff;border-radius:99px;overflow:hidden;margin:8px 0 4px}.eng-k .fill{height:100%;background:linear-gradient(90deg,#F0A04E,var(--or-d));border-radius:99px}
+.eng-row{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:10px;margin:6px 0;font-size:13px}
+.eng-dots{display:flex;gap:5px}.eng-dots button{width:32px;height:32px;border-radius:50%;border:1px solid #f0dccb;background:#fff;font-weight:700;cursor:pointer;color:#8a7766}.eng-dots button.on{background:#F7C9A3;border-color:#F0A04E;color:#5b3a20}.eng-dots button.sel{background:#e8742a;border-color:#e8742a;color:#fff}
+.eng-d{font-size:11px;margin-left:4px}.eng-d.up{color:#2f8f5b}.eng-d.down{color:#c0392b}
+@media(max-width:800px){.eng-grid{grid-template-columns:1fr}}
 .tl-item{display:grid;grid-template-columns:54px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid #F3ECE5}
 .tl-item:last-child{border-bottom:0}
 .tl-date{font-weight:800;font-size:12px;color:#6B5545}
@@ -3982,6 +3990,7 @@ function fichaResumo(s,hist){
       <div class="kpic"><div class="k">Homework em dia</div><div class="v">${pct(hwp)}</div><div class="d">quando havia homework</div></div>
       <div class="kpic"><div class="k">Aulas registradas</div><div class="v">${hist.length}</div><div class="d">${pend?`${pend} reposição(ões) pendente(s)`:"nenhuma reposição pendente"}</div></div>
     </div>
+    ${fichaIngles(s)}
     <div class="grid">
       <div class="card span6"><h3 style="font-family:Georgia,serif;font-size:19px;font-weight:500">Skills trabalhadas</h3><div class="muted small">em % das aulas registradas com skills</div>
         <div class="bars">${SKILLS.map(k=>{const v=sk.length?Math.round(sk.filter(r=>r.skills.includes(k)).length/sk.length*100):0;return `<div class="bar"><span>${k}</span><div class="track"><div class="fill" style="width:${v}%"></div></div><span class="pct">${v}%</span></div>`}).join("")}</div>
@@ -3994,6 +4003,50 @@ function fichaResumo(s,hist){
       </div>
     </div>`;
 }
+/* ---------- Inglês do aluno: progresso no nível + avaliação da professora por skill ---------- */
+var ENG_UI={who:"",edit:false};
+const ENG_LV=["Iniciante","Básico","Em desenvolvimento","Bom","Muito bom","Excelente"];
+function engEvals(s,who){ const mi=memberInfo(s,who); mi.evals=mi.evals||[]; return mi.evals; }
+function fichaIngles(s){
+  const members=groupMembers(s); if(!members.includes(ENG_UI.who)) ENG_UI.who=members[0];
+  const who=ENG_UI.who, ev=engEvals(s,who), cur=ev[ev.length-1], prev=ev[ev.length-2];
+  const lv=auLevelList(s.level), done=planDoneMap(s), nDone=lv.filter(l=>done[lid(l)]).length, pLv=lv.length?Math.round(nDone/lv.length*100):0;
+  const next=lv.find(l=>!done[lid(l)]);
+  const sc=k=>cur?.scores?.[k]; const scored=SKILLS.filter(k=>sc(k)!=null);
+  const avg=scored.length?scored.reduce((a,k)=>a+sc(k),0)/scored.length:null;
+  const top=[...scored].sort((a,b)=>sc(b)-sc(a)), best=top.filter(k=>sc(k)===sc(top[0])).slice(0,3), worst=top.filter(k=>sc(k)===sc(top[top.length-1])).slice(0,3);
+  const delta=k=>{ const a=prev?.scores?.[k], b=sc(k); if(a==null||b==null||a===b) return ""; return `<span class="eng-d ${b>a?"up":"down"}">${b>a?"▲":"▼"} ${Math.abs(b-a)}</span>`; };
+  const edit=ENG_UI.edit||!cur;
+  return `<div class="card eng-card" style="margin-top:14px">
+    <div class="eng-head"><div><h3 style="font-family:Georgia,serif;font-size:19px;font-weight:500;margin:0">🇺🇸 Inglês ${members.length>1?"de "+esc(who):"do aluno"}</h3>
+      <div class="muted small">${cur?`Última avaliação em ${dateBR(cur.date)}${prev?` · comparando com ${dateBR(prev.date)}`:""}`:"Ainda sem avaliação — dê uma nota de 0 a 5 para cada skill."}</div></div>
+      <div class="toolbar">${members.length>1?members.map(n=>`<button class="btn small ${n===who?"primary":""}" onclick='ENG_UI.who=${JSON.stringify(n)};ENG_UI.edit=false;renderFicha()'>${esc(n)}</button>`).join(""):""}
+      ${cur&&!ENG_UI.edit?`<button class="btn small" onclick="ENG_UI.edit=true;renderFicha()">📝 Nova avaliação</button>`:""}</div></div>
+    <div class="eng-grid">
+      <div class="eng-kpis">
+        <div class="eng-k"><div class="k">Nível atual</div><div class="v">${badge(s.level)}</div><div class="d">${nDone} de ${lv.length} aulas do ${esc(s.level)} concluídas</div><div class="track"><div class="fill" style="width:${pLv}%"></div></div><div class="d">${pLv}% do nível${next?` · próxima: <b>${esc(next.code)} — ${esc(next.title)}</b>`:""}</div></div>
+        <div class="eng-k"><div class="k">Média geral</div><div class="v">${avg==null?"—":avg.toFixed(1).replace(".",",")+"<small>/5</small>"}</div><div class="d">${avg==null?"":ENG_LV[Math.round(avg)]}</div></div>
+        ${cur&&scored.length?`<div class="eng-k"><div class="k">💪 Pontos fortes</div><div class="d"><b>${best.join(", ")}</b></div><div class="k" style="margin-top:8px">🎯 Focar em</div><div class="d"><b>${worst.join(", ")}</b></div></div>`:""}
+      </div>
+      <div>${edit?`<div class="muted small" style="margin-bottom:6px">Clique na nota de cada skill (0 = ainda não avaliado/iniciante · 5 = excelente):</div>
+        <div class="eng-form">${SKILLS.map(k=>{ const v=sc(k)??null; return `<div class="eng-row"><span>${k}</span><div class="eng-dots" data-k="${k}" data-v="${v??""}">${[0,1,2,3,4,5].map(n=>`<button type="button" class="${v!=null&&n<=v&&n>0?"on":""} ${v===n?"sel":""}" onclick="engPick(this,${n})">${n}</button>`).join("")}</div></div>`; }).join("")}
+        <textarea id="engNote" rows="2" placeholder="Comentário da avaliação (opcional): o que melhorou, o que treinar…">${esc(cur&&ENG_UI.edit?"":(cur?.note||""))}</textarea>
+        <div class="toolbar" style="justify-content:flex-end;margin-top:8px"><input type="date" id="engDate" value="${todayISO()}" style="max-width:160px">${cur?`<button class="btn small" onclick="ENG_UI.edit=false;renderFicha()">Cancelar</button>`:""}<button class="btn primary small" onclick="engSave()">Salvar avaliação</button></div></div>`
+      :`<div class="bars">${SKILLS.map(k=>{ const v=sc(k); return `<div class="bar"><span>${k}</span><div class="track"><div class="fill" style="width:${v==null?0:v*20}%"></div></div><span class="pct">${v==null?"—":v+"/5"} ${delta(k)}</span></div>`; }).join("")}</div>
+        ${cur.note?`<div class="notice small" style="margin-top:8px">📝 ${esc(cur.note)}</div>`:""}
+        ${ev.length>1?`<details style="margin-top:8px"><summary class="small muted" style="cursor:pointer">Histórico de avaliações (${ev.length})</summary>${[...ev].reverse().map((e,i)=>`<div class="small" style="padding:6px 0;border-top:1px solid #f3e6da"><b>${dateBR(e.date)}</b> · ${SKILLS.filter(k=>e.scores[k]!=null).map(k=>`${k.slice(0,4)}. ${e.scores[k]}`).join(" · ")} <button class="btn small" onclick="engDel(${ev.length-1-i})">Excluir</button></div>`).join("")}</details>`:`<div class="muted small" style="margin-top:8px">Faça novas avaliações ao longo do tempo para ver a evolução (▲▼).</div>`}`}
+      </div>
+    </div></div>`;
+}
+function engPick(b,n){ const d=b.parentElement; d.dataset.v=n; [...d.children].forEach((x,i)=>{ x.classList.toggle("on",i>0&&i<=n); x.classList.toggle("sel",i===n); }); }
+function engSave(){
+  const s=fichaStudent(); if(!s) return; const scores={};
+  document.querySelectorAll(".eng-dots").forEach(d=>{ if(d.dataset.v!=="") scores[d.dataset.k]=Number(d.dataset.v); });
+  if(!Object.keys(scores).length){ alert("Dê uma nota para pelo menos uma skill."); return; }
+  const ev=engEvals(s,ENG_UI.who); ev.push({date:document.getElementById("engDate").value||todayISO(),scores,note:(document.getElementById("engNote").value||"").trim()});
+  ev.sort((a,b)=>a.date.localeCompare(b.date)); ENG_UI.edit=false; save(); renderFicha(); toast("Avaliação salva");
+}
+function engDel(i){ const s=fichaStudent(); if(!s||!confirm("Excluir esta avaliação?")) return; engEvals(s,ENG_UI.who).splice(i,1); save(); renderFicha(); }
 function fichaDiario(s,hist){
   const own=DB.diary.filter(d=>d.key===studentKey(s)).map(d=>({date:d.date,kind:"📝 Anotação",text:d.text,id:d.id}));
   const recNotes=hist.filter(r=>r.note).map(r=>({date:r.date,kind:"✍️ Aula",text:`${r.lesson||""}${r.lesson?" — ":""}${r.note}`}));
