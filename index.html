@@ -4796,22 +4796,64 @@ function renderWrapped(){
       <label style="margin-top:8px">Período</label><input id="wrPeriod" value="2026" placeholder="Ex.: 2026 · 1º semestre 2027">
       <label style="margin-top:8px">Link</label><input id="wrUrl" placeholder="${WRAPPED_BASE}nome-do-aluno">
       <label style="margin-top:8px">Observação (opcional)</label><input id="wrNote" placeholder="Ex.: destaque: speaking">
+      <label style="margin-top:8px;display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="wrWelcome" style="width:18px;height:18px"> Boas-vindas (aluno novo)</label>
       <button class="btn primary" style="margin-top:12px;width:100%" onclick="addWrapped()">Salvar</button>
       ${missing.length?`<div class="small muted" style="margin-top:12px"><b>Sem Wrapped ainda:</b> ${missing.map(x=>esc(x.n)).join(", ")}</div>`:""}
     </div>
     <div class="card span8 tablewrap"><table class="table"><thead><tr><th style="width:70px">Enviado</th><th>Aluno</th><th>Período</th><th>Link</th><th></th></tr></thead><tbody>
-      ${W.map(w=>{const ph=memberPhone(w.name);return `<tr style="${w.sent?"opacity:.75":""}"><td style="text-align:center"><input type="checkbox" style="width:20px;height:20px;accent-color:var(--or)" ${w.sent?"checked":""} onchange="toggleWrappedSent(${w.id})" title="Marcar como enviado">${w.sent?`<div class="muted small">${dateBR(w.sent).slice(0,5)}</div>`:""}</td><td><b>${esc(w.name)}</b>${w.fullName&&w.fullName!==w.name?`<div class="muted small">${esc(w.fullName)}</div>`:""}${w.note?`<div class="muted small">${esc(w.note)}</div>`:""}</td><td>${esc(w.period||"")}</td><td><a href="${esc(w.url)}" target="_blank" rel="noopener">${esc(String(w.url).replace(/^https?:\/\//,"").slice(0,42))}</a></td>
+      ${W.map(w=>{const ph=memberPhone(w.name);return `<tr style="${w.sent?"opacity:.75":""}"><td style="text-align:center"><input type="checkbox" style="width:20px;height:20px;accent-color:var(--or)" ${w.sent?"checked":""} onchange="toggleWrappedSent(${w.id})" title="Marcar como enviado">${w.sent?`<div class="muted small">${dateBR(w.sent).slice(0,5)}</div>`:""}</td><td><b>${esc(w.name)}</b>${isWelcomeWrapped(w)?` <span class="chip">🌱 boas-vindas</span>`:""}${w.fullName&&w.fullName!==w.name?`<div class="muted small">${esc(w.fullName)}</div>`:""}${w.note?`<div class="muted small">${esc(w.note)}</div>`:""}</td><td>${esc(w.period||"")}</td><td><a href="${esc(w.url)}" target="_blank" rel="noopener">${esc(String(w.url).replace(/^https?:\/\//,"").slice(0,42))}</a></td>
 
-        <td style="white-space:nowrap"><button class="btn small" onclick="copyWrapped(${w.id})">📋</button> ${ph?`<button class="btn small primary" onclick="sendWrapped(${w.id})">💬 Enviar</button>`:""} <button class="btn small danger" onclick="delWrapped(${w.id})">✕</button></td></tr>`}).join("")||`<tr><td colspan="5" class="muted">Nenhum Wrapped registrado ainda.</td></tr>`}
+        <td style="white-space:nowrap"><button class="btn small" title="Copiar mensagem pronta" onclick="copyWrappedMsg(${w.id})">📋 Msg</button> <button class="btn small" title="Copiar só o link" onclick="copyWrapped(${w.id})">🔗</button> ${ph?`<button class="btn small primary" onclick="sendWrapped(${w.id})">💬 Enviar</button>`:""} <button class="btn small danger" onclick="delWrapped(${w.id})">✕</button></td></tr>`}).join("")||`<tr><td colspan="5" class="muted">Nenhum Wrapped registrado ainda.</td></tr>`}
     </tbody></table></div>
+    <div class="card span12"><h3>✉️ Mensagem padrão</h3>
+      <div class="muted small" style="margin-bottom:10px">O botão <b>📋 Msg</b> e o <b>💬 Enviar</b> usam este texto, trocando <b>{nome}</b> pelo primeiro nome do aluno e <b>{link}</b> pelo link do Wrapped. Alunos marcados com 🌱 recebem a versão de boas-vindas. As alterações ficam salvas automaticamente.</div>
+      <div class="grid">
+        <div class="span6"><label>Padrão (alunos do ano)</label><textarea rows="15" style="width:100%" oninput="setWrappedMsg('padrao',this.value)">${esc(wrappedMsgs().padrao)}</textarea><button class="btn small" style="margin-top:6px" onclick="resetWrappedMsg('padrao')">↺ Texto original</button></div>
+        <div class="span6"><label>🌱 Boas-vindas (alunos novos)</label><textarea rows="15" style="width:100%" oninput="setWrappedMsg('boasVindas',this.value)">${esc(wrappedMsgs().boasVindas)}</textarea><button class="btn small" style="margin-top:6px" onclick="resetWrappedMsg('boasVindas')">↺ Texto original</button></div>
+      </div>
+    </div>
   </div>`;
 }
 function addWrapped(){
   let url=(wrUrl.value||"").trim(); if(!url){alert("Cole o link do Wrapped.");return;} if(!/^https?:\/\//.test(url)) url="https://"+url;
-  DB.wrappeds=DB.wrappeds||[]; DB.wrappeds.push({id:Date.now(),name:wrName.value,period:(wrPeriod.value||"").trim(),url,note:(wrNote.value||"").trim(),sent:""});
+  DB.wrappeds=DB.wrappeds||[]; DB.wrappeds.push({id:Date.now(),name:wrName.value,period:(wrPeriod.value||"").trim(),url,note:(wrNote.value||"").trim(),sent:"",kind:(window.wrWelcome&&wrWelcome.checked)?"welcome":""});
   save(); renderWrapped();
 }
-function wrappedMsg(w){ return `Hi ${w.name.split(" ")[0]}! 🎁 Your English Wrapped ${w.period||""} is ready! Take a look at everything you achieved this year 💛\n${w.url}`; }
+const WRAPPED_WELCOME_SLUGS=["amanda-rafaela-kazglv6r0aa1","bianca-sousa-hwp5ub0m2grm","janaina-itjpt00x0pg4","bruna-aioh5l468fli"];
+const WRAPPED_MSG_DEFAULT={
+  padrao:`Hi, {nome}! 💜
+
+Surprise! 🎁 Seu *English Wrapped 2026* chegou: a retrospectiva do seu ano no inglês, no estilo Spotify e Youtube hahaha 🎧
+
+👉 {link}
+
+Toque na tela pra passar os stories e use o botão *Share* 📸 se quiser postar (me marca! @englishwithdeniise).
+
+Obrigada por esse ano incrível e por confiar em mim. Foi lindo ver você evoluir! 🥹
+
+Thank you so much, and see you in 2027! 🚀
+Teacher Denise`,
+  boasVindas:`Hi, {nome}! 💜
+
+Surprise! 🎁 Você chegou agora, mas já ganhou o seu *Welcome Wrapped 2026*: um resumo das suas primeiras aulas comigo, no estilo Spotify e Youtube hahaha 🎧
+
+👉 {link}
+
+Lá tem as suas primeiras lições, as primeiras palavras e expressões em inglês, o que você já consegue fazer e o que vem por aí em 2027! 🌱
+
+Toque na tela pra passar os stories e use o botão *Share* 📸 se quiser postar (me marca! @englishwithdeniise).
+
+Obrigada por confiar em mim pra começar essa jornada. Que bom ter você aqui! 🥹
+
+Welcome to English with Denise, and see you in 2027! 🚀
+Teacher Denise`};
+function wrappedMsgs(){ DB.wrappedMsgs=DB.wrappedMsgs||{}; return {padrao:DB.wrappedMsgs.padrao||WRAPPED_MSG_DEFAULT.padrao, boasVindas:DB.wrappedMsgs.boasVindas||WRAPPED_MSG_DEFAULT.boasVindas}; }
+function isWelcomeWrapped(w){ return w.kind==="welcome"||WRAPPED_WELCOME_SLUGS.some(sl=>String(w.url||"").includes(sl)); }
+function wrappedFirstName(w){ const n=String(w.name||"").trim(); return /^Maria\s/i.test(n)?n.split(/\s+/).slice(0,2).join(" "):n.split(/\s+/)[0]; }
+function wrappedMsg(w){ const m=wrappedMsgs(); const t=isWelcomeWrapped(w)?m.boasVindas:m.padrao; return t.replace(/\{nome\}/g,wrappedFirstName(w)).replace(/\{link\}/g,w.url); }
+function setWrappedMsg(k,v){ DB.wrappedMsgs=DB.wrappedMsgs||{}; DB.wrappedMsgs[k]=v; save(); }
+function resetWrappedMsg(k){ if(!confirm("Voltar ao texto original desta mensagem?")) return; DB.wrappedMsgs=DB.wrappedMsgs||{}; delete DB.wrappedMsgs[k]; save(); renderWrapped(); }
+function copyWrappedMsg(id){ const w=DB.wrappeds.find(x=>x.id===id); if(!w) return; const t=wrappedMsg(w); navigator.clipboard.writeText(t).then(()=>alert("Mensagem de "+wrappedFirstName(w)+" copiada!")).catch(()=>prompt("Copie a mensagem:",t)); }
 function copyWrapped(id){ const w=DB.wrappeds.find(x=>x.id===id); if(!w) return; navigator.clipboard.writeText(w.url).then(()=>alert("Link copiado!")).catch(()=>prompt("Copie o link:",w.url)); }
 function sendWrapped(id){ const w=DB.wrappeds.find(x=>x.id===id); if(!w) return; const ph=memberPhone(w.name);
   window.open(`https://wa.me/55${String(ph).replace(/\D/g,"").replace(/^55/,"")}?text=${encodeURIComponent(wrappedMsg(w))}`,"_blank"); w.sent=todayISO(); save(); renderWrapped(); }
