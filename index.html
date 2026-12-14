@@ -478,6 +478,14 @@ a{color:var(--or-d)}
 <style id="ewd-dash">
 .span7{grid-column:span 7}.span5{grid-column:span 5}
 .dash-hero{position:relative;overflow:hidden;border-radius:26px;padding:28px 30px 24px;margin-bottom:16px;color:#fff;background:linear-gradient(130deg,#E8821E 0%,#F09A48 55%,#F6BC85 100%);box-shadow:0 18px 40px -22px rgba(201,106,18,.7)}
+.ewd-bd{background:linear-gradient(135deg,#fff 0%,#FBF4EC 60%,#F1EAFB 100%)}.ewd-bd.soon{border:1.5px solid #F6BC85}.ewd-bd.today{border:2px solid #e8742a;background:linear-gradient(135deg,#FDE3CC,#F1EAFB)}
+.ewd-age b{display:block;font-family:Georgia,serif;font-size:24px;font-weight:500;color:#C4621A;line-height:1.15}.ewd-age span{font-size:12.5px;color:#8a7766}
+.ewd-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 10px}.ewd-kpis div{background:#fff;border:1px solid #f3e6da;border-radius:12px;padding:8px 10px;text-align:center}.ewd-kpis b{display:block;font-size:20px;font-weight:800;color:#3b2a1e}.ewd-kpis span{font-size:11.5px;color:#8a7766;line-height:1.2;display:block}
+.ewd-track{height:8px;background:#f3e6da;border-radius:99px;overflow:hidden;margin-bottom:6px}.ewd-track i{display:block;height:100%;background:linear-gradient(90deg,#F0A04E,#8b6fbf);border-radius:99px}
+.ewd-modal-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.ewd-modal-kpis div{background:#FBF4EC;border-radius:14px;padding:12px;text-align:center}.ewd-modal-kpis b{display:block;font-size:20px;font-weight:800;color:#C4621A}.ewd-modal-kpis span{font-size:12px;color:#8a7766}
+.ewd-confetti{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}.ewd-confetti i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:ewdFall linear forwards}
+@keyframes ewdFall{to{top:105vh;transform:translateX(40px) rotate(720deg)}}
+@media(max-width:600px){.ewd-modal-kpis{grid-template-columns:repeat(2,1fr)}}
 .dash-hero .eyebrow{color:rgba(255,255,255,.88);font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:11px}
 .dash-hero h2{font-size:clamp(28px,4vw,40px);margin:8px 0 4px;color:#fff;line-height:1.05}
 .dash-hero p{margin:0;font-size:15px;opacity:.95}
@@ -1125,7 +1133,7 @@ function renderToday(){
   today.innerHTML=`
   <div class="dash-hero"><div class="dash-stars">${stars}</div>
     <div class="eyebrow">English with Denise · ${esc(dateLongBR())}</div>
-    <h2>${hi}, Denise! ☀️</h2>
+    <h2>${ewdAge().isToday?`Happy birthday, English with Denise! 🎂`:`${hi}, Denise! ☀️`}</h2>
     <p>${line.length>1?line.slice(0,-1).join(", ")+" e "+line.slice(-1):line[0]}.</p>
     <div class="hero-stats">
       <button onclick="document.getElementById('dashAgenda').scrollIntoView({behavior:'smooth'})"><b>${doneN}/${sched.length}</b><span>aulas registradas</span></button>
@@ -1143,6 +1151,7 @@ function renderToday(){
       ${makeToday.length?`<div class="dash-sub">🔄 Reposições de hoje</div>${makeToday.map(r=>`<div class="mini-row"><div class="main"><b>${r.makeupTime?esc(hBR(r.makeupTime))+" · ":""}${esc(r.student)}</b> · ${esc(r.lesson||"Aula não informada")}<div class="muted small">${esc(r.note||"Reposição agendada")} · ${esc(r.status)}</div></div>${r.status==="🔄 Rep. Pendente"?`<button class="btn small" onclick="completeMakeup(${r.id})">Feita</button>`:""}</div>`).join("")}`:""}
     </div>
     <div class="span5 dash-side">
+      ${ewdBdayCard()}
       <div class="card dash-pend">
         <div class="dash-h"><h2>✅ Pendências</h2><button class="btn small" onclick="go('pendencias')">Ver todas</button></div>
         <div class="quick-add"><input id="dPdQuick" placeholder="+ Adicionar pendência… (Enter)" onkeydown="if(event.key==='Enter')quickPend('dPdQuick','')"></div>
@@ -4743,6 +4752,59 @@ function bdayButtons(b){
   const sent=(DB.bdaySent||{})[bdaySentKey(b)];
   if(sent) return `<span class="chip ok">✓ Parabéns enviado</span> <button class="btn small" onclick='markBday(${JSON.stringify(b.name)},${b.date.getFullYear()})'>Desfazer</button>`;
   return `<button class="btn small primary" onclick='openBdayModal(${JSON.stringify(b.name)},${b.date.getFullYear()},${JSON.stringify(b.phone||"")})'>✨ Mensagem + 🎁 card</button> <a class="btn small" href="${esc(bdayCardLink(b.name))}" target="_blank" rel="noopener" title="Ver o card interativo">🎁</a>`+(!b.phone&&b.key?` <button class="btn small" onclick='openFicha(${JSON.stringify(b.key)},"cadastro")'>+ WhatsApp</button>`:"");
+}
+/* ---------- Aniversário do English with Denise (nascimento: 12/01/2025) ---------- */
+const EWD_BORN=new Date(2025,0,12);
+function ewdAge(){
+  const t=new Date(); t.setHours(0,0,0,0);
+  let y=t.getFullYear()-EWD_BORN.getFullYear(), m=t.getMonth()-EWD_BORN.getMonth(), d=t.getDate()-EWD_BORN.getDate();
+  if(d<0){ m--; d+=new Date(t.getFullYear(),t.getMonth(),0).getDate(); }
+  if(m<0){ y--; m+=12; }
+  let next=new Date(t.getFullYear(),0,12); if(next<t) next=new Date(t.getFullYear()+1,0,12);
+  const diff=Math.round((next-t)/864e5), days=Math.round((t-EWD_BORN)/864e5), months=y*12+m;
+  const plural=(n,a,b)=>`${n} ${n===1?a:b}`;
+  const ageTxt=[y?plural(y,"ano","anos"):"",m?plural(m,"mês","meses"):"",d?plural(d,"dia","dias"):""].filter(Boolean);
+  return {y,m,d,months,days,diff,next,turning:next.getFullYear()-EWD_BORN.getFullYear(),isToday:diff===0,
+    ageTxt:ageTxt.length>1?ageTxt.slice(0,-1).join(", ")+" e "+ageTxt.slice(-1):(ageTxt[0]||"0 dias")};
+}
+function ewdStats(){
+  const recs=(DB.records||[]).filter(r=>!r.canceled&&!/Falta/.test(r.status||""));
+  const names=new Set(); recs.forEach(r=>r.student&&names.add(r.student)); (DB.students||[]).forEach(s=>groupMembers(s).forEach(n=>names.add(n)));
+  return {aulas:recs.length,alunos:names.size};
+}
+function ewdBdayCard(){
+  const a=ewdAge(), soon=a.diff<=30, ord=a.turning+"º";
+  if(a.isToday){ try{ const k='ewd_bd_confetti_'+todayISO(); if(!sessionStorage.getItem(k)){ sessionStorage.setItem(k,'1'); setTimeout(ewdConfetti,600); } }catch(e){} }
+  return `<div class="card ewd-bd ${a.isToday?"today":soon?"soon":""}">
+    <div class="dash-h"><h2>🎂 English with Denise</h2><button class="btn small ${a.isToday||soon?"primary":""}" onclick="openEwdBday()">🎉 Comemorar</button></div>
+    <div class="ewd-age"><b>${a.isToday?`Hoje: ${a.turning} ${a.turning===1?"ano":"anos"}! 🎉`:esc(a.ageTxt)}</b><span>${a.isToday?"Happy birthday, EWD!":"de English with Denise · nasceu em 12/01/2025"}</span></div>
+    <div class="ewd-kpis"><div><b>${a.months}</b><span>meses</span></div><div><b>${a.days.toLocaleString("pt-BR")}</b><span>dias</span></div><div><b>${a.isToday?"🎂":a.diff}</b><span>${a.isToday?"é hoje!":`dia${a.diff===1?"":"s"} p/ o ${ord} aniversário`}</span></div></div>
+    ${a.isToday?"":`<div class="ewd-track"><i style="width:${Math.round((365-a.diff)/365*100)}%"></i></div><div class="muted small">${ord} aniversário em ${a.next.toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"})}</div>`}
+  </div>`;
+}
+function ewdConfetti(){
+  const box=document.createElement("div"); box.className="ewd-confetti"; const cols=["#e8742a","#F6BC85","#b9a2e6","#8b6fbf","#ffd54a","#fff"];
+  for(let i=0;i<120;i++){ const c=document.createElement("i"); c.style.left=Math.random()*100+"vw"; c.style.background=cols[i%cols.length]; c.style.animationDelay=Math.random()*1.2+"s"; c.style.animationDuration=2.4+Math.random()*2+"s"; c.style.transform=`rotate(${Math.random()*360}deg)`; box.appendChild(c); }
+  document.body.appendChild(box); setTimeout(()=>box.remove(),5200);
+}
+function openEwdBday(){
+  const a=ewdAge(), st=ewdStats(), ord=a.turning+"º";
+  const msg=a.isToday
+    ?`🎉 Hoje o English with Denise completa ${a.turning} ${a.turning===1?"ano":"anos"}! 🧡\n\nForam ${a.months} meses, ${st.aulas} aulas e ${st.alunos} alunos que fizeram parte dessa história. Obrigada por aprender comigo — o EWD só existe por causa de vocês!\n\nHere's to many more years of English together! 🥂\n— Teacher Denise`
+    :`🧡 O English with Denise já tem ${a.ageTxt}! Faltam ${a.diff} dias para o nosso ${ord} aniversário (12/01). Obrigada por fazer parte dessa história! — Teacher Denise`;
+  showModal(`<div class="modalhead"><div><h2>🎂 ${a.isToday?`Happy ${a.turning===1?"1st":a.turning===2?"2nd":a.turning===3?"3rd":a.turning+"th"} birthday, EWD!`:"Aniversário do English with Denise"}</h2><div class="muted small">Nascimento: 12 de janeiro de 2025</div></div><button class="btn" onclick="closeModal()">Fechar</button></div>
+    <div class="ewd-modal-kpis">
+      <div><b>${esc(a.ageTxt)}</b><span>de vida</span></div>
+      <div><b>${a.months}</b><span>meses</span></div>
+      <div><b>${a.days.toLocaleString("pt-BR")}</b><span>dias</span></div>
+      <div><b>${st.aulas}</b><span>aulas registradas</span></div>
+      <div><b>${st.alunos}</b><span>alunos</span></div>
+      <div><b>${a.isToday?"🎂 hoje":a.diff}</b><span>${a.isToday?"":`dias p/ o ${ord} aniversário`}</span></div>
+    </div>
+    <label style="margin-top:14px">Mensagem para alunos / Instagram</label>
+    <textarea id="ewdMsg" rows="6">${esc(msg)}</textarea>
+    <div class="toolbar" style="justify-content:flex-end;margin-top:10px"><button class="btn" onclick="ewdConfetti()">🎊 Confete</button><button class="btn primary" onclick="navigator.clipboard.writeText(document.getElementById('ewdMsg').value).then(()=>toast('Mensagem copiada'))">Copiar mensagem</button></div>`);
+  ewdConfetti();
 }
 function upcomingBirthdays(days=45){
   const out=[], today=new Date(); today.setHours(0,0,0,0);
