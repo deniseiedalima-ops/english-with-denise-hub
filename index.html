@@ -885,8 +885,10 @@ function applyCurriculum(data){
     if(L&&!L.link){ L.link="https://claude.ai/artifact/J28HuUcwwK6Vpwo75hCC1h"; L.status=L.status||"✅ Pronta"; libTouch(); }
   }
   {
-    const L=allLessonsOf(data).find(l=>/home sweet home/i.test(l.title||""));
-    if(L&&!L.link){ L.link="https://claude.ai/artifact/An3c667B9GayZEwdxTdad7"; L.status=L.status||"✅ Pronta"; libTouch(); }
+    const NEW="https://claude.ai/artifact/An3c667B9GayZEwdxTdad7";
+    allLessonsOf(data).filter(l=>/home sweet home/i.test(l.title||"")&&l.link!==NEW&&l.linkSet!=="home1").forEach(L=>{
+      if(L.link&&!L.docUrl) L.docUrl=L.link;   // o link antigo (Docs) continua no card como 📄
+      L.link=NEW; L.linkSet="home1"; L.status="✅ Pronta"; libTouch(); });
   }
   {
     const L=allLessonsOf(data).find(l=>/in your fridge/i.test(l.title||""));
