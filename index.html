@@ -1725,8 +1725,9 @@ function renderAulas(){
   if(!DB.persV1){ DB.persV1=1; DB.customLessons=DB.customLessons||[]; if(!DB.customLessons.some(l=>/negativ/i.test(l.title||""))) DB.customLessons.push({level:"Personalizada",code:"P1",title:"Negatives in English — todas as tenses",goal:"Formar e usar a negativa em todos os tempos verbais do inglês",grammar:"Negativas: present, past, future, perfect e continuous tenses; modais",link:"https://claude.ai/artifact/7BoADUVt9qTQ8Vx9t9oWjV",status:"✅ Pronta",skills:["Grammar"]}); save(); }
   { DB.customLessons=DB.customLessons||[]; const PL="https://claude.ai/artifact/JyUtKdxcREEZKvpjbZ2EFk";
     if(!DB.customLessons.some(l=>l.link===PL)){ const n=DB.customLessons.filter(l=>l.level==="Personalizada"&&!l.hidden).length+1;
-      DB.customLessons.push({level:"Personalizada",code:"P"+n,title:"Placement Class — Aula 1",goal:"Conhecer a aluna (quebra-gelo com as fotos da Denise), descobrir o nível em conversa, definir o objetivo e os gostos para personalizar o curso",grammar:"",link:PL,status:"✅ Pronta",skills:["Speaking","Listening"]});
-      DB._kts=DB._kts||{}; DB._kts.customLessons=Date.now(); save(); } }
+      DB.customLessons.push({level:"Personalizada",code:"P"+n,title:"Placement Class — Aula 1 (Teacher version)",goal:"Conhecer a aluna (quebra-gelo com as fotos da Denise), descobrir o nível em conversa, definir o objetivo e os gostos para personalizar o curso",grammar:"",link:PL,status:"✅ Pronta",skills:["Speaking","Listening"]});
+      DB._kts=DB._kts||{}; DB._kts.customLessons=Date.now(); save(); }
+    const PLL=DB.customLessons.find(l=>l.link===PL&&l.title==="Placement Class — Aula 1"); if(PLL){ PLL.title="Placement Class — Aula 1 (Teacher version)"; DB._kts=DB._kts||{}; DB._kts.customLessons=Date.now(); save(); } }
   const tabs=["A1","A2","B1","B2","Personalizada","sazonais"], t=AULAS_UI.tab, q=normName(AULAS_UI.q||"");
   const cnt=l=>l==="sazonais"?seasonalList().length:visLessons().filter(x=>x.level===l).length;
   let body="";
