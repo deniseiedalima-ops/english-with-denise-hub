@@ -41,13 +41,13 @@ const A2 = {
       { id: "r5", t: "gap", q: "First, I take a shower. ________ that, I get dressed.", a: ["after"] },
     ]},
     { key: "scheduled", title: "A scheduled routine", goal: "Falar as horas e comparar rotinas: early bird ou night owl", items: [
-      { id: "s1", t: "mc", q: "🕢 7:30 — What time is it?", o: ["It's half past seven.", "It's seven to thirty.", "It's thirty past seven."], a: 0 },
-      { id: "s2", t: "mc", q: "🕘 8:45 — What time is it?", o: ["It's quarter past eight.", "It's quarter to nine.", "It's nine forty-five."], a: 1 },
+      { id: "s1", t: "mc", q: "🕢 7:30 — What time is it?", o: ["It's thirty seven.", "It's seven thirty.", "It's seven and thirty."], a: 1 },
+      { id: "s2", t: "mc", q: "🕘 8:45 — What time is it?", o: ["It's eight forty-five.", "It's forty-five eight.", "It's nine forty-five."], a: 0 },
       { id: "s3", t: "mc", q: "Paula goes to bed at 2 a.m. and loves working at night. She's ___.", o: ["an early bird", "a night owl", "a morning person"], a: 1 },
     ]},
     { key: "would", title: "I would…", goal: "Pedir comida e bebida com I would like / I'd like e falar de preferências com would", items: [
       { id: "o1", t: "mc", q: "Waiter: What would you like to drink?  You: ___", o: ["I like an orange juice.", "I'd like an orange juice, please.", "I would an orange juice."], a: 1 },
-      { id: "o2", t: "mc", q: "___ you like some cake?", o: ["Do", "Are", "Would"], a: 2 },
+      { id: "o2", t: "mc", q: "___ you like some cake? (formal request)", o: ["Do", "Are", "Would"], a: 2 },
       { id: "o3", t: "gap", q: "If I had a lot of money, I ________ travel around the world.", a: ["would", "'d", "d"] },
     ]},
     { key: "fridge", title: "What is it in your fridge?", goal: "Falar sobre as comidas da geladeira e oferecer ou pedir comida com educação", items: [
@@ -63,8 +63,10 @@ const A2 = {
       { id: "k4", t: "gap", q: "Sorry, I ________ (não consigo) come to the party tonight.", a: ["can't", "cannot", "can not", "cant"] },
     ]},
     { key: "project", title: "My routine project", goal: "Apresentar a própria rotina, ou a de alguém que você ama, de forma organizada", items: [
-      { id: "x1", t: "write", q: "Write about YOUR routine or the routine of someone you love. Use at least 8 verbs, frequency adverbs (always, usually, sometimes, never…) and then / after that.", min: 60 },
-      { id: "x2", t: "write", q: "A friend is visiting your house. Offer 3 things from your fridge using “Would you like…?” and ask for something politely using “Could I…?” or “Can I…?”.", min: 25 },
+      { id: "x1", t: "write", q: "Write a text about YOUR daily routine or the routine of someone you love (from the morning to the night).", min: 60,
+        check: ["Write at least 60 words.", "Use at least 8 different routine verbs (wake up, take a shower, have breakfast, go to work…).", "Use at least 3 frequency adverbs (always, usually, often, sometimes, never).", "Say the time of at least 2 activities (at 7 a.m., at 6:30…).", "Organize the text with first, then and after that.", "If it's about another person, use he/she + verbs with -s (she wakes up, he goes…)."] },
+      { id: "x2", t: "write", q: "A friend is visiting your house and you're in the kitchen. Write a short dialogue between you and your friend.", min: 25,
+        check: ["Offer 3 different foods or drinks from your fridge with “Would you like…?”.", "Your friend answers each offer (Yes, please! / No, thanks.).", "Ask for something politely at least once with “Could I…?” or “Can I…?”.", "Use at least 3 food words from our classes (cheese, salmon, carrots, pineapple…).", "Write at least 25 words."] },
     ]},
   ],
 };
@@ -76,7 +78,7 @@ function publicTest(id) {
   const t = TESTS[id]; if (!t) return null;
   return {
     id: t.id, title: t.title, level: t.level, intro: t.intro,
-    topics: t.topics.map((tp) => ({ key: tp.key, title: tp.title, items: tp.items.map((it) => ({ id: it.id, t: it.t, q: it.q, o: it.o, img: it.img, min: it.min })) })),
+    topics: t.topics.map((tp) => ({ key: tp.key, title: tp.title, items: tp.items.map((it) => ({ id: it.id, t: it.t, q: it.q, o: it.o, img: it.img, min: it.min, check: it.check })) })),
   };
 }
 
@@ -107,7 +109,7 @@ function grade(id, answers) {
 // Gabarito completo, só para o Studio (dona).
 function teacherKey(id) {
   const t = TESTS[id]; if (!t) return null;
-  return { id: t.id, title: t.title, topics: t.topics.map((tp) => ({ key: tp.key, title: tp.title, goal: tp.goal, items: tp.items.map((it) => ({ id: it.id, t: it.t, q: it.q, o: it.o, a: it.a, img: it.img })) })) };
+  return { id: t.id, title: t.title, topics: t.topics.map((tp) => ({ key: tp.key, title: tp.title, goal: tp.goal, items: tp.items.map((it) => ({ id: it.id, t: it.t, q: it.q, o: it.o, a: it.a, img: it.img, check: it.check })) })) };
 }
 
 const LIST = Object.values(TESTS).map((t) => ({ id: t.id, title: t.title, level: t.level }));

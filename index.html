@@ -1768,7 +1768,7 @@ function pcAnswers(id){
   const sub=(PC_UI.subs||[]).find(x=>x.id===id), K=PC_UI.key; if(!sub||!K) return;
   showModal(`<div class="modalhead"><div><h2>${esc(sub.name)}</h2><div class="muted small">${esc(K.title)} · ${new Date(sub.at).toLocaleString("pt-BR")}</div></div><button class="btn" onclick="closeModal()">Fechar</button></div>
   ${K.topics.map(tp=>`<h3 style="margin:16px 0 6px">${esc(tp.title)} ${sub.result.topics[tp.key]?`<span class="muted small">· ${sub.result.topics[tp.key].ok}/${sub.result.topics[tp.key].total}</span>`:""}</h3>
-    ${tp.items.map(it=>{ const r=sub.result.items[it.id]; const ans=sub.answers[it.id]; return it.t==="write"?`<div class="pc-ans"><div class="small"><b>✍️ ${esc(it.q)}</b></div><div class="pc-write">${esc(ans||"(em branco)")}</div><div class="muted small">${(String(ans||"").match(/\S+/g)||[]).length} palavras</div></div>`
+    ${tp.items.map(it=>{ const r=sub.result.items[it.id]; const ans=sub.answers[it.id]; return it.t==="write"?`<div class="pc-ans"><div class="small"><b>✍️ ${esc(it.q)}</b></div>${it.check?`<ul class="small muted" style="margin:4px 0 0 18px">${it.check.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`:""}<div class="pc-write">${esc(ans||"(em branco)")}</div><div class="muted small">${(String(ans||"").match(/\S+/g)||[]).length} palavras</div></div>`
       :`<div class="pc-ans ${r?.ok?"ok":"no"}"><span class="s">${r?.ok?"✓":"✗"}</span><div><div class="small">${esc(it.q)}</div><div class="small muted">Resposta: <b>${esc(r?.given||"—")}</b>${r?.ok?"":` · certa: <b>${esc(r?.right)}</b>`}</div></div></div>`; }).join("")}`).join("")}`);
 }
 function renderProgress(){
