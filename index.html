@@ -874,6 +874,10 @@ function applyCurriculum(data){
     if(L&&!L.link){ L.link="https://claude.ai/artifact/J28HuUcwwK6Vpwo75hCC1h"; L.status=L.status||"✅ Pronta"; libTouch(); }
   }
   {
+    const L=allLessonsOf(data).find(l=>/in your fridge/i.test(l.title||""));
+    if(L&&!L.link){ L.link="https://claude.ai/artifact/24LZoJZHxGo8gqpGwHW85s"; L.status=L.status||"✅ Pronta"; libTouch(); }
+  }
+  {
     const L=(data.lessons||[]).find(l=>l.level==="A2"&&/^routines?$/i.test((l.title||"").trim()));
     if(L&&!L.link){ L.link="https://claude.ai/artifact/3gzpEeK64J2JUNqsJTFLcP"; L.status=L.status||"✅ Pronta"; libTouch(); }
   }
@@ -5548,6 +5552,7 @@ const LIB_LEVELS=["A1","A2","B1","B2","CONV","Personalizada"];
 const LIB_SKILLS=["Speaking","Listening","Reading","Writing","Grammar","Vocabulary","Pronunciation"];
 var CRONO={tab:"biblioteca",q:"",level:"",status:"",who:"",sq:""};
 const lid=l=>`${l.level}|${l.code}`;
+function allLessonsOf(d){ return [...(d.lessons||[]),...(d.customLessons||[])]; }
 function libFind(id){ return allLessons().find(l=>lid(l)===id); }
 /* aulas sazonais como "aulas" do cronograma (ref = "Sazonal|<id>") */
 function seasonalAsLessons(){ return seasonalList().map(z=>({level:"Sazonal",code:z.id,title:z.title,goal:z.desc||(z.seasons||[]).join(" · "),link:z.link||"",status:z.link?"✅ Pronta":"🛠️ Em construção",_season:true})); }
