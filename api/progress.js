@@ -17,11 +17,13 @@ function limitado(req, max = 20) {
 let snapCache = { at: 0, data: null };
 async function turma(code) {
   const { loadSnapshot } = require("./notion.js");
+  const c = String(code || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+  const find = () => (((snapCache.data && snapCache.data.pc && snapCache.data.pc.classes) || []).find((x) => String(x.code || "").toUpperCase() === c && !x.deleted) || null);
   if (!snapCache.data || Date.now() - snapCache.at > 20000) snapCache = { at: Date.now(), data: (await loadSnapshot()).data || {} };
-  const data = snapCache.data;
-  const list = (data && data.pc && data.pc.classes) || [];
-  const c = String(code || "").trim().toUpperCase();
-  return list.find((x) => String(x.code || "").toUpperCase() === c && !x.deleted) || null;
+  let t = find();
+  // Turma criada agora há pouco? Lê o Notion de novo em vez de confiar na cópia guardada.
+  if (!t && Date.now() - snapCache.at > 2000) { snapCache = { at: Date.now(), data: (await loadSnapshot()).data || {} }; t = find(); }
+  return t;
 }
 
 // O que a aluna pode ver do próprio resultado

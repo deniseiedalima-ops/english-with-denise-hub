@@ -1793,7 +1793,7 @@ function renderProgress(){
         <button class="btn small" onclick="copyText(${esc(JSON.stringify(`Hi! 😊 Chegou a hora do nosso ${K?K.title:"Progress Check"}!\n\nFaça pelo link abaixo, com o seu nome completo. Não tem tempo limite, faça com calma. 🧡\n${pcLink(c)}\n\nNo final você recebe um link pessoal para ver as suas notas.`))},this)">Copiar mensagem</button>
         <button class="btn small" onclick="pcToggle('${c.code}')">${c.open===false?"🔓 Reabrir":"🔒 Encerrar"}</button><button class="btn small" onclick="pcDel('${c.code}')">🗑️</button></div>
     </div>
-    <div class="muted small" style="margin-top:8px">${c.open===false?"🔒 Encerrada: o link não aceita novos envios.":"🟢 Aberta para envios."} Temas: ${K?K.topics.map(t=>esc(t.title)).join(" · "):"…"}</div>
+    <div id="pcCloudNote" class="notice small" style="margin-top:8px;${Cloud.state==="ok"?"display:none":""}">☁️ Aguardando o Studio salvar no Notion… O link só funciona depois que o ☁️ no topo ficar com ✓.</div><div class="muted small" style="margin-top:8px">${c.open===false?"🔒 Encerrada: o link não aceita novos envios.":"🟢 Aberta para envios."} Temas: ${K?K.topics.map(t=>esc(t.title)).join(" · "):"…"}</div>
   </div>
   ${PC_UI.err?`<div class="notice">${esc(PC_UI.err)}</div>`:""}
   ${PC_UI.loading?`<div class="muted">Carregando respostas…</div>`:PC_UI.subs===null?"":!subs.length?`<div class="notice">Nenhuma aluna enviou ainda.</div>`:
@@ -2401,6 +2401,7 @@ var Cloud = {
   async notion(action,payload={}){ const d=await this.call("notion",{action,...payload}); if(d&&d.role) setRole(d.role); return d; },
   setState(state,msg){
     this.state=state; this.msg=msg||"";
+    const pn=document.getElementById("pcCloudNote"); if(pn) pn.style.display=state==="ok"?"none":"";
     const c=document.getElementById("cloudChip"); if(!c) return;
     c.classList.remove("ok","busy","err");
     if(state!=="off") c.classList.add(state);
