@@ -353,7 +353,7 @@ async function pcDelete({ id }) { await PCS().mutate((d) => { d.subs = d.subs.fi
 
 const TEAM_ACTIONS = { spaceLoad, spaceSave, ping: async () => ({ ...(await ping()), role: "team" }), load: teamLoad, save: teamSave, upsertRecord, saveMeeting, combinado };
 
-const ACTIONS = { ping: async () => ({ ...(await ping()), role: "owner" }), combinado, load: async (b) => ({ ...(await loadSnapshot(b)), role: "owner" }), save: ({ data, expect }) => saveSnapshot(data, expect), upsertStudent, upsertRecord, saveMeeting, deleteMeeting, publishReport, unpublishReport, upsertProject, upsertPost, deleteItem, pcList, pcKey, pcGrade, pcDelete };
+const ACTIONS = { ping: async () => ({ ...(await ping()), role: "owner" }), combinado, load: async () => ({ ...(await loadSnapshot()), role: "owner" }), save: ({ data, expect }) => saveSnapshot(data, expect), upsertStudent, upsertRecord, saveMeeting, deleteMeeting, publishReport, unpublishReport, upsertProject, upsertPost, deleteItem, pcList, pcKey, pcGrade, pcDelete };
 
 module.exports = async (req, res) => {
   if (!L.checkAuth(req, res)) return;
