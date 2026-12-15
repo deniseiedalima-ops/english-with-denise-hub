@@ -1,0 +1,92 @@
+// Público: Progress Check das alunas. O link leva o código da turma (?c=CODIGO).
+// A aluna faz a prova, a correção automática acontece aqui no servidor (o gabarito nunca vai para o navegador)
+// e tudo fica guardado no Notion, para a Denise ver e dar as notas no Studio.
+const crypto = require("crypto");
+const L = require("./_lib");
+const PC = require("./_pc");
+const S = require("./_pcstore");
+
+const limpa = (v, n = 120) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
+const hits = new Map();
+function limitado(req, max = 20) {
+  const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "?").split(",")[0].trim();
+  const now = Date.now(); const arr = (hits.get(ip) || []).filter((t) => now - t < 10 * 60000);
+  arr.push(now); hits.set(ip, arr); return arr.length > max;
+}
+
+let snapCache = { at: 0, data: null };
+async function turma(code) {
+  const { loadSnapshot } = require("./notion.js");
+  if (!snapCache.data || Date.now() - snapCache.at > 20000) snapCache = { at: Date.now(), data: (await loadSnapshot()).data || {} };
+  const data = snapCache.data;
+  const list = (data && data.pc && data.pc.classes) || [];
+  const c = String(code || "").trim().toUpperCase();
+  return list.find((x) => String(x.code || "").toUpperCase() === c && !x.deleted) || null;
+}
+
+// O que a aluna pode ver do próprio resultado
+function paraAluna(sub, t) {
+  const test = PC.TESTS[sub.test];
+  const titles = Object.fromEntries((test ? test.topics : []).map((tp) => [tp.key, tp.title]));
+  const out = {
+    id: sub.id, name: sub.name, at: sub.at, title: test ? test.title : "Progress Check", turma: t ? t.title : "",
+    topics: Object.entries(sub.result.topics || {}).map(([k, v]) => ({ key: k, title: titles[k] || k, ok: v.ok, total: v.total })),
+    auto: sub.result.auto, published: !!sub.published,
+  };
+  if (sub.published) {
+    out.grades = sub.grades || {}; out.final = sub.final ?? null; out.feedback = sub.feedback || "";
+    out.items = (test ? test.topics : []).flatMap((tp) => tp.items.filter((it) => it.t !== "write").map((it) => ({ q: it.q, ...(sub.result.items[it.id] || {}) })));
+  }
+  return out;
+}
+
+module.exports = async (req, res) => {
+  if (req.method !== "POST") return L.send(res, 405, { error: "Use POST." });
+  try {
+    const body = await L.readJson(req);
+    const action = body.action;
+
+    if (action === "info") {
+      const t = await turma(body.code);
+      if (!t) return L.send(res, 404, { error: "Código de turma não encontrado. Confira o link com a Denise." });
+      const test = PC.publicTest(t.test);
+      if (!test) return L.send(res, 404, { error: "Avaliação não encontrada." });
+      return L.send(res, 200, { turma: { code: t.code, title: t.title, open: t.open !== false }, test });
+    }
+
+    if (action === "submit") {
+      if (limitado(req, 12)) return L.send(res, 429, { error: "Muitos envios seguidos. Espere alguns minutos." });
+      const t = await turma(body.code);
+      if (!t) return L.send(res, 404, { error: "Código de turma não encontrado." });
+      if (t.open === false) return L.send(res, 403, { error: "Esta avaliação já foi encerrada pela professora." });
+      const name = limpa(body.name, 80);
+      if (name.length < 2) return L.send(res, 400, { error: "Escreva o seu nome." });
+      const test = PC.TESTS[t.test];
+      const ids = new Set(test.topics.flatMap((tp) => tp.items.map((it) => it.id)));
+      const answers = {};
+      for (const [k, v] of Object.entries(body.answers || {})) if (ids.has(k)) answers[k] = String(v == null ? "" : v).slice(0, 4000);
+      const result = PC.grade(t.test, answers);
+      const sub = {
+        id: crypto.randomBytes(5).toString("hex"), pin: Array.from(crypto.randomBytes(6), (b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join(""),
+        code: t.code, test: t.test, name, at: new Date().toISOString(), answers, result,
+        grades: {}, final: null, feedback: "", published: false,
+      };
+      await S.mutate((d) => { d.subs.push(sub); });
+      return L.send(res, 200, { ok: true, id: sub.id, pin: sub.pin, me: paraAluna(sub, t) });
+    }
+
+    if (action === "mine") {
+      if (limitado(req, 60)) return L.send(res, 429, { error: "Muitas tentativas. Espere alguns minutos." });
+      const { data } = await S.load();
+      const sub = data.subs.find((s) => s.id === String(body.id || "") && s.pin === String(body.pin || "").toUpperCase());
+      if (!sub) return L.send(res, 404, { error: "Resultado não encontrado. Confira o seu link pessoal." });
+      const t = await turma(sub.code);
+      return L.send(res, 200, { me: paraAluna(sub, t) });
+    }
+
+    return L.send(res, 400, { error: "Ação desconhecida." });
+  } catch (e) {
+    console.error("progress:", e);
+    return L.send(res, 500, { error: "Não deu para concluir agora. Tente de novo em instantes." });
+  }
+};

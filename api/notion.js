@@ -328,9 +328,32 @@ async function spacePage(who) {
 async function spaceLoad(body) { const id = await spacePage(body._who); return { ...(await loadSnapshot(id)), who: body._who }; }
 async function spaceSave(body) { const id = await spacePage(body._who); return saveSnapshot(body.data || {}, body.expect, id); }
 
+// ---------- Progress Checks (respostas das alunas; só a dona vê e corrige) ----------
+const PCS = () => require("./_pcstore");
+async function pcList({ code }) {
+  const { data } = await PCS().load();
+  const subs = data.subs.filter((s) => !code || s.code === code);
+  return { subs, tests: require("./_pc").LIST };
+}
+async function pcKey({ test }) { return { key: require("./_pc").teacherKey(test || "a2") }; }
+async function pcGrade({ id, grades, final, feedback, published }) {
+  const out = await PCS().mutate((d) => {
+    const s = d.subs.find((x) => x.id === id); if (!s) return null;
+    if (grades && typeof grades === "object") s.grades = Object.fromEntries(Object.entries(grades).map(([k, v]) => [k, v === "" || v == null ? null : Math.max(0, Math.min(10, Number(v)))]));
+    if (final !== undefined) s.final = final === "" || final == null ? null : Math.max(0, Math.min(10, Number(final)));
+    if (feedback !== undefined) s.feedback = String(feedback || "").slice(0, 4000);
+    if (published !== undefined) s.published = !!published;
+    s.gradedAt = new Date().toISOString();
+    return s;
+  });
+  if (!out) { const e = new Error("Avaliação não encontrada."); e.status = 404; throw e; }
+  return { sub: out };
+}
+async function pcDelete({ id }) { await PCS().mutate((d) => { d.subs = d.subs.filter((x) => x.id !== id); }); return { ok: true }; }
+
 const TEAM_ACTIONS = { spaceLoad, spaceSave, ping: async () => ({ ...(await ping()), role: "team" }), load: teamLoad, save: teamSave, upsertRecord, saveMeeting, combinado };
 
-const ACTIONS = { ping: async () => ({ ...(await ping()), role: "owner" }), combinado, load: async (b) => ({ ...(await loadSnapshot(b)), role: "owner" }), save: ({ data, expect }) => saveSnapshot(data, expect), upsertStudent, upsertRecord, saveMeeting, deleteMeeting, publishReport, unpublishReport, upsertProject, upsertPost, deleteItem };
+const ACTIONS = { ping: async () => ({ ...(await ping()), role: "owner" }), combinado, load: async (b) => ({ ...(await loadSnapshot(b)), role: "owner" }), save: ({ data, expect }) => saveSnapshot(data, expect), upsertStudent, upsertRecord, saveMeeting, deleteMeeting, publishReport, unpublishReport, upsertProject, upsertPost, deleteItem, pcList, pcKey, pcGrade, pcDelete };
 
 module.exports = async (req, res) => {
   if (!L.checkAuth(req, res)) return;
@@ -347,4 +370,5 @@ module.exports = async (req, res) => {
   }
 };
 module.exports.loadSnapshot = loadSnapshot;
+module.exports.saveSnapshot = saveSnapshot;
 module.exports._team = { teamView, mergeTeam };

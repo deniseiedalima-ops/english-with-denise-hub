@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Progress Check · English with Denise</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--or:#e8742a;--or-d:#c4621a;--or2:#fde6d4;--li:#efe7fb;--li2:#8b6fbf;--bg:#fdf8f3;--card:#fff;--ink:#2e241d;--mute:#8a7766;--line:#f0e2d6;--ok:#e3f4e1;--okb:#7cc274;--no:#fbe3df;--nob:#e48a7c}
+*{box-sizing:border-box}html,body{margin:0}body{font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.5}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0;line-height:1.15}
+button,input,textarea{font:inherit;color:inherit}
+.top{background:linear-gradient(120deg,var(--or),#f29a55);color:#fff;padding:22px 0 26px}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+.brand{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase;opacity:.95}
+.top h1{font-size:clamp(28px,5vw,40px);margin-top:10px}.top p{margin:6px 0 0;opacity:.92}
+main{padding:22px 0 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 2px 0 rgba(0,0,0,.02)}
+.btn{border:0;border-radius:99px;padding:12px 22px;font-weight:700;cursor:pointer;background:var(--or2);color:var(--or-d);min-height:46px}
+.btn.p{background:var(--or);color:#fff}.btn.l{background:var(--li);color:var(--li2)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.field{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;font-size:17px}
+.field:focus{outline:none;border-color:var(--or)}
+.steps{display:flex;gap:4px;margin:4px 0 18px}.steps i{flex:1;height:7px;border-radius:99px;background:var(--line)}.steps i.on{background:var(--or)}.steps i.done{background:#f6bc85}
+.topic{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}.topic span{color:var(--mute);font-size:14px;font-weight:700}
+.q{border-top:1px solid var(--line);padding:16px 0}.q:first-of-type{border-top:0;padding-top:4px}
+.q .n{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--or);color:#fff;font-weight:800;font-size:14px;align-items:center;justify-content:center;margin-right:8px;flex:none}
+.q h3{font-family:"DM Sans",sans-serif;font-size:18px;font-weight:700;display:flex;align-items:flex-start}
+.q img{display:block;max-width:100%;max-height:260px;border-radius:16px;margin:12px 0 4px;border:1px solid var(--line)}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:11px 14px;cursor:pointer;min-height:46px}
+.opt.on{border-color:var(--or);background:var(--or2);font-weight:700}
+.q textarea{min-height:150px;resize:vertical}
+.wc{font-size:13px;color:var(--mute);margin-top:4px}
+.muted{color:var(--mute)}.small{font-size:14px}
+.bars{display:grid;gap:10px}.bar{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,2fr) 54px;gap:10px;align-items:center;font-size:15px}
+.track{height:10px;background:var(--line);border-radius:99px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#f0a04e,var(--or-d));border-radius:99px}
+.big{font-family:Fraunces,Georgia,serif;font-size:54px;font-weight:800;color:var(--or);line-height:1}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--bg);border-radius:16px;padding:12px;text-align:center}.kpi b{display:block;font-size:24px;font-family:Fraunces,Georgia,serif;color:var(--or-d)}.kpi span{font-size:13px;color:var(--mute)}
+.link{background:var(--li);border-radius:14px;padding:12px 14px;word-break:break-all;font-size:14px}
+.it{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.it:first-child{border-top:0}
+.it .s{font-weight:800}.it.ok .s{color:#3d8a35}.it.no .s{color:#c0392b}
+.err{background:var(--no);border:1px solid var(--nob);border-radius:14px;padding:12px 14px}
+.fb{background:var(--or2);border-radius:16px;padding:14px 16px;white-space:pre-wrap}
+@media(max-width:600px){.bar{grid-template-columns:1fr 54px}.bar .track{grid-column:1/3;order:3}.kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#fff" d="M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.3l7.1-.7z"/></svg>English with Denise</div>
+  <h1 id="hT">Progress Check</h1><p id="hS">Carregando…</p>
+</div></header>
+<main><div class="wrap" id="app"></div></main>
+<script>
+const $=s=>document.querySelector(s), esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const P=new URLSearchParams(location.search), CODE=(P.get("c")||"").trim().toUpperCase(), R=P.get("r")||"";
+const KEY="ewd_pc_"+CODE; const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let TEST=null, TURMA=null, st=ls.get(KEY,{name:"",answers:{},step:0});
+async function api(body){const r=await fetch("/api/progress",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw new Error(d.error||"Erro "+r.status);return d}
+const save=()=>ls.set(KEY,st);
+const app=$("#app");
+function fail(m){app.innerHTML=`<div class="err">${esc(m)}</div>`;$("#hS").textContent="";}
+
+/* ---------- resultado ---------- */
+function renderResult(me,id,pin){
+  $("#hT").textContent=me.title; $("#hS").textContent=`${me.name} · ${new Date(me.at).toLocaleDateString("pt-BR")}`;
+  const link=`${location.origin}/progress?r=${id}-${pin}`;
+  const w=me.grades||{}; const wv=Object.values(w).filter(v=>v!=null);
+  app.innerHTML=`
+  <div class="card">
+    <h2>${me.published&&me.final!=null?"Sua nota final":"Sua pontuação"}</h2>
+    <div class="row" style="margin-top:10px;align-items:flex-end;gap:16px"><div class="big">${me.published&&me.final!=null?String(me.final).replace(".",","):me.auto.pct+"%"}</div>
+      <div class="muted small">${me.published&&me.final!=null?"de 10":`${me.auto.ok} de ${me.auto.total} questões certas`}</div></div>
+    <div class="kpis"><div class="kpi"><b>${me.auto.pct}%</b><span>questões objetivas</span></div>
+      <div class="kpi"><b>${wv.length?wv.map(v=>String(v).replace(".",",")).join(" · "):"⏳"}</b><span>${wv.length?"writing (0–10)":"writing: aguardando a professora"}</span></div>
+      <div class="kpi"><b>${me.published?"✅":"⏳"}</b><span>${me.published?"corrigida pela Denise":"correção em andamento"}</span></div></div>
+    ${me.feedback?`<div class="fb">💬 <b>Feedback da Denise:</b>\n${esc(me.feedback)}</div>`:""}
+  </div>
+  <div class="card"><h3 style="margin-bottom:12px">Por tema</h3><div class="bars">${me.topics.map(t=>{const p=Math.round(t.ok/t.total*100);return `<div class="bar"><span>${esc(t.title)}</span><div class="track"><div class="fill" style="width:${p}%"></div></div><b style="text-align:right">${t.ok}/${t.total}</b></div>`}).join("")}</div></div>
+  ${me.items?`<div class="card"><h3 style="margin-bottom:8px">Correção</h3>${me.items.map(i=>`<div class="it ${i.ok?"ok":"no"}"><span class="s">${i.ok?"✓":"✗"}</span><div><div>${esc(i.q)}</div><div class="small muted">Sua resposta: <b>${esc(i.given||"—")}</b>${i.ok?"":` · Certa: <b>${esc(i.right)}</b>`}</div></div></div>`).join("")}</div>`:""}
+  <div class="card"><h3>🔑 Seu link pessoal</h3><p class="muted small" style="margin:6px 0 10px">Guarde este link: é por ele que você vê as suas notas e o feedback da Denise quando ela terminar a correção.</p>
+    <div class="link" id="myLink">${esc(link)}</div><div class="row" style="margin-top:10px"><button class="btn p" id="cp">Copiar link</button><button class="btn l" onclick="location.reload()">Atualizar</button></div></div>`;
+  $("#cp").onclick=()=>navigator.clipboard.writeText(link).then(()=>{$("#cp").textContent="Copiado ✓"});
+}
+async function openResult(id,pin){try{const d=await api({action:"mine",id,pin});renderResult(d.me,id,pin)}catch(e){fail(e.message)}}
+
+/* ---------- prova ---------- */
+function intro(){
+  $("#hT").textContent=TEST.title; $("#hS").textContent=TURMA.title;
+  const mine=ls.get(KEY+"_mine",null);
+  app.innerHTML=`<div class="card"><h2>Hi! 👋</h2><p>${esc(TEST.intro)}</p>
+    <p class="muted small">São ${TEST.topics.length} partes, com os temas que estudamos no A2. As respostas ficam salvas neste aparelho enquanto você faz a prova.</p>
+    ${TURMA.open?`<label class="small" for="nm"><b>Seu nome completo</b></label><input class="field" id="nm" value="${esc(st.name)}" placeholder="Ex.: Maria Silva" style="margin:6px 0 14px">
+    <div class="row"><button class="btn p" id="go">${Object.keys(st.answers).length?"Continuar":"Começar"} ➜</button>${mine?`<button class="btn l" id="seeMine">Ver meu resultado</button>`:""}</div>`
+    :`<div class="err">Esta avaliação foi encerrada pela professora.</div>${mine?`<div class="row" style="margin-top:12px"><button class="btn l" id="seeMine">Ver meu resultado</button></div>`:""}`}</div>`;
+  if($("#go"))$("#go").onclick=()=>{const n=$("#nm").value.trim();if(n.length<2){$("#nm").focus();return}st.name=n;save();step()};
+  if($("#seeMine"))$("#seeMine").onclick=()=>{history.replaceState(null,"",`/progress?r=${mine.id}-${mine.pin}`);openResult(mine.id,mine.pin)};
+}
+function step(){
+  const N=TEST.topics.length, i=Math.min(st.step,N); window.scrollTo(0,0);
+  if(i===N) return review();
+  const tp=TEST.topics[i]; let n=TEST.topics.slice(0,i).reduce((a,t)=>a+t.items.length,0);
+  app.innerHTML=`<div class="steps">${TEST.topics.map((_,k)=>`<i class="${k===i?"on":k<i?"done":""}"></i>`).join("")}</div>
+  <div class="card"><div class="topic"><span>Parte ${i+1} de ${N}</span><h2>${esc(tp.title)}</h2></div>
+    ${tp.items.map(it=>{n++;const v=st.answers[it.id];return `<div class="q" data-id="${it.id}"><h3><span class="n">${n}</span><span>${esc(it.q)}</span></h3>${it.img?`<img src="${it.img}" alt="">`:""}
+      ${it.t==="mc"?`<div class="opts">${it.o.map((o,j)=>`<button class="opt ${String(v)===String(j)?"on":""}" data-j="${j}">${"ABC"[j]}) ${esc(o)}</button>`).join("")}</div>`
+      :it.t==="gap"?`<input class="field" style="margin-top:10px;max-width:360px" value="${esc(v||"")}" placeholder="Write the missing word(s)">`
+      :`<textarea class="field" style="margin-top:10px" placeholder="Write here…">${esc(v||"")}</textarea><div class="wc"><span>0</span> words${it.min?` · try to write at least ${it.min}`:""}</div>`}</div>`}).join("")}
+    <div class="row" style="justify-content:space-between;margin-top:14px"><button class="btn" id="back">← ${i?"Voltar":"Início"}</button><button class="btn p" id="next">${i===N-1?"Revisar e enviar":"Próxima parte"} ➜</button></div></div>`;
+  app.querySelectorAll(".q").forEach(q=>{const id=q.dataset.id;
+    q.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{st.answers[id]=b.dataset.j;save();q.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x===b))});
+    const f=q.querySelector("input,textarea");if(f){const wc=q.querySelector(".wc span");const upd=()=>{if(wc)wc.textContent=(f.value.trim().match(/\S+/g)||[]).length};upd();f.oninput=()=>{st.answers[id]=f.value;save();upd()}}});
+  $("#back").onclick=()=>{if(i===0){intro();return}st.step=i-1;save();step()};
+  $("#next").onclick=()=>{st.step=i+1;save();step()};
+}
+function review(){
+  const all=TEST.topics.flatMap(t=>t.items), miss=all.filter(it=>!String(st.answers[it.id]??"").trim());
+  app.innerHTML=`<div class="steps">${TEST.topics.map(()=>`<i class="done"></i>`).join("")}</div>
+  <div class="card"><h2>Pronta para enviar? ✨</h2>
+    <p>${esc(st.name)}, você respondeu <b>${all.length-miss.length} de ${all.length}</b> questões.</p>
+    ${miss.length?`<p class="muted small">Ficaram em branco: ${miss.map(it=>{const k=all.indexOf(it)+1;return "nº "+k}).join(", ")}. Você pode voltar e completar, ou enviar assim mesmo.</p>`:""}
+    <p class="muted small">Depois de enviar não dá para mudar as respostas.</p>
+    <div class="row" style="justify-content:space-between;margin-top:10px"><button class="btn" id="back">← Voltar</button><button class="btn p" id="send">Enviar para a Denise ✉️</button></div>
+    <div id="msg" style="margin-top:10px"></div></div>`;
+  $("#back").onclick=()=>{st.step=TEST.topics.length-1;save();step()};
+  $("#send").onclick=async()=>{const b=$("#send");b.disabled=true;b.textContent="Enviando…";
+    try{const d=await api({action:"submit",code:CODE,name:st.name,answers:st.answers});ls.set(KEY+"_mine",{id:d.id,pin:d.pin});st={name:st.name,answers:{},step:0};save();
+      history.replaceState(null,"",`/progress?r=${d.id}-${d.pin}`);renderResult(d.me,d.id,d.pin)}
+    catch(e){b.disabled=false;b.textContent="Enviar para a Denise ✉️";$("#msg").innerHTML=`<div class="err">${esc(e.message)}</div>`}};
+}
+
+(async()=>{
+  if(R){const k=R.indexOf("-");return openResult(R.slice(0,k),R.slice(k+1))}
+  if(!CODE) return fail("Link incompleto. Peça para a Denise o link da sua turma.");
+  try{const d=await api({action:"info",code:CODE});TEST=d.test;TURMA=d.turma;intro()}catch(e){fail(e.message)}
+})();
+</script>
+</body>
+</html>

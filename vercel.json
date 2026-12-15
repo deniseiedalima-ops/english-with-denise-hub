@@ -24,6 +24,9 @@
     "api/asaas-webhook.js": {
       "maxDuration": 30
     },
+    "api/progress.js": {
+      "maxDuration": 30
+    },
     "api/clube-lembretes.js": {
       "maxDuration": 60
     }

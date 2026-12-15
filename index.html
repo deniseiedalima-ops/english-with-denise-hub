@@ -107,6 +107,15 @@ body.space-mode.team-mode .topbar .btn[onclick*="exportBackup"],body.space-mode.
 body.team-mode #nav .navgroup.team-off{display:none!important}
 body.team-mode .topbar .btn[onclick*="exportBackup"],body.team-mode .topbar label:has(#importFile){display:none!important}
 </style>
+<style id="ewd-pc">.pc-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.pc-tabs button{border:1px solid #f0dccb;background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;color:#5b4637}.pc-tabs button span{font-size:11px;opacity:.6;margin-left:4px}.pc-tabs button.on{background:#e8742a;border-color:#e8742a;color:#fff}
+.pc-code{font-family:Georgia,serif;font-size:28px;color:#C4621A;letter-spacing:.06em}.pc-link{background:#f1eafb;border-radius:12px;padding:8px 12px;font-size:13px;word-break:break-all}
+.pc-subs{display:grid;gap:12px;margin-top:12px}.pc-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;margin-top:10px}
+.pc-auto{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.pc-auto b{font-family:Georgia,serif;font-size:30px;color:#C4621A}.pc-auto span{font-size:13px;color:#8a7766}
+.pc-form{display:grid;gap:8px;background:#FBF4EC;border-radius:14px;padding:12px}.pc-form label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pc-badge{font-size:12px;font-weight:800;background:#f3e6da;border-radius:99px;padding:2px 9px;margin-left:6px}.pc-badge.ok{background:#e3f4e1;color:#2f7a28}
+.pc-ans{display:flex;gap:10px;padding:7px 0;border-top:1px solid #f3e6da}.pc-ans .s{font-weight:800}.pc-ans.ok .s{color:#2f8f5b}.pc-ans.no .s{color:#c0392b}.pc-ans:not(.ok):not(.no){display:block}
+.pc-write{white-space:pre-wrap;background:#FBF4EC;border-radius:10px;padding:10px 12px;margin:6px 0}
+@media(max-width:800px){.pc-grid{grid-template-columns:1fr}}</style>
 <style>
 .member-attendance{display:flex;flex-direction:column;gap:10px}
 .member-attendance-row{border:1px solid var(--border,#ddd);border-radius:14px;padding:12px;background:#fff}
@@ -717,6 +726,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
     </div>
     <div class="navgroup" data-g="ped"><div class="navhead" onclick="toggleNavGroup('ped')">Pedagógico <span class="chev">⌄</span></div>
       <button data-view="aulas" data-team data-space>📚 Aulas</button>
+      <button data-view="progress">📝 Progress Check</button>
       <button data-view="students" data-team data-space>📒 Diários de aulas</button>
       <button data-view="lista" data-team data-space>📋 Lista de alunos</button>
       <button data-view="cronogramas" data-team data-space>🗂️ Cronogramas</button>
@@ -772,6 +782,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
   <section id="notas" class="section"></section>
   <section id="pendencias" class="section"></section>
   <section id="aulas" class="section"></section>
+  <section id="progress" class="section"></section>
 <section id="culture" class="section"></section>
   <section id="contratos" class="section"></section>
   <section id="finance" class="section"></section>
@@ -993,7 +1004,7 @@ function go(view){
   document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
   document.getElementById(view).classList.add("active");
   document.querySelector(`#nav button[data-view="${view==="ficha"?"students":view}"]`)?.classList.add("active");
-  const titles={equipe:isTeam()?"Meu painel":"Painel da "+teamName(),aulas:"Aulas",notas:"Notas",lista:"Lista de alunos",certificados:"Certificados",cronogramas:"Cronogramas",wrapped:"Wrappeds",ficha:"Ficha do aluno",avisos:"Avisos",pendencias:"Pendências",contratos:"Contratos",finance:"Financeiro",leads:"Leads",today:"Início",students:"Diários de aulas",culture:"Culture Club",lessons:"Lições",warmups:"Warm-ups",planning:"Sugestão de Aulas da Semana",meeting:"Aulas & Feedback",ideas:"Posts & Ideias",projects:"Projetos 2027",site:"Página de links",assessment:"Notas & Avaliações",makeups:"Reposições",history:"Histórico",admin:"Administração"};
+  const titles={progress:"Progress Check",equipe:isTeam()?"Meu painel":"Painel da "+teamName(),aulas:"Aulas",notas:"Notas",lista:"Lista de alunos",certificados:"Certificados",cronogramas:"Cronogramas",wrapped:"Wrappeds",ficha:"Ficha do aluno",avisos:"Avisos",pendencias:"Pendências",contratos:"Contratos",finance:"Financeiro",leads:"Leads",today:"Início",students:"Diários de aulas",culture:"Culture Club",lessons:"Lições",warmups:"Warm-ups",planning:"Sugestão de Aulas da Semana",meeting:"Aulas & Feedback",ideas:"Posts & Ideias",projects:"Projetos 2027",site:"Página de links",assessment:"Notas & Avaliações",makeups:"Reposições",history:"Histórico",admin:"Administração"};
   pageTitle.textContent=titles[view];
   renderAll();
   window.scrollTo(0,0);
@@ -1004,7 +1015,7 @@ try{ const st=JSON.parse(localStorage.getItem("ewd_nav")||"{}"); Object.entries(
 todayLabel.textContent = new Intl.DateTimeFormat("pt-BR",{dateStyle:"full"}).format(new Date());
 
 function renderAll(){
-  renderToday(); renderEquipe(); renderStudents(); renderLessons(); renderCronogramas(); renderWarmups(); renderPlanning(); renderMeetingNotes(); renderIdeas(); renderProjects(); renderSite(); renderAvisos(); renderNotas(); renderPendencias(); renderCulture(); renderAulas(); renderContratos(); renderFinance(); renderLeads(); renderFicha(); renderWrapped(); renderCertificados(); renderLista(); renderAssessment(); renderMakeups(); renderHistory(); renderAdmin();
+  renderToday(); renderEquipe(); renderStudents(); renderLessons(); renderCronogramas(); renderWarmups(); renderPlanning(); renderMeetingNotes(); renderIdeas(); renderProjects(); renderSite(); renderAvisos(); renderNotas(); renderPendencias(); renderCulture(); renderAulas(); renderProgress(); renderContratos(); renderFinance(); renderLeads(); renderFicha(); renderWrapped(); renderCertificados(); renderLista(); renderAssessment(); renderMakeups(); renderHistory(); renderAdmin();
 }
 
 function homeworkKey(name){
@@ -1720,6 +1731,86 @@ function auHiddenHTML(t){
   return `<details class="au-hidden"><summary>🗄️ Aulas excluídas do site (${h.length}) — continuam salvas no Notion</summary>
     ${h.map(l=>`<div class="au-hrow"><span><b>${esc(l.title)}</b> <span class="muted small">· era a aula ${esc(l.hiddenCode||"?")}</span></span><button class="btn small" onclick='auRestore(${JSON.stringify(lid(l))})'>↩️ Restaurar</button></div>`).join("")}</details>`;
 }
+
+/* ---------- Progress Check: avaliação online das alunas (código da turma + link) ---------- */
+var PC_UI={sel:"",subs:null,loading:false,err:"",key:null,open:{}};
+function pcData(){ DB.pc=DB.pc||{classes:[]}; DB.pc.classes=DB.pc.classes||[]; return DB.pc; }
+function pcClasses(){ return pcData().classes.filter(c=>!c.deleted); }
+function pcLink(c){ return location.origin+"/progress?c="+encodeURIComponent(c.code); }
+function pcNewCode(test){ const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let c; do{ c=(test||"a2").toUpperCase()+"-"+Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join(""); }while(pcData().classes.some(x=>x.code===c)); return c; }
+function pcCreate(){
+  const t=document.getElementById("pcTitle"); const title=(t.value||"").trim(); if(!title){ t.focus(); return; }
+  const c={code:pcNewCode("a2"),title,test:"a2",open:true,createdAt:new Date().toISOString()};
+  pcData().classes.push(c); PC_UI.sel=c.code; PC_UI.subs=null; save(); renderProgress(); pcLoad();
+  toast("Turma criada. Código "+c.code+" — o link já pode ser enviado assim que o Studio salvar no Notion ☁️");
+}
+function pcToggle(code){ const c=pcData().classes.find(x=>x.code===code); if(!c) return; c.open=c.open===false; save(); renderProgress(); }
+function pcDel(code){ const c=pcData().classes.find(x=>x.code===code); if(!c||!confirm(`Remover a turma "${c.title}" do Studio?\n\nO link para de funcionar. As respostas já enviadas continuam guardadas no Notion.`)) return; c.deleted=true; if(PC_UI.sel===code) PC_UI.sel=""; save(); renderProgress(); }
+async function pcLoad(){
+  if(!Cloud.enabled()){ PC_UI.err="Conecte o Notion (☁️ no topo) para ver as respostas das alunas."; renderProgress(); return; }
+  PC_UI.loading=true; PC_UI.err=""; renderProgress();
+  try{ const d=await Cloud.notion("pcList",{}); PC_UI.subs=d.subs||[]; if(!PC_UI.key){ const k=await Cloud.notion("pcKey",{test:"a2"}); PC_UI.key=k.key; } }
+  catch(e){ PC_UI.err=e.message; }
+  PC_UI.loading=false; renderProgress();
+}
+function pcSuggest(sub){ const w=Object.values(sub.grades||{}).filter(v=>v!=null); const a=(sub.result?.auto?.pct||0)/10; const v=w.length?a*0.7+(w.reduce((x,y)=>x+y,0)/w.length)*0.3:a; return Math.round(v*10)/10; }
+function pcStudentLink(sub){ return location.origin+"/progress?r="+sub.id+"-"+sub.pin; }
+async function pcSave(id){
+  const box=document.querySelector(`[data-pcsub="${id}"]`); if(!box) return;
+  const g={}; box.querySelectorAll("[data-wg]").forEach(i=>g[i.dataset.wg]=i.value);
+  const final=box.querySelector("[data-final]").value, feedback=box.querySelector("[data-fb]").value, published=box.querySelector("[data-pub]").checked;
+  const btn=box.querySelector("[data-save]"); btn.disabled=true; btn.textContent="Salvando…";
+  try{ const d=await Cloud.notion("pcGrade",{id,grades:g,final:final===""?null:Number(String(final).replace(",",".")),feedback,published}); const i=PC_UI.subs.findIndex(x=>x.id===id); if(i>=0) PC_UI.subs[i]=d.sub; toast(published?"Notas salvas e liberadas para a aluna ✅":"Notas salvas (ainda não liberadas)"); renderProgress(); }
+  catch(e){ alert(e.message); btn.disabled=false; btn.textContent="Salvar"; }
+}
+async function pcRemove(id){ if(!confirm("Apagar esta tentativa? Não dá para desfazer.")) return; try{ await Cloud.notion("pcDelete",{id}); PC_UI.subs=PC_UI.subs.filter(x=>x.id!==id); renderProgress(); }catch(e){ alert(e.message); } }
+function pcAnswers(id){
+  const sub=(PC_UI.subs||[]).find(x=>x.id===id), K=PC_UI.key; if(!sub||!K) return;
+  showModal(`<div class="modalhead"><div><h2>${esc(sub.name)}</h2><div class="muted small">${esc(K.title)} · ${new Date(sub.at).toLocaleString("pt-BR")}</div></div><button class="btn" onclick="closeModal()">Fechar</button></div>
+  ${K.topics.map(tp=>`<h3 style="margin:16px 0 6px">${esc(tp.title)} ${sub.result.topics[tp.key]?`<span class="muted small">· ${sub.result.topics[tp.key].ok}/${sub.result.topics[tp.key].total}</span>`:""}</h3>
+    ${tp.items.map(it=>{ const r=sub.result.items[it.id]; const ans=sub.answers[it.id]; return it.t==="write"?`<div class="pc-ans"><div class="small"><b>✍️ ${esc(it.q)}</b></div><div class="pc-write">${esc(ans||"(em branco)")}</div><div class="muted small">${(String(ans||"").match(/\S+/g)||[]).length} palavras</div></div>`
+      :`<div class="pc-ans ${r?.ok?"ok":"no"}"><span class="s">${r?.ok?"✓":"✗"}</span><div><div class="small">${esc(it.q)}</div><div class="small muted">Resposta: <b>${esc(r?.given||"—")}</b>${r?.ok?"":` · certa: <b>${esc(r?.right)}</b>`}</div></div></div>`; }).join("")}`).join("")}`);
+}
+function renderProgress(){
+  const el=document.getElementById("progress"); if(!el) return;
+  const cls=pcClasses(); if(!PC_UI.sel&&cls.length) PC_UI.sel=cls[cls.length-1].code;
+  const c=cls.find(x=>x.code===PC_UI.sel);
+  if(PC_UI.subs===null&&!PC_UI.loading&&!PC_UI.err&&Cloud.enabled()&&document.getElementById("progress").classList.contains("active")) setTimeout(pcLoad,0);
+  const subs=(PC_UI.subs||[]).filter(x=>c&&x.code===c.code).sort((a,b)=>a.name.localeCompare(b.name)||b.at.localeCompare(a.at));
+  const K=PC_UI.key;
+  el.innerHTML=`<div class="toolbar" style="justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+    <div><h2 style="font-family:Georgia,serif;font-weight:500;margin:0">📝 Progress Check</h2><div class="muted small">Cada turma tem um código. Você envia o link, cada aluna faz a avaliação com o próprio nome e recebe um link pessoal para ver as notas.</div></div>
+    <button class="btn small" onclick="pcLoad()">🔄 Atualizar respostas</button></div>
+  <div class="card" style="margin-bottom:14px"><div class="toolbar" style="gap:8px;flex-wrap:wrap">
+    <b>Nova turma de avaliação:</b><select disabled style="max-width:200px"><option>Progress Check A2</option></select>
+    <input id="pcTitle" placeholder="Nome da turma (ex.: A2 — Terça 19h)" style="max-width:300px"><button class="btn primary small" onclick="pcCreate()">+ Criar código</button></div></div>
+  ${cls.length?`<div class="pc-tabs">${cls.map(x=>`<button class="${x.code===PC_UI.sel?"on":""}" onclick="PC_UI.sel='${x.code}';renderProgress()">${esc(x.title)} <span>${x.code}</span></button>`).join("")}</div>`:`<div class="notice">Crie a primeira turma acima para gerar o código e o link.</div>`}
+  ${c?`<div class="card pc-class">
+    <div class="toolbar" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div><div class="muted small">Código da turma</div><div class="pc-code">${c.code}</div></div>
+      <div style="flex:1;min-width:240px"><div class="muted small">Link para enviar às alunas</div><div class="pc-link">${esc(pcLink(c))}</div></div>
+      <div class="toolbar"><button class="btn primary small" onclick="copyText('${pcLink(c)}',this)">Copiar link</button>
+        <button class="btn small" onclick="copyText(${esc(JSON.stringify(`Hi! 😊 Chegou a hora do nosso ${K?K.title:"Progress Check"}!\n\nFaça pelo link abaixo, com o seu nome completo. Não tem tempo limite, faça com calma. 🧡\n${pcLink(c)}\n\nNo final você recebe um link pessoal para ver as suas notas.`))},this)">Copiar mensagem</button>
+        <button class="btn small" onclick="pcToggle('${c.code}')">${c.open===false?"🔓 Reabrir":"🔒 Encerrar"}</button><button class="btn small" onclick="pcDel('${c.code}')">🗑️</button></div>
+    </div>
+    <div class="muted small" style="margin-top:8px">${c.open===false?"🔒 Encerrada: o link não aceita novos envios.":"🟢 Aberta para envios."} Temas: ${K?K.topics.map(t=>esc(t.title)).join(" · "):"…"}</div>
+  </div>
+  ${PC_UI.err?`<div class="notice">${esc(PC_UI.err)}</div>`:""}
+  ${PC_UI.loading?`<div class="muted">Carregando respostas…</div>`:PC_UI.subs===null?"":!subs.length?`<div class="notice">Nenhuma aluna enviou ainda.</div>`:
+  `<div class="pc-subs">${subs.map(x=>{ const sug=pcSuggest(x); const tps=K?K.topics.filter(t=>x.result.topics[t.key]):[]; const ws=K?K.topics.flatMap(t=>t.items.filter(i=>i.t==="write")):[];
+    return `<div class="card pc-sub" data-pcsub="${x.id}">
+      <div class="toolbar" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b style="font-size:17px">${esc(x.name)}</b> <span class="muted small">· ${new Date(x.at).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}</span> ${x.published?`<span class="pc-badge ok">✅ liberada</span>`:`<span class="pc-badge">⏳ não liberada</span>`}</div>
+        <div class="toolbar"><button class="btn small" onclick="pcAnswers('${x.id}')">👀 Ver respostas</button><button class="btn small" onclick="copyText('${pcStudentLink(x)}',this)">🔗 Link da aluna</button><button class="btn small" onclick="pcRemove('${x.id}')">🗑️</button></div></div>
+      <div class="pc-grid">
+        <div><div class="pc-auto"><b>${x.result.auto.pct}%</b><span>${x.result.auto.ok}/${x.result.auto.total} objetivas</span></div>
+          <div class="bars">${tps.map(t=>{ const g=x.result.topics[t.key], p=Math.round(g.ok/g.total*100); return `<div class="bar"><span>${esc(t.title)}</span><div class="track"><div class="fill" style="width:${p}%"></div></div><span class="pct">${g.ok}/${g.total}</span></div>`; }).join("")}</div></div>
+        <div class="pc-form">
+          ${ws.map((w,i)=>`<label class="small">Writing ${i+1} (0–10) <input type="number" min="0" max="10" step="0.5" data-wg="${w.id}" value="${x.grades?.[w.id]??""}" style="max-width:90px"></label>`).join("")}
+          <label class="small">Nota final (0–10) <input data-final value="${x.final??""}" placeholder="${String(sug).replace(".",",")}" style="max-width:90px"> <span class="muted">sugestão: ${String(sug).replace(".",",")} (70% objetivas + 30% writing)</span></label>
+          <textarea data-fb rows="3" placeholder="Feedback para a aluna (ela vê no link dela)…">${esc(x.feedback||"")}</textarea>
+          <div class="toolbar" style="justify-content:space-between"><label class="small"><input type="checkbox" data-pub ${x.published?"checked":""}> Liberar notas e correção para a aluna</label><button class="btn primary small" data-save onclick="pcSave('${x.id}')">Salvar</button></div>
+        </div></div></div>`; }).join("")}</div>`}`:""}`;
+}
 function renderAulas(){
   const box=document.getElementById("aulas"); if(!box||!box.classList.contains("active")) return;
   if(!DB.persV1){ DB.persV1=1; DB.customLessons=DB.customLessons||[]; if(!DB.customLessons.some(l=>/negativ/i.test(l.title||""))) DB.customLessons.push({level:"Personalizada",code:"P1",title:"Negatives in English — todas as tenses",goal:"Formar e usar a negativa em todos os tempos verbais do inglês",grammar:"Negativas: present, past, future, perfect e continuous tenses; modais",link:"https://claude.ai/artifact/7BoADUVt9qTQ8Vx9t9oWjV",status:"✅ Pronta",skills:["Grammar"]}); save(); }
@@ -1746,7 +1837,7 @@ function renderAulas(){
       <div class="au-top"><span class="au-code">${esc(l.code)}</span><span class="chip">${esc(st)}</span></div>
       ${l.theme?`<div class="au-theme"><span>${esc(l.themeIcon||"🏷️")}</span><b>${esc(l.theme)}</b></div>`:""}<h3 style="cursor:pointer" onclick='openLibLesson(${id})'>${esc(l.title)}</h3>
       ${(l.target||l.goal)?`<div class="au-goal">🎯 ${esc(l.target||l.goal)}</div>`:""}${l.goal&&l.target&&l.goal!==l.target?`<div class="small muted">${esc(l.goal)}</div>`:""}${l.grammar?`<div class="small" style="margin-top:4px">📐 ${esc(l.grammar)}</div>`:""}${l.expressions?`<div class="au-expr">${String(l.expressions).split(/\s*·\s*/).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}
-      <div class="au-foot">${l.link?`<a class="btn primary small" href="${esc(l.link)}" target="_blank" rel="noopener">▶ Abrir aula</a>`:""}${libLinks({...l,link:""})||(l.link?"":`<span class="muted small">sem material</span>`)}<button class="btn small" onclick='openLibLesson(${id})'>✏️</button><button class="btn small au-del" title="Excluir do site (continua salva no Notion)" onclick='auHide(${id})'>🗑️</button></div></div>`; }).join("")||`<div class="muted">Nenhuma aula ${t==="Personalizada"?"personalizada":"de "+t} ainda.</div>`}
+      <div class="au-foot">${l.link?`<a class="btn primary small" href="${esc(l.link)}" target="_blank" rel="noopener">▶ Abrir aula</a>`:""}${libLinks({...l,link:""})||(l.link?"":`<span class="muted small">sem material</span>`)}${/progress check/i.test(l.title||"")&&!isTeam()?`<button class="btn small" onclick="go('progress')">📝 Avaliação online</button>`:""}<button class="btn small" onclick='openLibLesson(${id})'>✏️</button><button class="btn small au-del" title="Excluir do site (continua salva no Notion)" onclick='auHide(${id})'>🗑️</button></div></div>`; }).join("")||`<div class="muted">Nenhuma aula ${t==="Personalizada"?"personalizada":"de "+t} ainda.</div>`}
       <button class="au-card au-add" ondragover="auOver(event)" ondragleave="auLeave(event)" ondrop="auDropEnd(event,'${t}')" onclick="CRONO.level='${t}';openLibLesson()">＋<span>${t==="Personalizada"?"Nova aula personalizada":"Nova aula "+t}</span></button></div>`;
   }
   box.innerHTML=`<div class="page-head"><div class="muted small">Arraste um card para reordenar, ou solte numa aba de nível para mover — a numeração se ajusta sozinha e os cronogramas acompanham.</div>
