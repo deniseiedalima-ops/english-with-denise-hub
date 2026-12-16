@@ -107,7 +107,12 @@ body.space-mode.team-mode .topbar .btn[onclick*="exportBackup"],body.space-mode.
 body.team-mode #nav .navgroup.team-off{display:none!important}
 body.team-mode .topbar .btn[onclick*="exportBackup"],body.team-mode .topbar label:has(#importFile){display:none!important}
 </style>
-<style id="ewd-pc">.pc-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.pc-tabs button{border:1px solid #f0dccb;background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;color:#5b4637}.pc-tabs button span{font-size:11px;opacity:.6;margin-left:4px}.pc-tabs button.on{background:#e8742a;border-color:#e8742a;color:#fff}
+<style id="ewd-pc">.pc-levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}.pc-lv.off{opacity:.75}.pc-lvtag{display:inline-block;background:#e8742a;color:#fff;border-radius:8px;padding:2px 10px;font-weight:800;font-size:13px}
+.pc-cls{margin-top:10px;border-top:1px solid #f3e6da;padding-top:8px}.pc-cl{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #f3e6da;flex-wrap:wrap}
+.pc-secs{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.pc-sec{background:#FBF4EC;border-radius:12px;padding:8px 10px}.pc-sec b{font-size:17px;color:#C4621A}
+.pc-overall{margin-top:8px;font-size:15px}.pc-hist{display:grid;gap:6px;margin-top:8px}.pc-hrow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #f3e6da;padding-top:6px}
+.pc-bands{display:flex;gap:6px;flex-wrap:wrap}.pc-bands span{background:#f1eafb;border-radius:99px;padding:2px 9px;font-size:12.5px;font-weight:700}.pc-bands .pc-ov{background:#e8742a;color:#fff}
+.pc-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.pc-tabs button{border:1px solid #f0dccb;background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;color:#5b4637}.pc-tabs button span{font-size:11px;opacity:.6;margin-left:4px}.pc-tabs button.on{background:#e8742a;border-color:#e8742a;color:#fff}
 .pc-code{font-family:Georgia,serif;font-size:28px;color:#C4621A;letter-spacing:.06em}.pc-link{background:#f1eafb;border-radius:12px;padding:8px 12px;font-size:13px;word-break:break-all}
 .pc-subs{display:grid;gap:12px;margin-top:12px}.pc-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;margin-top:10px}
 .pc-auto{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.pc-auto b{font-family:Georgia,serif;font-size:30px;color:#C4621A}.pc-auto span{font-size:13px;color:#8a7766}
@@ -726,7 +731,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
     </div>
     <div class="navgroup" data-g="ped"><div class="navhead" onclick="toggleNavGroup('ped')">Pedagógico <span class="chev">⌄</span></div>
       <button data-view="aulas" data-team data-space>📚 Aulas</button>
-      <button data-view="progress">📝 Progress Check</button>
+      <button data-view="progress">🧪 Tests</button>
       <button data-view="students" data-team data-space>📒 Diários de aulas</button>
       <button data-view="lista" data-team data-space>📋 Lista de alunos</button>
       <button data-view="cronogramas" data-team data-space>🗂️ Cronogramas</button>
@@ -1010,7 +1015,7 @@ function go(view){
   document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
   document.getElementById(view).classList.add("active");
   document.querySelector(`#nav button[data-view="${view==="ficha"?"students":view}"]`)?.classList.add("active");
-  const titles={progress:"Progress Check",equipe:isTeam()?"Meu painel":"Painel da "+teamName(),aulas:"Aulas",notas:"Notas",lista:"Lista de alunos",certificados:"Certificados",cronogramas:"Cronogramas",wrapped:"Wrappeds",ficha:"Ficha do aluno",avisos:"Avisos",pendencias:"Pendências",contratos:"Contratos",finance:"Financeiro",leads:"Leads",today:"Início",students:"Diários de aulas",culture:"Culture Club",lessons:"Lições",warmups:"Warm-ups",planning:"Sugestão de Aulas da Semana",meeting:"Aulas & Feedback",ideas:"Posts & Ideias",projects:"Projetos 2027",site:"Página de links",assessment:"Notas & Avaliações",makeups:"Reposições",history:"Histórico",admin:"Administração"};
+  const titles={progress:"Tests",equipe:isTeam()?"Meu painel":"Painel da "+teamName(),aulas:"Aulas",notas:"Notas",lista:"Lista de alunos",certificados:"Certificados",cronogramas:"Cronogramas",wrapped:"Wrappeds",ficha:"Ficha do aluno",avisos:"Avisos",pendencias:"Pendências",contratos:"Contratos",finance:"Financeiro",leads:"Leads",today:"Início",students:"Diários de aulas",culture:"Culture Club",lessons:"Lições",warmups:"Warm-ups",planning:"Sugestão de Aulas da Semana",meeting:"Aulas & Feedback",ideas:"Posts & Ideias",projects:"Projetos 2027",site:"Página de links",assessment:"Notas & Avaliações",makeups:"Reposições",history:"Histórico",admin:"Administração"};
   pageTitle.textContent=titles[view];
   renderAll();
   window.scrollTo(0,0);
@@ -1738,85 +1743,124 @@ function auHiddenHTML(t){
     ${h.map(l=>`<div class="au-hrow"><span><b>${esc(l.title)}</b> <span class="muted small">· era a aula ${esc(l.hiddenCode||"?")}</span></span><button class="btn small" onclick='auRestore(${JSON.stringify(lid(l))})'>↩️ Restaurar</button></div>`).join("")}</details>`;
 }
 
-/* ---------- Progress Check: avaliação online das alunas (código da turma + link) ---------- */
-var PC_UI={sel:"",subs:null,loading:false,err:"",key:null,open:{}};
+/* ---------- TESTS (Mid course · End course · Adm de testes) no formato TOEFL: link por código de turma ---------- */
+var PC_UI={tab:"mid",subs:null,tests:null,loading:false,err:"",keys:{},f:{test:"",status:"",q:""},view:"list"};
+const PC_FALLBACK=[["mid","A1"],["mid","A2"],["mid","B1"],["mid","B2"],["end","A1"],["end","A2"],["end","B1"],["end","B2"]].map(([k,l])=>({id:k+"_"+l.toLowerCase(),kind:k,level:l,title:(k==="mid"?"Mid Course Test ":"End Course Test ")+l,ready:k==="mid"&&l==="A2",sections:k==="mid"?["listening","reading","writing"]:["listening","reading","writing","speaking"],questions:0,tasks:0}));
+const PC_SEC={listening:"🎧 Listening",reading:"📖 Reading",writing:"✍️ Writing",speaking:"🗣️ Speaking"};
 function pcData(){ DB.pc=DB.pc||{classes:[]}; DB.pc.classes=DB.pc.classes||[]; return DB.pc; }
-function pcClasses(){ return pcData().classes.filter(c=>!c.deleted); }
+function pcTid(t){ return t==="a2"?"mid_a2":t; }
+function pcTests(){ return PC_UI.tests||PC_FALLBACK; }
+function pcTest(id){ return pcTests().find(t=>t.id===pcTid(id)); }
+function pcClasses(test){ return pcData().classes.filter(c=>!c.deleted&&(!test||pcTid(c.test)===test)); }
 function pcLink(c){ return location.origin+"/progress?c="+encodeURIComponent(c.code); }
-function pcNewCode(test){ const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let c; do{ c=(test||"a2").toUpperCase()+"-"+Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join(""); }while(pcData().classes.some(x=>x.code===c)); return c; }
-function pcCreate(){
-  const t=document.getElementById("pcTitle"); const title=(t.value||"").trim(); if(!title){ t.focus(); return; }
-  const c={code:pcNewCode("a2"),title,test:"a2",open:true,createdAt:new Date().toISOString()};
-  pcData().classes.push(c); PC_UI.sel=c.code; PC_UI.subs=null; save(); renderProgress(); pcLoad();
-  toast("Turma criada. Código "+c.code+" — o link já pode ser enviado assim que o Studio salvar no Notion ☁️");
+function pcNewCode(test){ const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", pre=(test||"").replace("_","-").toUpperCase(); let c; do{ c=pre+"-"+Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join(""); }while(pcData().classes.some(x=>x.code===c)); return c; }
+function pcCreate(test){
+  const t=document.getElementById("pcT_"+test); const title=(t&&t.value||"").trim(); if(!title){ t&&t.focus(); return; }
+  pcData().classes.push({code:pcNewCode(test),title,test,open:true,createdAt:new Date().toISOString()}); save(); renderProgress();
+  toast("Código criado. O link funciona assim que o ☁️ no topo ficar com ✓");
 }
 function pcToggle(code){ const c=pcData().classes.find(x=>x.code===code); if(!c) return; c.open=c.open===false; save(); renderProgress(); }
-function pcDel(code){ const c=pcData().classes.find(x=>x.code===code); if(!c||!confirm(`Remover a turma "${c.title}" do Studio?\n\nO link para de funcionar. As respostas já enviadas continuam guardadas no Notion.`)) return; c.deleted=true; if(PC_UI.sel===code) PC_UI.sel=""; save(); renderProgress(); }
+function pcDel(code){ const c=pcData().classes.find(x=>x.code===code); if(!c||!confirm(`Remover a turma "${c.title}"?\n\nO link para de funcionar. As provas já enviadas continuam guardadas no Notion.`)) return; c.deleted=true; save(); renderProgress(); }
 async function pcLoad(){
-  if(!Cloud.enabled()){ PC_UI.err="Conecte o Notion (☁️ no topo) para ver as respostas das alunas."; renderProgress(); return; }
+  if(!Cloud.enabled()){ PC_UI.err="Conecte o Notion (☁️ no topo) para ver as provas das alunas."; renderProgress(); return; }
   PC_UI.loading=true; PC_UI.err=""; renderProgress();
-  try{ const d=await Cloud.notion("pcList",{}); PC_UI.subs=d.subs||[]; if(!PC_UI.key){ const k=await Cloud.notion("pcKey",{test:"a2"}); PC_UI.key=k.key; } }
+  try{ const d=await Cloud.notion("pcList",{}); PC_UI.subs=d.subs||[]; PC_UI.tests=d.tests||null;
+    const need=[...new Set(PC_UI.subs.map(x=>x.test))].filter(t=>!PC_UI.keys[t]);
+    for(const t of need){ const k=await Cloud.notion("pcKey",{test:t}); PC_UI.keys[t]=k.key; } }
   catch(e){ PC_UI.err=e.message; }
   PC_UI.loading=false; renderProgress();
 }
-function pcSuggest(sub){ const w=Object.values(sub.grades||{}).filter(v=>v!=null); const a=(sub.result?.auto?.pct||0)/10; const v=w.length?a*0.7+(w.reduce((x,y)=>x+y,0)/w.length)*0.3:a; return Math.round(v*10)/10; }
 function pcStudentLink(sub){ return location.origin+"/progress?r="+sub.id+"-"+sub.pin; }
+function pcTasks(test){ const K=PC_UI.keys[test]; if(!K) return []; return K.sections.filter(s=>s.key==="writing"||s.key==="speaking").flatMap(s=>s.parts.filter(p=>p.type==="task"||p.type==="speak").map((p,i)=>({id:p.id,sec:s.key,label:(s.key==="writing"?"Writing ":"Speaking ")+(i+1),prompt:p.prompt}))); }
+function pcStatus(x){ return x.published?"liberada":(x.result&&x.result.complete)?"corrigida":"aguardando"; }
+const pcB=v=>v==null?"—":String(v);
 async function pcSave(id){
   const box=document.querySelector(`[data-pcsub="${id}"]`); if(!box) return;
-  const g={}; box.querySelectorAll("[data-wg]").forEach(i=>g[i.dataset.wg]=i.value);
-  const final=box.querySelector("[data-final]").value, feedback=box.querySelector("[data-fb]").value, published=box.querySelector("[data-pub]").checked;
+  const g={}; box.querySelectorAll("[data-wg]").forEach(i=>g[i.dataset.wg]=i.value===""?null:Number(i.value));
+  const feedback=box.querySelector("[data-fb]").value, published=box.querySelector("[data-pub]").checked;
   const btn=box.querySelector("[data-save]"); btn.disabled=true; btn.textContent="Salvando…";
-  try{ const d=await Cloud.notion("pcGrade",{id,grades:g,final:final===""?null:Number(String(final).replace(",",".")),feedback,published}); const i=PC_UI.subs.findIndex(x=>x.id===id); if(i>=0) PC_UI.subs[i]=d.sub; toast(published?"Notas salvas e liberadas para a aluna ✅":"Notas salvas (ainda não liberadas)"); renderProgress(); }
+  try{ const d=await Cloud.notion("pcGrade",{id,grades:g,feedback,published}); const i=PC_UI.subs.findIndex(x=>x.id===id); if(i>=0) PC_UI.subs[i]=d.sub; toast(published?"Notas salvas e liberadas para a aluna ✅":"Notas salvas (ainda não liberadas)"); renderProgress(); }
   catch(e){ alert(e.message); btn.disabled=false; btn.textContent="Salvar"; }
 }
-async function pcRemove(id){ if(!confirm("Apagar esta tentativa? Não dá para desfazer.")) return; try{ await Cloud.notion("pcDelete",{id}); PC_UI.subs=PC_UI.subs.filter(x=>x.id!==id); renderProgress(); }catch(e){ alert(e.message); } }
+async function pcRemove(id){ if(!confirm("Apagar esta prova enviada? Não dá para desfazer.")) return; try{ await Cloud.notion("pcDelete",{id}); PC_UI.subs=PC_UI.subs.filter(x=>x.id!==id); renderProgress(); }catch(e){ alert(e.message); } }
+async function pcPlay(btn,ref){ btn.disabled=true; btn.textContent="Carregando…"; try{ const d=await Cloud.notion("pcAudio",{id:ref}); if(!d.url) throw new Error("Gravação não encontrada."); const a=document.createElement("audio"); a.controls=true; a.src=d.url; a.style.width="100%"; btn.replaceWith(a); a.play().catch(()=>{}); }catch(e){ btn.disabled=false; btn.textContent="▶ Ouvir gravação"; alert(e.message); } }
 function pcAnswers(id){
-  const sub=(PC_UI.subs||[]).find(x=>x.id===id), K=PC_UI.key; if(!sub||!K) return;
+  const sub=(PC_UI.subs||[]).find(x=>x.id===id); if(!sub) return; const K=PC_UI.keys[sub.test]; if(!K){ alert("Gabarito ainda carregando. Tente de novo em instantes."); return; }
+  const r=sub.result||{};
   showModal(`<div class="modalhead"><div><h2>${esc(sub.name)}</h2><div class="muted small">${esc(K.title)} · ${new Date(sub.at).toLocaleString("pt-BR")}</div></div><button class="btn" onclick="closeModal()">Fechar</button></div>
-  ${K.topics.map(tp=>`<h3 style="margin:16px 0 6px">${esc(tp.title)} ${sub.result.topics[tp.key]?`<span class="muted small">· ${sub.result.topics[tp.key].ok}/${sub.result.topics[tp.key].total}</span>`:""}</h3>
-    ${tp.items.map(it=>{ const r=sub.result.items[it.id]; const ans=sub.answers[it.id]; return it.t==="write"?`<div class="pc-ans"><div class="small"><b>✍️ ${esc(it.q)}</b></div>${it.check?`<ul class="small muted" style="margin:4px 0 0 18px">${it.check.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`:""}<div class="pc-write">${esc(ans||"(em branco)")}</div><div class="muted small">${(String(ans||"").match(/\S+/g)||[]).length} palavras</div></div>`
-      :`<div class="pc-ans ${r?.ok?"ok":"no"}"><span class="s">${r?.ok?"✓":"✗"}</span><div><div class="small">${esc(it.q)}</div><div class="small muted">Resposta: <b>${esc(r?.given||"—")}</b>${r?.ok?"":` · certa: <b>${esc(r?.right)}</b>`}</div></div></div>`; }).join("")}`).join("")}`);
+  ${K.sections.map(s=>{ const sr=(r.sections||{})[s.key]||{}; return `<h3 style="margin:18px 0 6px">${PC_SEC[s.key]||s.title} <span class="muted small">· ${sr.scaled!=null?`${sr.scaled}/30 · band ${pcB(sr.band)}`:"aguardando nota"}</span></h3>
+    ${s.parts.map(p=>{
+      if(p.type==="task"){ const ans=sub.answers[p.id]; return `<div class="pc-ans"><div class="small"><b>✍️ ${esc(p.prompt)}</b></div>${p.check?`<ul class="small muted" style="margin:4px 0 0 18px">${p.check.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`:""}<div class="pc-write">${esc(ans||"(em branco)")}</div><div class="muted small">${(String(ans||"").match(/\S+/g)||[]).length} palavras</div></div>`; }
+      if(p.type==="speak"){ const ans=sub.answers[p.id]; return `<div class="pc-ans"><div class="small"><b>🗣️ ${esc(p.prompt)}</b></div>${String(ans||"").startsWith("audio:")?`<button class="btn small" style="margin-top:6px" onclick="pcPlay(this,'${esc(ans)}')">▶ Ouvir gravação</button>`:`<div class="muted small">Sem gravação.</div>`}</div>`; }
+      return (p.title?`<div class="muted small" style="margin-top:8px"><b>${esc(p.title)}</b></div>`:"")+(p.items||[]).map(it=>{ const x=(r.items||{})[it.id]||{}; return `<div class="pc-ans ${x.ok?"ok":"no"}"><span class="s">${x.ok?"✓":"✗"}</span><div><div class="small">${esc(it.q)}</div><div class="small muted">Resposta: <b>${esc(x.given||"—")}</b>${x.ok?"":` · certa: <b>${esc(x.right)}</b>`}</div></div></div>`; }).join("");
+    }).join("")}`; }).join("")}`);
+}
+function pcTestCards(kind){
+  const tests=pcTests().filter(t=>t.kind===kind);
+  return `<div class="pc-levels">${tests.map(t=>{ const cls=pcClasses(t.id); const nSubs=(PC_UI.subs||[]).filter(x=>x.test===t.id).length;
+    return `<div class="card pc-lv ${t.ready?"":"off"}">
+      <div class="toolbar" style="justify-content:space-between;align-items:flex-start;gap:8px"><div><div class="pc-lvtag">${t.level}</div><h3 style="margin:4px 0 2px">${esc(t.title)}</h3>
+        <div class="muted small">${t.sections.map(k=>PC_SEC[k]).join(" · ")}</div></div>
+        <span class="pc-badge ${t.ready?"ok":""}">${t.ready?"✅ pronto":"🛠️ em construção"}</span></div>
+      <div class="muted small" style="margin:8px 0">${t.ready||t.questions?`${t.questions} questões objetivas · ${t.tasks} tarefa(s) corrigidas por você`:"O conteúdo deste teste ainda vai ser montado."}${nSubs?` · ${nSubs} prova(s) enviada(s)`:""}</div>
+      <div class="toolbar" style="gap:6px;flex-wrap:wrap">${t.ready||t.questions?`<a class="btn small" href="/progress?preview=${t.id}" target="_blank" rel="noopener">👁️ Pré-visualizar</a>`:""}</div>
+      ${t.ready?`<div class="pc-cls">${cls.map(c=>`<div class="pc-cl"><div style="flex:1;min-width:0"><b>${esc(c.title)}</b> <span class="muted small">${c.code}</span>${c.open===false?` <span class="pc-badge">🔒 encerrada</span>`:""}<div class="pc-link">${esc(pcLink(c))}</div></div>
+          <div class="toolbar" style="gap:4px"><button class="btn small primary" onclick="copyText('${pcLink(c)}',this)">Copiar link</button>
+          <button class="btn small" onclick="copyText(${esc(JSON.stringify(`Hi! 😊 Chegou a hora do nosso ${t.title}!\n\nFaça pelo link abaixo, com o seu nome completo. É no formato do TOEFL, então leia as instruções de cada seção com calma. 🧡\n${pcLink(c)}\n\nNo final você recebe um link pessoal para ver as suas notas.`))},this)">Mensagem</button>
+          <button class="btn small" onclick="pcToggle('${c.code}')">${c.open===false?"🔓":"🔒"}</button><button class="btn small" onclick="pcDel('${c.code}')">🗑️</button></div></div>`).join("")}
+        <div class="toolbar" style="gap:6px;margin-top:8px"><input id="pcT_${t.id}" placeholder="Nome da turma (ex.: ${t.level} — Terça 19h)" style="flex:1;min-width:180px"><button class="btn small primary" onclick="pcCreate('${t.id}')">+ Criar código</button></div>
+        ${Cloud.state!=="ok"&&cls.length?`<div class="muted small pcCloudNote" style="margin-top:6px">☁️ O link só funciona depois que o ☁️ no topo ficar com ✓.</div>`:""}</div>`:""}
+    </div>`; }).join("")}</div>`;
+}
+function pcAdm(){
+  if(PC_UI.err) return `<div class="notice">${esc(PC_UI.err)}</div>`;
+  if(PC_UI.loading) return `<div class="muted">Carregando provas…</div>`;
+  if(PC_UI.subs===null) return `<div class="notice">Clique em 🔄 Atualizar para carregar as provas.</div>`;
+  const f=PC_UI.f, q=(f.q||"").toLowerCase();
+  const subs=PC_UI.subs.filter(x=>(!f.test||x.test===f.test)&&(!f.status||pcStatus(x)===f.status)&&(!q||x.name.toLowerCase().includes(q))).sort((a,b)=>b.at.localeCompare(a.at));
+  const tests=[...new Set(PC_UI.subs.map(x=>x.test))];
+  const bar=`<div class="toolbar" style="gap:8px;flex-wrap:wrap;margin-bottom:12px">
+    <div class="pc-tabs" style="margin:0"><button class="${PC_UI.view==="list"?"on":""}" onclick="PC_UI.view='list';renderProgress()">📝 Correção</button><button class="${PC_UI.view==="alunos"?"on":""}" onclick="PC_UI.view='alunos';renderProgress()">📈 Progresso por aluno</button></div>
+    <select onchange="PC_UI.f.test=this.value;renderProgress()" style="max-width:220px"><option value="">Todos os testes</option>${tests.map(t=>`<option value="${t}" ${f.test===t?"selected":""}>${esc((pcTest(t)||{}).title||t)}</option>`).join("")}</select>
+    ${PC_UI.view==="list"?`<select onchange="PC_UI.f.status=this.value;renderProgress()" style="max-width:200px"><option value="">Todas</option><option value="aguardando" ${f.status==="aguardando"?"selected":""}>⏳ Aguardando correção</option><option value="corrigida" ${f.status==="corrigida"?"selected":""}>✏️ Corrigidas, não liberadas</option><option value="liberada" ${f.status==="liberada"?"selected":""}>✅ Liberadas</option></select>`:""}
+    <input placeholder="🔎 Nome do aluno" value="${esc(f.q||"")}" oninput="PC_UI.f.q=this.value;clearTimeout(window.__pcq);window.__pcq=setTimeout(renderProgress,350)" style="max-width:200px"></div>`;
+  if(!subs.length) return bar+`<div class="notice">Nenhuma prova por aqui ainda.</div>`;
+  if(PC_UI.view==="alunos"){
+    const by={}; subs.forEach(x=>{ const k=x.name.trim().toLowerCase(); (by[k]=by[k]||{name:x.name,list:[]}).list.push(x); });
+    return bar+`<div class="pc-subs">${Object.values(by).sort((a,b)=>a.name.localeCompare(b.name)).map(g=>`<div class="card"><b style="font-size:17px">${esc(g.name)}</b> <span class="muted small">· ${g.list.length} prova(s)</span>
+      <div class="pc-hist">${g.list.sort((a,b)=>a.at.localeCompare(b.at)).map(x=>{ const r=x.result||{}, t=pcTest(x.test)||{}; return `<div class="pc-hrow"><div><b>${esc(t.title||x.test)}</b><div class="muted small">${new Date(x.at).toLocaleDateString("pt-BR")}${x.published?" · ✅ liberada":""}</div></div>
+        <div class="pc-bands">${Object.entries(r.sections||{}).map(([k,v])=>`<span title="${k}">${(PC_SEC[k]||k).split(" ")[0]} ${pcB(v.band)}</span>`).join("")}<span class="pc-ov">Geral ${pcB(r.overall)}</span></div>
+        <button class="btn small" onclick="copyText('${pcStudentLink(x)}',this)">🔗 Link</button></div>`; }).join("")}</div></div>`).join("")}</div>`;
+  }
+  return bar+`<div class="pc-subs">${subs.map(x=>{ const r=x.result||{}, t=pcTest(x.test)||{}, tasks=pcTasks(x.test), turma=pcData().classes.find(c=>c.code===x.code), st=pcStatus(x);
+    return `<div class="card pc-sub" data-pcsub="${x.id}">
+      <div class="toolbar" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b style="font-size:17px">${esc(x.name)}</b> <span class="muted small">· ${esc(t.title||x.test)}${turma?" · "+esc(turma.title):""} · ${new Date(x.at).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}</span>
+        <span class="pc-badge ${st==="liberada"?"ok":""}">${st==="liberada"?"✅ liberada":st==="corrigida"?"✏️ corrigida":"⏳ aguardando correção"}</span></div>
+        <div class="toolbar" style="gap:4px"><button class="btn small" onclick="pcAnswers('${x.id}')">👀 Ver respostas</button><button class="btn small" onclick="copyText('${pcStudentLink(x)}',this)">🔗 Link do aluno</button><button class="btn small" onclick="pcRemove('${x.id}')">🗑️</button></div></div>
+      <div class="pc-grid">
+        <div><div class="pc-secs">${Object.entries(r.sections||{}).map(([k,v])=>`<div class="pc-sec"><div class="muted small">${PC_SEC[k]||k}</div><b>${v.band!=null?"Band "+pcB(v.band):"—"}</b><div class="muted small">${v.scaled!=null?v.scaled+"/30":"aguardando nota"}${v.total?` · ${v.ok}/${v.total}`:""}</div></div>`).join("")}</div>
+          <div class="pc-overall">Band geral: <b>${pcB(r.overall)}</b>${r.total!=null?` · Total ${r.total}/${r.totalMax}`:""}</div></div>
+        <div class="pc-form">
+          ${tasks.length?tasks.map(tk=>`<label class="small" title="${esc(tk.prompt)}">${tk.label} (0–5) <select data-wg="${tk.id}" style="max-width:90px"><option value="">—</option>${[0,0.5,1,1.5,2,2.5,3,3.5,4,4.5,5].map(v=>`<option value="${v}" ${x.grades&&x.grades[tk.id]==v&&x.grades[tk.id]!==null?"selected":""}>${v}</option>`).join("")}</select></label>`).join(""):`<div class="muted small">Carregando as tarefas…</div>`}
+          <div class="muted small">Rubrica TOEFL: 5 excelente · 4 bom · 3 razoável · 2 limitado · 1 fraco · 0 sem resposta. A média vira 0–30 e depois band.</div>
+          <textarea data-fb rows="3" placeholder="Feedback para o aluno (ele vê no link dele)…">${esc(x.feedback||"")}</textarea>
+          <div class="toolbar" style="justify-content:space-between"><label class="small"><input type="checkbox" data-pub ${x.published?"checked":""}> Devolver ao aluno (liberar notas e correção)</label><button class="btn primary small" data-save onclick="pcSave('${x.id}')">Salvar</button></div>
+        </div></div></div>`; }).join("")}</div>`;
 }
 function renderProgress(){
   const el=document.getElementById("progress"); if(!el) return;
-  const cls=pcClasses(); if(!PC_UI.sel&&cls.length) PC_UI.sel=cls[cls.length-1].code;
-  const c=cls.find(x=>x.code===PC_UI.sel);
-  if(PC_UI.subs===null&&!PC_UI.loading&&!PC_UI.err&&Cloud.enabled()&&document.getElementById("progress").classList.contains("active")) setTimeout(pcLoad,0);
-  const subs=(PC_UI.subs||[]).filter(x=>c&&x.code===c.code).sort((a,b)=>a.name.localeCompare(b.name)||b.at.localeCompare(a.at));
-  const K=PC_UI.key;
-  el.innerHTML=`<div class="toolbar" style="justify-content:space-between;align-items:flex-start;margin-bottom:14px">
-    <div><h2 style="font-family:Georgia,serif;font-weight:500;margin:0">📝 Progress Check</h2><div class="muted small">Cada turma tem um código. Você envia o link, cada aluna faz a avaliação com o próprio nome e recebe um link pessoal para ver as notas.</div></div>
-    <button class="btn small" onclick="pcLoad()">🔄 Atualizar respostas</button></div>
-  <div class="card" style="margin-bottom:14px"><div class="toolbar" style="gap:8px;flex-wrap:wrap">
-    <b>Nova turma de avaliação:</b><select disabled style="max-width:200px"><option>Progress Check A2</option></select>
-    <input id="pcTitle" placeholder="Nome da turma (ex.: A2 — Terça 19h)" style="max-width:300px"><button class="btn primary small" onclick="pcCreate()">+ Criar código</button></div></div>
-  ${cls.length?`<div class="pc-tabs">${cls.map(x=>`<button class="${x.code===PC_UI.sel?"on":""}" onclick="PC_UI.sel='${x.code}';renderProgress()">${esc(x.title)} <span>${x.code}</span></button>`).join("")}</div>`:`<div class="notice">Crie a primeira turma acima para gerar o código e o link.</div>`}
-  ${c?`<div class="card pc-class">
-    <div class="toolbar" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
-      <div><div class="muted small">Código da turma</div><div class="pc-code">${c.code}</div></div>
-      <div style="flex:1;min-width:240px"><div class="muted small">Link para enviar às alunas</div><div class="pc-link">${esc(pcLink(c))}</div></div>
-      <div class="toolbar"><button class="btn primary small" onclick="copyText('${pcLink(c)}',this)">Copiar link</button>
-        <button class="btn small" onclick="copyText(${esc(JSON.stringify(`Hi! 😊 Chegou a hora do nosso ${K?K.title:"Progress Check"}!\n\nFaça pelo link abaixo, com o seu nome completo. Não tem tempo limite, faça com calma. 🧡\n${pcLink(c)}\n\nNo final você recebe um link pessoal para ver as suas notas.`))},this)">Copiar mensagem</button>
-        <button class="btn small" onclick="pcToggle('${c.code}')">${c.open===false?"🔓 Reabrir":"🔒 Encerrar"}</button><button class="btn small" onclick="pcDel('${c.code}')">🗑️</button></div>
-    </div>
-    <div id="pcCloudNote" class="notice small" style="margin-top:8px;${Cloud.state==="ok"?"display:none":""}">☁️ Aguardando o Studio salvar no Notion… O link só funciona depois que o ☁️ no topo ficar com ✓.</div><div class="muted small" style="margin-top:8px">${c.open===false?"🔒 Encerrada: o link não aceita novos envios.":"🟢 Aberta para envios."} Temas: ${K?K.topics.map(t=>esc(t.title)).join(" · "):"…"}</div>
-  </div>
-  ${PC_UI.err?`<div class="notice">${esc(PC_UI.err)}</div>`:""}
-  ${PC_UI.loading?`<div class="muted">Carregando respostas…</div>`:PC_UI.subs===null?"":!subs.length?`<div class="notice">Nenhuma aluna enviou ainda.</div>`:
-  `<div class="pc-subs">${subs.map(x=>{ const sug=pcSuggest(x); const tps=K?K.topics.filter(t=>x.result.topics[t.key]):[]; const ws=K?K.topics.flatMap(t=>t.items.filter(i=>i.t==="write")):[];
-    return `<div class="card pc-sub" data-pcsub="${x.id}">
-      <div class="toolbar" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b style="font-size:17px">${esc(x.name)}</b> <span class="muted small">· ${new Date(x.at).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}</span> ${x.published?`<span class="pc-badge ok">✅ liberada</span>`:`<span class="pc-badge">⏳ não liberada</span>`}</div>
-        <div class="toolbar"><button class="btn small" onclick="pcAnswers('${x.id}')">👀 Ver respostas</button><button class="btn small" onclick="copyText('${pcStudentLink(x)}',this)">🔗 Link da aluna</button><button class="btn small" onclick="pcRemove('${x.id}')">🗑️</button></div></div>
-      <div class="pc-grid">
-        <div><div class="pc-auto"><b>${x.result.auto.pct}%</b><span>${x.result.auto.ok}/${x.result.auto.total} objetivas</span></div>
-          <div class="bars">${tps.map(t=>{ const g=x.result.topics[t.key], p=Math.round(g.ok/g.total*100); return `<div class="bar"><span>${esc(t.title)}</span><div class="track"><div class="fill" style="width:${p}%"></div></div><span class="pct">${g.ok}/${g.total}</span></div>`; }).join("")}</div></div>
-        <div class="pc-form">
-          ${ws.map((w,i)=>`<label class="small">Writing ${i+1} (0–10) <input type="number" min="0" max="10" step="0.5" data-wg="${w.id}" value="${x.grades?.[w.id]??""}" style="max-width:90px"></label>`).join("")}
-          <label class="small">Nota final (0–10) <input data-final value="${x.final??""}" placeholder="${String(sug).replace(".",",")}" style="max-width:90px"> <span class="muted">sugestão: ${String(sug).replace(".",",")} (70% objetivas + 30% writing)</span></label>
-          <textarea data-fb rows="3" placeholder="Feedback para a aluna (ela vê no link dela)…">${esc(x.feedback||"")}</textarea>
-          <div class="toolbar" style="justify-content:space-between"><label class="small"><input type="checkbox" data-pub ${x.published?"checked":""}> Liberar notas e correção para a aluna</label><button class="btn primary small" data-save onclick="pcSave('${x.id}')">Salvar</button></div>
-        </div></div></div>`; }).join("")}</div>`}`:""}`;
+  if(PC_UI.subs===null&&!PC_UI.loading&&!PC_UI.err&&Cloud.enabled()&&el.classList.contains("active")) setTimeout(pcLoad,0);
+  const tabs=[["mid","🧭 Mid course"],["end","🏁 End course"],["adm","🗂️ Adm de testes"]];
+  const waiting=(PC_UI.subs||[]).filter(x=>pcStatus(x)==="aguardando").length;
+  el.innerHTML=`<div class="toolbar" style="justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+    <div><h2 style="font-family:Georgia,serif;font-weight:500;margin:0">🧪 Tests</h2><div class="muted small">Provas no formato do TOEFL iBT, com notas por band (1 a 6). Cada turma recebe um link; cada aluno faz com o próprio nome e recebe um link pessoal com as notas.</div></div>
+    <button class="btn small" onclick="pcLoad()">🔄 Atualizar</button></div>
+  <div class="pc-tabs">${tabs.map(([k,l])=>`<button class="${PC_UI.tab===k?"on":""}" onclick="PC_UI.tab='${k}';renderProgress()">${l}${k==="adm"&&waiting?` <span>${waiting}</span>`:""}</button>`).join("")}</div>
+  ${PC_UI.tab==="mid"?`<div class="notice small" style="margin-bottom:12px">Mid course: <b>Listening · Reading · Writing</b> (sem Speaking). Band geral = média das 3 seções.</div>${pcTestCards("mid")}`
+   :PC_UI.tab==="end"?`<div class="notice small" style="margin-bottom:12px">End course: <b>Listening · Reading · Writing · Speaking</b>. Band geral = média das 4 seções.</div>${pcTestCards("end")}`
+   :pcAdm()}`;
 }
+
 function renderAulas(){
   const box=document.getElementById("aulas"); if(!box||!box.classList.contains("active")) return;
   if(!DB.persV1){ DB.persV1=1; DB.customLessons=DB.customLessons||[]; if(!DB.customLessons.some(l=>/negativ/i.test(l.title||""))) DB.customLessons.push({level:"Personalizada",code:"P1",title:"Negatives in English — todas as tenses",goal:"Formar e usar a negativa em todos os tempos verbais do inglês",grammar:"Negativas: present, past, future, perfect e continuous tenses; modais",link:"https://claude.ai/artifact/7BoADUVt9qTQ8Vx9t9oWjV",status:"✅ Pronta",skills:["Grammar"]}); save(); }
@@ -1843,7 +1887,7 @@ function renderAulas(){
       <div class="au-top"><span class="au-code">${esc(l.code)}</span><span class="chip">${esc(st)}</span></div>
       ${l.theme?`<div class="au-theme"><span>${esc(l.themeIcon||"🏷️")}</span><b>${esc(l.theme)}</b></div>`:""}<h3 style="cursor:pointer" onclick='openLibLesson(${id})'>${esc(l.title)}</h3>
       ${(l.target||l.goal)?`<div class="au-goal">🎯 ${esc(l.target||l.goal)}</div>`:""}${l.goal&&l.target&&l.goal!==l.target?`<div class="small muted">${esc(l.goal)}</div>`:""}${l.grammar?`<div class="small" style="margin-top:4px">📐 ${esc(l.grammar)}</div>`:""}${l.expressions?`<div class="au-expr">${String(l.expressions).split(/\s*·\s*/).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}
-      <div class="au-foot">${l.link?`<a class="btn primary small" href="${esc(l.link)}" target="_blank" rel="noopener">▶ Abrir aula</a>`:""}${libLinks({...l,link:""})||(l.link?"":`<span class="muted small">sem material</span>`)}${/progress check/i.test(l.title||"")&&!isTeam()?`<button class="btn small" onclick="go('progress')">📝 Avaliação online</button>`:""}<button class="btn small" onclick='openLibLesson(${id})'>✏️</button><button class="btn small au-del" title="Excluir do site (continua salva no Notion)" onclick='auHide(${id})'>🗑️</button></div></div>`; }).join("")||`<div class="muted">Nenhuma aula ${t==="Personalizada"?"personalizada":"de "+t} ainda.</div>`}
+      <div class="au-foot">${l.link?`<a class="btn primary small" href="${esc(l.link)}" target="_blank" rel="noopener">▶ Abrir aula</a>`:""}${libLinks({...l,link:""})||(l.link?"":`<span class="muted small">sem material</span>`)}${/progress check|final test/i.test(l.title||"")&&!isTeam()?`<button class="btn small" onclick="PC_UI.tab='${/final/i.test(l.title||"")?"end":"mid"}';go('progress')">🧪 Teste online</button>`:""}<button class="btn small" onclick='openLibLesson(${id})'>✏️</button><button class="btn small au-del" title="Excluir do site (continua salva no Notion)" onclick='auHide(${id})'>🗑️</button></div></div>`; }).join("")||`<div class="muted">Nenhuma aula ${t==="Personalizada"?"personalizada":"de "+t} ainda.</div>`}
       <button class="au-card au-add" ondragover="auOver(event)" ondragleave="auLeave(event)" ondrop="auDropEnd(event,'${t}')" onclick="CRONO.level='${t}';openLibLesson()">＋<span>${t==="Personalizada"?"Nova aula personalizada":"Nova aula "+t}</span></button></div>`;
   }
   box.innerHTML=`<div class="page-head"><div class="muted small">Arraste um card para reordenar, ou solte numa aba de nível para mover — a numeração se ajusta sozinha e os cronogramas acompanham.</div>
@@ -2407,7 +2451,7 @@ var Cloud = {
   async notion(action,payload={}){ const d=await this.call("notion",{action,...payload}); if(d&&d.role) setRole(d.role); return d; },
   setState(state,msg){
     this.state=state; this.msg=msg||"";
-    const pn=document.getElementById("pcCloudNote"); if(pn) pn.style.display=state==="ok"?"none":"";
+    document.querySelectorAll(".pcCloudNote").forEach(pn=>pn.style.display=state==="ok"?"none":"");
     const c=document.getElementById("cloudChip"); if(!c) return;
     c.classList.remove("ok","busy","err");
     if(state!=="off") c.classList.add(state);

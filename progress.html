@@ -1,143 +1,253 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Progress Check · English with Denise</title>
+<title>Test · English with Denise</title>
 <link rel="icon" href="/favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--or:#e8742a;--or-d:#c4621a;--or2:#fde6d4;--li:#efe7fb;--li2:#8b6fbf;--bg:#fdf8f3;--card:#fff;--ink:#2e241d;--mute:#8a7766;--line:#f0e2d6;--ok:#e3f4e1;--okb:#7cc274;--no:#fbe3df;--nob:#e48a7c}
-*{box-sizing:border-box}html,body{margin:0}body{font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.5}
-h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0;line-height:1.15}
+:root{--bar:#2f2f2f;--bar2:#454545;--ink:#1f1f1f;--mute:#6b6b6b;--line:#d9d9d9;--soft:#f4f4f4;--acc:#e8742a;--acc2:#fde6d4;--ok:#e3f4e1;--okb:#5aa851;--no:#fbe3df;--nob:#d9705f;--sel:#f6e3d3}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:Arial,"Helvetica Neue",Helvetica,sans-serif;color:var(--ink);background:#fff;font-size:17px;line-height:1.5}
 button,input,textarea{font:inherit;color:inherit}
-.top{background:linear-gradient(120deg,var(--or),#f29a55);color:#fff;padding:22px 0 26px}
-.wrap{max-width:860px;margin:0 auto;padding:0 18px}
-.brand{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase;opacity:.95}
-.top h1{font-size:clamp(28px,5vw,40px);margin-top:10px}.top p{margin:6px 0 0;opacity:.92}
-main{padding:22px 0 60px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 2px 0 rgba(0,0,0,.02)}
-.btn{border:0;border-radius:99px;padding:12px 22px;font-weight:700;cursor:pointer;background:var(--or2);color:var(--or-d);min-height:46px}
-.btn.p{background:var(--or);color:#fff}.btn.l{background:var(--li);color:var(--li2)}.btn:disabled{opacity:.5;cursor:not-allowed}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.field{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;font-size:17px}
-.field:focus{outline:none;border-color:var(--or)}
-.steps{display:flex;gap:4px;margin:4px 0 18px}.steps i{flex:1;height:7px;border-radius:99px;background:var(--line)}.steps i.on{background:var(--or)}.steps i.done{background:#f6bc85}
-.topic{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}.topic span{color:var(--mute);font-size:14px;font-weight:700}
-.q{border-top:1px solid var(--line);padding:16px 0}.q:first-of-type{border-top:0;padding-top:4px}
-.q .n{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--or);color:#fff;font-weight:800;font-size:14px;align-items:center;justify-content:center;margin-right:8px;flex:none}
-.q h3{font-family:"DM Sans",sans-serif;font-size:18px;font-weight:700;display:flex;align-items:flex-start}
-.q img{display:block;max-width:100%;max-height:260px;border-radius:16px;margin:12px 0 4px;border:1px solid var(--line)}
-.opts{display:grid;gap:8px;margin-top:10px}
-.opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:11px 14px;cursor:pointer;min-height:46px}
-.opt.on{border-color:var(--or);background:var(--or2);font-weight:700}
-.q textarea{min-height:150px;resize:vertical}
-.chk{background:var(--li);border-radius:14px;padding:12px 16px;margin-top:10px;font-size:15.5px}.chk ul{margin:6px 0 0;padding-left:0;list-style:none;display:grid;gap:4px}.chk li::before{content:"☐ ";color:var(--li2);font-weight:800}
 :focus{outline:none}:focus-visible{outline:3px solid #f6bc85;outline-offset:2px}
-.wc{font-size:13px;color:var(--mute);margin-top:4px}
+.top{position:sticky;top:0;z-index:20;background:var(--bar);color:#fff;display:flex;align-items:center;gap:14px;padding:8px 16px;min-height:58px;flex-wrap:wrap}
+.top .brand{font-weight:700;letter-spacing:.02em;font-size:15px;white-space:nowrap}
+.top .brand small{display:block;font-weight:400;opacity:.7;font-size:12px}
+.top .sec{font-weight:700;font-size:15px;padding-left:14px;border-left:1px solid #666}
+.top .qn{font-size:14px;opacity:.9}
+.top .sp{flex:1}
+.top .clock{font-size:14px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:8px}
+.top .clock button{background:none;border:1px solid #777;color:#ddd;border-radius:4px;font-size:12px;padding:2px 8px;cursor:pointer}
+.tb{background:var(--bar2);color:#fff;border:1px solid #6a6a6a;border-radius:20px;padding:8px 20px;font-weight:700;font-size:14px;cursor:pointer;min-height:38px;letter-spacing:.03em}
+.tb.next{background:#fff;color:var(--bar);border-color:#fff}
+.tb:disabled{opacity:.4;cursor:not-allowed}
+main{min-height:calc(100vh - 90px)}
+.wrap{max-width:900px;margin:0 auto;padding:28px 20px 60px}
+.split{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 60px)}
+.split>div{padding:26px 28px;overflow:auto;max-height:calc(100vh - 60px)}
+.split .left{border-right:2px solid var(--line)}
+h1{font-size:26px;margin:0 0 12px}h2{font-size:21px;margin:0 0 10px}
+.dir{background:var(--soft);border:1px solid var(--line);padding:18px 20px;border-radius:4px}
+.ptitle{font-weight:700;text-align:center;margin-bottom:12px;font-size:18px}
+.ptext{white-space:pre-line;line-height:1.75}
+.q{font-weight:700;margin:0 0 14px;font-size:17.5px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:4px;padding:11px 14px;cursor:pointer;min-height:46px}
+.opt .dot{width:20px;height:20px;border-radius:50%;border:2px solid #777;flex:none;display:flex;align-items:center;justify-content:center}
+.opt.on{background:var(--sel);border-color:var(--acc)}.opt.on .dot{border-color:var(--acc)}.opt.on .dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.gap{border:1px solid #999;border-radius:4px;padding:10px 12px;font-size:17px;width:100%;max-width:360px}
+.qimg{display:block;max-width:100%;max-height:260px;border:1px solid var(--line);border-radius:4px;margin:0 0 14px}
 .muted{color:var(--mute)}.small{font-size:14px}
-.bars{display:grid;gap:10px}.bar{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,2fr) 54px;gap:10px;align-items:center;font-size:15px}
-.track{height:10px;background:var(--line);border-radius:99px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#f0a04e,var(--or-d));border-radius:99px}
-.big{font-family:Fraunces,Georgia,serif;font-size:54px;font-weight:800;color:var(--or);line-height:1}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
-.kpi{background:var(--bg);border-radius:16px;padding:12px;text-align:center}.kpi b{display:block;font-size:24px;font-family:Fraunces,Georgia,serif;color:var(--or-d)}.kpi span{font-size:13px;color:var(--mute)}
-.link{background:var(--li);border-radius:14px;padding:12px 14px;word-break:break-all;font-size:14px}
-.it{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.it:first-child{border-top:0}
-.it .s{font-weight:800}.it.ok .s{color:#3d8a35}.it.no .s{color:#c0392b}
-.err{background:var(--no);border:1px solid var(--nob);border-radius:14px;padding:12px 14px}
-.fb{background:var(--or2);border-radius:16px;padding:14px 16px;white-space:pre-wrap}
-@media(max-width:600px){.bar{grid-template-columns:1fr 54px}.bar .track{grid-column:1/3;order:3}.kpis{grid-template-columns:1fr 1fr}}
+.btn{border:0;border-radius:4px;padding:11px 22px;font-weight:700;cursor:pointer;background:var(--bar);color:#fff;min-height:44px}
+.btn.l{background:#fff;color:var(--bar);border:1px solid var(--bar)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.field{width:100%;border:1px solid #999;border-radius:4px;padding:10px 12px;font-size:17px}
+.lis{display:grid;justify-items:center;text-align:center;gap:14px;padding-top:20px}
+.lis .pic{width:260px;height:170px;border-radius:6px;background:linear-gradient(135deg,#f3e5d8,#e7e0f3);display:flex;align-items:center;justify-content:center;font-size:64px;border:1px solid var(--line)}
+.play{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
+.pbar{width:300px;max-width:70vw;height:8px;background:#e3e3e3;border-radius:99px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s linear}
+.plays{font-size:14px;color:var(--mute)}
+.replay{display:flex;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:8px 12px;margin-bottom:16px;font-size:14px;flex-wrap:wrap}
+.wc{display:flex;justify-content:space-between;align-items:center;background:var(--soft);border:1px solid var(--line);border-bottom:0;padding:6px 10px;font-size:13.5px}
+.wta{width:100%;min-height:58vh;border:1px solid #999;padding:12px;font-size:16.5px;line-height:1.6;resize:vertical;border-radius:0}
+.chk{margin-top:14px;background:var(--soft);border:1px solid var(--line);padding:12px 16px;font-size:15px}.chk ul{margin:6px 0 0 18px;padding:0}
+.spk{text-align:center;display:grid;gap:16px;justify-items:center;padding-top:10px}
+.timer{font-size:46px;font-weight:700;font-variant-numeric:tabular-nums}
+.stage{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:14px;color:var(--mute)}
+.rec{color:#c0392b}.rec::before{content:"● ";animation:blink 1s infinite}@keyframes blink{50%{opacity:.2}}
+.rep{max-width:860px;margin:0 auto;padding:26px 20px 60px}
+.rhead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end;border-bottom:3px solid var(--bar);padding-bottom:12px;margin-bottom:18px}
+.overall{display:flex;align-items:center;gap:18px;background:var(--soft);border:1px solid var(--line);padding:16px 20px;margin-bottom:16px}
+.ob{flex:none;width:96px;height:96px;border-radius:50%;background:var(--bar);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ob b{font-size:34px;line-height:1}.ob span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.8;margin-top:4px}
+.secs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.sc{border:1px solid var(--line);padding:14px;border-top:4px solid var(--acc)}
+.sc h3{margin:0 0 6px;font-size:15px;text-transform:uppercase;letter-spacing:.05em}
+.sc .b{font-size:28px;font-weight:700}.sc .s{color:var(--mute);font-size:14px}
+.fb{background:var(--acc2);padding:14px 16px;white-space:pre-wrap;margin-bottom:16px}
+.it{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.it .s{font-weight:700}.it.ok .s{color:#2f7a28}.it.no .s{color:#c0392b}
+.link{background:var(--soft);border:1px dashed #999;padding:10px 12px;word-break:break-all;font-size:14px}
+.err{background:var(--no);border:1px solid var(--nob);padding:12px 14px;border-radius:4px}
+.pv{background:#fff3cd;border-bottom:1px solid #e6cf7a;text-align:center;font-size:13.5px;padding:6px}
+@media(max-width:760px){.split{grid-template-columns:1fr}.split>div{max-height:none}.split .left{border-right:0;border-bottom:2px solid var(--line)}.top .sec{border:0;padding:0}}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <div class="brand"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#fff" d="M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.3l7.1-.7z"/></svg>English with Denise</div>
-  <h1 id="hT">Progress Check</h1><p id="hS">Carregando…</p>
-</div></header>
-<main><div class="wrap" id="app"></div></main>
+<div id="pvbar"></div>
+<header class="top" id="top">
+  <div class="brand">English with Denise<small id="tTitle">Test</small></div>
+  <div class="sec" id="tSec"></div><div class="qn" id="tQn"></div>
+  <div class="sp"></div>
+  <div class="clock" id="tClock"></div>
+  <button class="tb" id="bBack">Back</button><button class="tb next" id="bNext">Next</button>
+</header>
+<main id="app"><div class="wrap">Loading…</div></main>
 <script>
 const $=s=>document.querySelector(s), esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const P=new URLSearchParams(location.search), CODE=(P.get("c")||"").trim().toUpperCase(), R=P.get("r")||"";
-const KEY="ewd_pc_"+CODE; const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let TEST=null, TURMA=null, st=ls.get(KEY,{name:"",answers:{},step:0});
-async function api(body){const r=await fetch("/api/progress",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw new Error(d.error||"Erro "+r.status);return d}
+const P=new URLSearchParams(location.search), CODE=(P.get("c")||"").trim().toUpperCase(), R=P.get("r")||"", PREV=P.get("preview")||"";
+const KEY="ewd_test_"+(CODE||"pv_"+PREV);
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let TEST=null,TURMA=null,SCREENS=[],st=ls.get(KEY,{name:"",answers:{},idx:0,plays:{},secStart:{}});
 const save=()=>ls.set(KEY,st);
+async function api(body){const r=await fetch("/api/progress",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw new Error(d.error||"Error "+r.status);return d}
 const app=$("#app");
-function fail(m){app.innerHTML=`<div class="err">${esc(m)}</div>`;$("#hS").textContent="";}
+function topbar(o){ $("#top").style.display=o.hide?"none":""; $("#tSec").textContent=o.sec||""; $("#tQn").textContent=o.qn||""; $("#bBack").style.visibility=o.back===false?"hidden":"visible"; $("#bNext").textContent=o.nextLabel||"Next"; $("#bNext").disabled=!!o.nextOff; $("#bBack").disabled=false; }
+function fail(m){topbar({hide:true});app.innerHTML=`<div class="wrap"><div class="err">${esc(m)}</div></div>`}
 
-/* ---------- resultado ---------- */
-function renderResult(me,id,pin){
-  $("#hT").textContent=me.title; $("#hS").textContent=`${me.name} · ${new Date(me.at).toLocaleDateString("pt-BR")}`;
-  const link=`${location.origin}/progress?r=${id}-${pin}`;
-  const w=me.grades||{}; const wv=Object.values(w).filter(v=>v!=null);
-  app.innerHTML=`
-  <div class="card">
-    <h2>${me.published&&me.final!=null?"Sua nota final":"Sua pontuação"}</h2>
-    <div class="row" style="margin-top:10px;align-items:flex-end;gap:16px"><div class="big">${me.published&&me.final!=null?String(me.final).replace(".",","):me.auto.pct+"%"}</div>
-      <div class="muted small">${me.published&&me.final!=null?"de 10":`${me.auto.ok} de ${me.auto.total} questões certas`}</div></div>
-    <div class="kpis"><div class="kpi"><b>${me.auto.pct}%</b><span>questões objetivas</span></div>
-      <div class="kpi"><b>${wv.length?wv.map(v=>String(v).replace(".",",")).join(" · "):"⏳"}</b><span>${wv.length?"writing (0–10)":"writing: aguardando a professora"}</span></div>
-      <div class="kpi"><b>${me.published?"✅":"⏳"}</b><span>${me.published?"corrigida pela Denise":"correção em andamento"}</span></div></div>
-    ${me.feedback?`<div class="fb">💬 <b>Feedback da Denise:</b>\n${esc(me.feedback)}</div>`:""}
-  </div>
-  <div class="card"><h3 style="margin-bottom:12px">Por tema</h3><div class="bars">${me.topics.map(t=>{const p=Math.round(t.ok/t.total*100);return `<div class="bar"><span>${esc(t.title)}</span><div class="track"><div class="fill" style="width:${p}%"></div></div><b style="text-align:right">${t.ok}/${t.total}</b></div>`}).join("")}</div></div>
-  ${me.items?`<div class="card"><h3 style="margin-bottom:8px">Correção</h3>${me.items.map(i=>`<div class="it ${i.ok?"ok":"no"}"><span class="s">${i.ok?"✓":"✗"}</span><div><div>${esc(i.q)}</div><div class="small muted">Sua resposta: <b>${esc(i.given||"—")}</b>${i.ok?"":` · Certa: <b>${esc(i.right)}</b>`}</div></div></div>`).join("")}</div>`:""}
-  <div class="card"><h3>🔑 Seu link pessoal</h3><p class="muted small" style="margin:6px 0 10px">Guarde este link: é por ele que você vê as suas notas e o feedback da Denise quando ela terminar a correção.</p>
-    <div class="link" id="myLink">${esc(link)}</div><div class="row" style="margin-top:10px"><button class="btn p" id="cp">Copiar link</button><button class="btn l" onclick="location.reload()">Atualizar</button></div></div>`;
-  $("#cp").onclick=()=>navigator.clipboard.writeText(link).then(()=>{$("#cp").textContent="Copiado ✓"});
+/* relógio da seção (como no TOEFL, dá para esconder) */
+let clockHidden=false, clockT=null, clockSec=null;
+function startClock(k){ if(!st.secStart[k]){st.secStart[k]=Date.now();save()} clockSec=k; clearInterval(clockT); drawClock(); clockT=setInterval(drawClock,1000); }
+function drawClock(){ if(!clockSec) return; const s=Math.floor((Date.now()-st.secStart[clockSec])/1000);
+  $("#tClock").innerHTML=clockHidden?`<button onclick="clockHidden=false;drawClock()">Show Time</button>`:`<span>${String(Math.floor(s/3600)).padStart(2,"0")}:${String(Math.floor(s/60)%60).padStart(2,"0")}:${String(s%60).padStart(2,"0")}</span><button onclick="clockHidden=true;drawClock()">Hide Time</button>`; }
+function stopClock(){clearInterval(clockT);clockSec=null;$("#tClock").innerHTML=""}
+
+/* monta as telas: instruções de cada seção → áudio/perguntas/tarefas → revisão */
+function build(){
+  SCREENS=[{k:"intro"}];
+  TEST.sections.forEach(s=>{
+    SCREENS.push({k:"dir",s});
+    s.parts.forEach(p=>{
+      if(p.type==="audio"){ SCREENS.push({k:"audio",s,p}); (p.items||[]).forEach(it=>SCREENS.push({k:"q",s,p,it})) }
+      else if(p.type==="passage"||p.type==="set") (p.items||[]).forEach(it=>SCREENS.push({k:"q",s,p,it}));
+      else if(p.type==="task") SCREENS.push({k:"write",s,p});
+      else if(p.type==="speak") SCREENS.push({k:"speak",s,p});
+    });
+  });
+  SCREENS.push({k:"review"});
+  const n={},tot={},isQ=x=>["q","write","speak"].includes(x.k);
+  SCREENS.forEach(x=>{if(isQ(x))tot[x.s.key]=(tot[x.s.key]||0)+1});
+  SCREENS.forEach(x=>{if(isQ(x)){n[x.s.key]=(n[x.s.key]||0)+1;x.n=n[x.s.key];x.tot=tot[x.s.key]}});
 }
+
+/* áudio: MP3 da Denise ou voz do navegador; no máximo 3 vezes */
+let playing=false, audioEl=null;
+function voices(){const v=(speechSynthesis.getVoices()||[]).filter(x=>/^en(-|_)US/i.test(x.lang));return {f:v.find(x=>/female|samantha|zira|aria|jenny|google us english/i.test(x.name))||v[0],m:v.find(x=>/(^|\W)(male|david|guy|alex|daniel|fred|eric)/i.test(x.name)&&!/female/i.test(x.name))||v[1]||v[0]}}
+function playsLeft(p){return 3-(st.plays[p.id]||0)}
+function playAudio(p,onDone,onProg){
+  if(playing||playsLeft(p)<=0) return; playing=true; st.plays[p.id]=(st.plays[p.id]||0)+1; save();
+  const end=()=>{playing=false;onDone&&onDone()};
+  if(p.audio){ audioEl=new Audio(p.audio); audioEl.ontimeupdate=()=>onProg&&audioEl.duration&&onProg(audioEl.currentTime/audioEl.duration); audioEl.onended=end; audioEl.onerror=end; audioEl.play().catch(end); return; }
+  const V=voices(), lines=p.script||[]; let i=0;
+  const next=()=>{ if(i>=lines.length) return end();
+    const l=lines[i++]; const u=new SpeechSynthesisUtterance(l.text); u.lang="en-US"; u.rate=.9; const vv=l.v==="m"?V.m:V.f; if(vv)u.voice=vv; if(l.v==="m"&&V.m===V.f)u.pitch=.7;
+    u.onend=()=>{onProg&&onProg(i/lines.length);setTimeout(next,350)}; u.onerror=()=>{onProg&&onProg(i/lines.length);setTimeout(next,100)}; speechSynthesis.speak(u) };
+  try{speechSynthesis.cancel()}catch(e){} next();
+}
+function stopAudio(){try{speechSynthesis.cancel()}catch(e){} if(audioEl){audioEl.pause();audioEl=null} playing=false}
+
+/* gravação do Speaking em WAV (16 kHz, mono) */
+let rec=null;
+async function recStart(){ const stream=await navigator.mediaDevices.getUserMedia({audio:true}); const ctx=new (window.AudioContext||window.webkitAudioContext)(); const src=ctx.createMediaStreamSource(stream); const proc=ctx.createScriptProcessor(4096,1,1); const chunks=[];
+  proc.onaudioprocess=e=>chunks.push(new Float32Array(e.inputBuffer.getChannelData(0))); src.connect(proc); proc.connect(ctx.destination); rec={stream,ctx,src,proc,chunks}; }
+function recStop(){ if(!rec) return null; const {stream,ctx,src,proc,chunks}=rec; rec=null; try{src.disconnect();proc.disconnect()}catch(e){} stream.getTracks().forEach(t=>t.stop());
+  const len=chunks.reduce((a,c)=>a+c.length,0), data=new Float32Array(len); let o=0; chunks.forEach(c=>{data.set(c,o);o+=c.length});
+  const ratio=ctx.sampleRate/16000, n=Math.floor(len/ratio), pcm=new Int16Array(n);
+  for(let i=0;i<n;i++){const s=Math.max(-1,Math.min(1,data[Math.floor(i*ratio)]||0));pcm[i]=s<0?s*0x8000:s*0x7fff}
+  try{ctx.close()}catch(e){}
+  const buf=new ArrayBuffer(44+pcm.length*2), v=new DataView(buf), w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+pcm.length*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,pcm.length*2,true);
+  new Int16Array(buf,44).set(pcm); return new Blob([buf],{type:"audio/wav"}); }
+const b64=blob=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(",")[1]);f.readAsDataURL(blob)});
+function beep(){try{const c=new AudioContext(),o=c.createOscillator();o.frequency.value=880;o.connect(c.destination);o.start();setTimeout(()=>{o.stop();c.close()},350)}catch(e){}}
+
+/* navegação */
+let timerT=null;
+function go(i){ stopAudio(); clearInterval(timerT); if(rec) recStop(); st.idx=Math.max(0,Math.min(SCREENS.length-1,i)); save(); render(); window.scrollTo(0,0); }
+$("#bBack").onclick=()=>go(st.idx-1);
+$("#bNext").onclick=()=>{ const x=SCREENS[st.idx];
+  if(x.k==="intro"){ const n=(($("#nm")||{}).value||"").trim()||st.name; if(!PREV&&n.length<2){ $("#nm")&&$("#nm").focus(); return } st.name=n||"Preview"; save(); }
+  if(x.k==="review") return submit(); go(st.idx+1); };
+
+function optsHTML(it){const v=st.answers[it.id];return it.t==="mc"?`<div class="opts">${it.o.map((o,j)=>`<button class="opt ${String(v)===String(j)?"on":""}" data-j="${j}"><span class="dot"></span><span>${esc(o)}</span></button>`).join("")}</div>`:`<input class="gap" value="${esc(v||"")}" placeholder="Type your answer" autocomplete="off">`}
+function bindQ(it,box){box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{st.answers[it.id]=b.dataset.j;save();box.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x===b))});const g=box.querySelector(".gap");if(g)g.oninput=()=>{st.answers[it.id]=g.value;save()}}
+
+function render(){
+  const x=SCREENS[st.idx]; $("#tTitle").textContent=TEST.title;
+  if(x.k==="intro"){ stopClock(); topbar({back:false,nextLabel:"Begin"});
+    const mine=CODE&&ls.get(KEY+"_mine",null), closed=TURMA&&TURMA.open===false;
+    app.innerHTML=`<div class="wrap"><h1>${esc(TEST.title)}</h1><div class="dir"><p style="margin-top:0">${esc(TEST.intro||"")}</p>
+      <p><b>Sections:</b> ${TEST.sections.map(s=>esc(s.title)).join(" · ")}</p>
+      <ul class="small" style="margin:0 0 0 18px;padding:0"><li>Use the <b>Next</b> and <b>Back</b> buttons at the top of the screen.</li><li>In the Listening section, you can play each audio <b>up to 3 times</b>.</li>${TEST.sections.some(s=>s.key==="speaking")?"<li>In the Speaking section, your microphone records your answers. Use headphones and a quiet place.</li>":""}<li>Your answers are saved on this device until you submit.</li></ul></div>
+      ${closed?`<div class="err" style="margin-top:16px">This test is closed.</div>`:`<p style="margin-top:20px"><label for="nm"><b>Your full name</b></label><br><input class="field" id="nm" style="max-width:420px;margin-top:6px" value="${esc(st.name)}" placeholder="e.g. Maria Silva"></p>`}
+      ${mine?`<p><button class="btn l" id="seeMine">See my score report</button></p>`:""}
+      ${TURMA&&TURMA.title?`<p class="muted small">${esc(TURMA.title)}</p>`:""}</div>`;
+    if(closed) $("#bNext").disabled=true;
+    if($("#seeMine")) $("#seeMine").onclick=()=>{history.replaceState(null,"",`/progress?r=${mine.id}-${mine.pin}`);openResult(mine.id,mine.pin)};
+    return; }
+  if(x.k==="dir"){ startClock(x.s.key); topbar({sec:x.s.title+" Section",qn:"Directions",nextLabel:"Continue"});
+    app.innerHTML=`<div class="wrap"><h1>${esc(x.s.title)} Section Directions</h1><div class="dir"><p style="margin:0">${esc(x.s.directions||"")}</p></div></div>`; return; }
+  if(x.k==="audio"){ startClock(x.s.key); const p=x.p; topbar({sec:x.s.title,qn:p.title||"Audio"});
+    app.innerHTML=`<div class="wrap"><div class="lis"><div class="ptitle">${esc(p.title||"")}</div>${p.setting?`<div class="muted">${esc(p.setting)}</div>`:""}<div class="pic">🎧</div>
+      <div class="play"><button class="btn" id="pl">▶ Play</button><div class="pbar"><i id="pb"></i></div></div><div class="plays" id="pls"></div>
+      <div class="muted small">Listen carefully. Then click <b>Next</b> to answer the questions.</div></div></div>`;
+    const upd=()=>{if(!$("#pls"))return;const n=playsLeft(p);$("#pls").textContent=n>0?`Plays left: ${n} of 3`:"You have used all 3 plays.";$("#pl").disabled=n<=0||playing};upd();
+    $("#pl").onclick=()=>{ $("#pb").style.width="0"; playAudio(p,()=>{if($("#pb")){$("#pb").style.width="100%";upd()}},f=>{if($("#pb"))$("#pb").style.width=Math.round(f*100)+"%"}); upd(); };
+    return; }
+  if(x.k==="q"){ startClock(x.s.key); const {s,p,it}=x; topbar({sec:s.title,qn:`Question ${x.n} of ${x.tot}`});
+    const qbox=`<div id="qb">${p.type==="set"?`<div class="muted small" style="margin-bottom:8px">${esc(p.title)}</div>`:""}${it.img?`<img class="qimg" src="${esc(it.img)}" alt="">`:""}<p class="q">${esc(it.q)}</p>${optsHTML(it)}</div>`;
+    if(p.type==="passage") app.innerHTML=`<div class="split"><div class="left"><div class="ptitle">${esc(p.title||"")}</div><div class="ptext">${esc(p.text||"")}</div></div><div class="right">${qbox}</div></div>`;
+    else if(p.type==="audio"){ app.innerHTML=`<div class="wrap"><div class="replay"><button class="btn" id="rp" style="min-height:34px;padding:6px 14px">🔊 Replay</button><span id="rpl"></span><span class="muted">· ${esc(p.title||"")}</span></div>${qbox}</div>`;
+      const upd=()=>{if(!$("#rpl"))return;const n=playsLeft(p);$("#rpl").textContent=n>0?`${n} play${n>1?"s":""} left`:"No plays left";$("#rp").disabled=n<=0||playing};upd(); $("#rp").onclick=()=>{playAudio(p,upd);upd()}; }
+    else app.innerHTML=`<div class="wrap">${qbox}</div>`;
+    bindQ(it,$("#qb")); return; }
+  if(x.k==="write"){ startClock(x.s.key); const p=x.p; topbar({sec:x.s.title,qn:`Question ${x.n} of ${x.tot}`});
+    app.innerHTML=`<div class="split"><div class="left"><h2>Writing task ${x.n}</h2><p>${esc(p.prompt)}</p>${p.check?`<div class="chk"><b>✅ Your text needs to have:</b><ul>${p.check.map(c=>`<li>${esc(c)}</li>`).join("")}</ul></div>`:""}</div>
+      <div class="right"><div class="wc"><span>Write your answer below.</span><span>Word Count: <b id="wcn">0</b>${p.min?` / ${p.min}+`:""}</span></div><textarea class="wta" id="wt" spellcheck="false">${esc(st.answers[p.id]||"")}</textarea></div></div>`;
+    const t=$("#wt"),u=()=>$("#wcn").textContent=(t.value.trim().match(/\S+/g)||[]).length;u();t.oninput=()=>{st.answers[p.id]=t.value;save();u()}; return; }
+  if(x.k==="speak"){ startClock(x.s.key); const p=x.p, done=st.answers[p.id]; topbar({sec:x.s.title,qn:`Question ${x.n} of ${x.tot}`});
+    const prep=p.prep||15, time=p.time||45, mm=n=>"00:"+String(Math.max(n,0)).padStart(2,"0");
+    app.innerHTML=`<div class="wrap"><div class="spk"><h2>Speaking task ${x.n}</h2><p class="q" style="max-width:700px">${esc(p.prompt)}</p>
+      <div class="muted small">Preparation time: ${prep} seconds · Response time: ${time} seconds</div>
+      <div class="stage" id="stg">${done?"✓ Your answer was recorded":"Click Start when you are ready"}</div><div class="timer" id="tm">${done?"✓":mm(prep)}</div>
+      ${done?`<div class="muted small">You can go to the next question.</div>`:`<button class="btn" id="go">Start</button>`}<div id="smsg" class="small"></div></div></div>`;
+    if(!done) $("#go").onclick=()=>{ $("#go").remove(); $("#bNext").disabled=true; $("#bBack").disabled=true;
+      let t=prep; $("#stg").textContent="Preparation time"; $("#tm").textContent=mm(t);
+      timerT=setInterval(async()=>{ t--; $("#tm").textContent=mm(t); if(t>0) return; clearInterval(timerT); beep();
+        try{ await recStart() }catch(e){ $("#stg").textContent="Microphone not available"; $("#smsg").innerHTML='<div class="err">Allow the microphone in your browser and reload the page.</div>'; $("#bNext").disabled=false;$("#bBack").disabled=false; return; }
+        let r=time; $("#stg").innerHTML='<span class="rec">Response time · recording</span>'; $("#tm").textContent=mm(r);
+        timerT=setInterval(async()=>{ r--; $("#tm").textContent=mm(r); if(r>0) return; clearInterval(timerT); const blob=recStop(); beep(); $("#stg").textContent="Saving your answer…";
+          try{ if(PREV) st.answers[p.id]="preview"; else { const d=await api({action:"audio",code:CODE,name:st.name,task:p.id,type:"audio/wav",data:await b64(blob)}); st.answers[p.id]="audio:"+d.audio; }
+            save(); $("#stg").textContent="✓ Your answer was recorded"; $("#tm").textContent="✓"; }
+          catch(e){ $("#stg").textContent="Could not save the recording"; $("#smsg").innerHTML=`<div class="err">${esc(e.message)} Click Back and then Next to try this task again.</div>`; }
+          $("#bNext").disabled=false; $("#bBack").disabled=false; },1000); },1000); };
+    return; }
+  if(x.k==="review"){ stopClock(); topbar({sec:"Review",nextLabel:PREV?"End preview":"Submit"});
+    const all=SCREENS.filter(y=>["q","write","speak"].includes(y.k)), miss=all.filter(y=>!String(st.answers[(y.it||y.p).id]??"").trim());
+    app.innerHTML=`<div class="wrap"><h1>Review</h1><div class="dir"><p style="margin-top:0">${esc(st.name)}, you answered <b>${all.length-miss.length} of ${all.length}</b> questions.</p>
+      ${miss.length?`<p class="small">Unanswered: ${miss.map(y=>`<a href="#" data-go="${SCREENS.indexOf(y)}">${esc(y.s.title)} ${y.n}</a>`).join(", ")}</p>`:""}
+      <p class="small muted" style="margin-bottom:0">After you submit, you cannot change your answers.</p></div><div id="msg" style="margin-top:12px"></div></div>`;
+    app.querySelectorAll("[data-go]").forEach(a=>a.onclick=e=>{e.preventDefault();go(+a.dataset.go)}); return; }
+}
+async function submit(){ if(PREV){ topbar({hide:true}); app.innerHTML=`<div class="wrap"><div class="dir">Fim da pré-visualização. Nada foi enviado.</div></div>`; return; }
+  const b=$("#bNext"); b.disabled=true; b.textContent="Sending…";
+  try{ const d=await api({action:"submit",code:CODE,name:st.name,answers:st.answers}); ls.set(KEY+"_mine",{id:d.id,pin:d.pin}); st={name:st.name,answers:{},idx:0,plays:{},secStart:{}}; save();
+    history.replaceState(null,"",`/progress?r=${d.id}-${d.pin}`); renderResult(d.me,d.id,d.pin); }
+  catch(e){ b.disabled=false; b.textContent="Submit"; $("#msg").innerHTML=`<div class="err">${esc(e.message)}</div>`; } }
+
+/* relatório de notas (estilo TOEFL score report) */
+function renderResult(me,id,pin){ topbar({hide:true}); stopClock();
+  const link=`${location.origin}/progress?r=${id}-${pin}`, B=v=>v==null?"—":String(v), ready=me.published&&me.overall!=null;
+  app.innerHTML=`<div class="rep">
+    <div class="rhead"><div><div class="muted small">English with Denise · Score report</div><h1 style="margin:4px 0 0">${esc(me.title)}</h1></div><div style="text-align:right"><b>${esc(me.name)}</b><div class="muted small">${new Date(me.at).toLocaleDateString("pt-BR")}${me.turma?" · "+esc(me.turma):""}</div></div></div>
+    <div class="overall"><div class="ob"><b>${ready?B(me.overall):"⏳"}</b><span>Overall band</span></div>
+      <div>${ready?`<div style="font-size:20px;font-weight:700">Total score: ${me.total} / ${me.totalMax}</div><div class="muted small">Bands de 1 a 6, como no TOEFL iBT. A band geral é a média das seções.</div>`:`<div style="font-size:18px;font-weight:700">A Denise está corrigindo a sua prova</div><div class="muted small">Listening e Reading já foram corrigidos automaticamente. A nota de Writing${me.sections.some(s=>s.key==="speaking")?" e de Speaking":""} e a band geral aparecem aqui quando ela terminar.</div>`}</div></div>
+    <div class="secs">${me.sections.map(s=>`<div class="sc"><h3>${esc(s.title)}</h3><div class="b">${s.band!=null?"Band "+B(s.band):"⏳"}</div><div class="s">${s.scaled!=null?`${s.scaled} / 30`:"aguardando correção"}${s.total?` · ${s.ok}/${s.total} certas`:""}</div></div>`).join("")}</div>
+    ${me.feedback?`<div class="fb">💬 <b>Feedback da Denise:</b>\n${esc(me.feedback)}</div>`:""}
+    ${me.items&&me.items.length?`<h2>Correção</h2>${me.items.map(i=>`<div class="it ${i.ok?"ok":"no"}"><span class="s">${i.ok?"✓":"✗"}</span><div><div>${esc(i.q)}</div><div class="small muted">Sua resposta: <b>${esc(i.given||"—")}</b>${i.ok?"":` · Certa: <b>${esc(i.right)}</b>`}</div></div></div>`).join("")}`:""}
+    <h2 style="margin-top:24px">🔑 Seu link pessoal</h2><p class="muted small">Guarde este link: é por ele que você vê as suas notas e o feedback quando a correção terminar.</p>
+    <div class="link">${esc(link)}</div><p><button class="btn" id="cp">Copiar link</button> <button class="btn l" onclick="location.reload()">Atualizar</button></p></div>`;
+  $("#cp").onclick=()=>navigator.clipboard.writeText(link).then(()=>$("#cp").textContent="Copiado ✓"); }
 async function openResult(id,pin){try{const d=await api({action:"mine",id,pin});renderResult(d.me,id,pin)}catch(e){fail(e.message)}}
 
-/* ---------- prova ---------- */
-function intro(){
-  $("#hT").textContent=TEST.title; $("#hS").textContent=TURMA.title;
-  const mine=ls.get(KEY+"_mine",null);
-  app.innerHTML=`<div class="card"><h2>Hi! 👋</h2><p>${esc(TEST.intro)}</p>
-    <p class="muted small">São ${TEST.topics.length} partes, com os temas que estudamos no A2. As respostas ficam salvas neste aparelho enquanto você faz a prova.</p>
-    ${TURMA.open?`<label class="small" for="nm"><b>Seu nome completo</b></label><input class="field" id="nm" value="${esc(st.name)}" placeholder="Ex.: Maria Silva" style="margin:6px 0 14px">
-    <div class="row"><button class="btn p" id="go">${Object.keys(st.answers).length?"Continuar":"Começar"} ➜</button>${mine?`<button class="btn l" id="seeMine">Ver meu resultado</button>`:""}</div>`
-    :`<div class="err">Esta avaliação foi encerrada pela professora.</div>${mine?`<div class="row" style="margin-top:12px"><button class="btn l" id="seeMine">Ver meu resultado</button></div>`:""}`}</div>`;
-  if($("#go"))$("#go").onclick=()=>{const n=$("#nm").value.trim();if(n.length<2){$("#nm").focus();return}st.name=n;save();step()};
-  if($("#seeMine"))$("#seeMine").onclick=()=>{history.replaceState(null,"",`/progress?r=${mine.id}-${mine.pin}`);openResult(mine.id,mine.pin)};
-}
-function step(){
-  const N=TEST.topics.length, i=Math.min(st.step,N); window.scrollTo(0,0);
-  if(i===N) return review();
-  const tp=TEST.topics[i]; let n=TEST.topics.slice(0,i).reduce((a,t)=>a+t.items.length,0);
-  app.innerHTML=`<div class="steps">${TEST.topics.map((_,k)=>`<i class="${k===i?"on":k<i?"done":""}"></i>`).join("")}</div>
-  <div class="card"><div class="topic"><span>Parte ${i+1} de ${N}</span><h2>${esc(tp.title)}</h2></div>
-    ${tp.items.map(it=>{n++;const v=st.answers[it.id];return `<div class="q" data-id="${it.id}"><h3><span class="n">${n}</span><span>${esc(it.q)}</span></h3>${it.img?`<img src="${it.img}" alt="">`:""}
-      ${it.t==="mc"?`<div class="opts">${it.o.map((o,j)=>`<button class="opt ${String(v)===String(j)?"on":""}" data-j="${j}">${"ABC"[j]}) ${esc(o)}</button>`).join("")}</div>`
-      :it.t==="gap"?`<input class="field" style="margin-top:10px;max-width:360px" value="${esc(v||"")}" placeholder="Write the missing word(s)">`
-      :`${it.check?`<div class="chk"><b>✅ Your text needs to have:</b><ul>${it.check.map(c=>`<li>${esc(c)}</li>`).join("")}</ul></div>`:""}<textarea class="field" style="margin-top:10px" placeholder="Write here…">${esc(v||"")}</textarea><div class="wc"><span>0</span> words${it.min?` · try to write at least ${it.min}`:""}</div>`}</div>`}).join("")}
-    <div class="row" style="justify-content:space-between;margin-top:14px"><button class="btn" id="back">← ${i?"Voltar":"Início"}</button><button class="btn p" id="next">${i===N-1?"Revisar e enviar":"Próxima parte"} ➜</button></div></div>`;
-  app.querySelectorAll(".q").forEach(q=>{const id=q.dataset.id;
-    q.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{st.answers[id]=b.dataset.j;save();q.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x===b))});
-    const f=q.querySelector("input,textarea");if(f){const wc=q.querySelector(".wc span");const upd=()=>{if(wc)wc.textContent=(f.value.trim().match(/\S+/g)||[]).length};upd();f.oninput=()=>{st.answers[id]=f.value;save();upd()}}});
-  $("#back").onclick=()=>{if(i===0){intro();return}st.step=i-1;save();step()};
-  $("#next").onclick=()=>{st.step=i+1;save();step()};
-}
-function review(){
-  const all=TEST.topics.flatMap(t=>t.items), miss=all.filter(it=>!String(st.answers[it.id]??"").trim());
-  app.innerHTML=`<div class="steps">${TEST.topics.map(()=>`<i class="done"></i>`).join("")}</div>
-  <div class="card"><h2>Pronta para enviar? ✨</h2>
-    <p>${esc(st.name)}, você respondeu <b>${all.length-miss.length} de ${all.length}</b> questões.</p>
-    ${miss.length?`<p class="muted small">Ficaram em branco: ${miss.map(it=>{const k=all.indexOf(it)+1;return "nº "+k}).join(", ")}. Você pode voltar e completar, ou enviar assim mesmo.</p>`:""}
-    <p class="muted small">Depois de enviar não dá para mudar as respostas.</p>
-    <div class="row" style="justify-content:space-between;margin-top:10px"><button class="btn" id="back">← Voltar</button><button class="btn p" id="send">Enviar para a Denise ✉️</button></div>
-    <div id="msg" style="margin-top:10px"></div></div>`;
-  $("#back").onclick=()=>{st.step=TEST.topics.length-1;save();step()};
-  $("#send").onclick=async()=>{const b=$("#send");b.disabled=true;b.textContent="Enviando…";
-    try{const d=await api({action:"submit",code:CODE,name:st.name,answers:st.answers});ls.set(KEY+"_mine",{id:d.id,pin:d.pin});st={name:st.name,answers:{},step:0};save();
-      history.replaceState(null,"",`/progress?r=${d.id}-${d.pin}`);renderResult(d.me,d.id,d.pin)}
-    catch(e){b.disabled=false;b.textContent="Enviar para a Denise ✉️";$("#msg").innerHTML=`<div class="err">${esc(e.message)}</div>`}};
-}
-
 (async()=>{
+  try{speechSynthesis.getVoices()}catch(e){}
   if(R){const k=R.indexOf("-");return openResult(R.slice(0,k),R.slice(k+1))}
-  if(!CODE) return fail("Link incompleto. Peça para a Denise o link da sua turma.");
-  try{const d=await api({action:"info",code:CODE});TEST=d.test;TURMA=d.turma;intro()}catch(e){fail(e.message)}
+  try{
+    let d; if(PREV){ d=await api({action:"preview",test:PREV}); $("#pvbar").innerHTML=`<div class="pv">👁️ Pré-visualização da Denise — nada é enviado.</div>`; }
+    else { if(!CODE) return fail("Link incompleto. Peça para a Denise o link da sua turma."); d=await api({action:"info",code:CODE}); }
+    TEST=d.test; TURMA=d.turma; if(!TEST.sections.length) return fail("Este teste ainda está em construção.");
+    build(); if(!(st.idx<SCREENS.length)) st.idx=0; render();
+  }catch(e){fail(e.message)}
 })();
 </script>
 </body>

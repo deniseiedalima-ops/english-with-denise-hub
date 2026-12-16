@@ -28,16 +28,20 @@ async function turma(code) {
 
 // O que a aluna pode ver do próprio resultado
 function paraAluna(sub, t) {
-  const test = PC.TESTS[sub.test];
-  const titles = Object.fromEntries((test ? test.topics : []).map((tp) => [tp.key, tp.title]));
+  const test = PC.resolve(sub.test);
+  const r = PC.grade(sub.test, sub.answers || {}, sub.published ? sub.grades : {});
+  const auto = PC.grade(sub.test, sub.answers || {}, {});
   const out = {
-    id: sub.id, name: sub.name, at: sub.at, title: test ? test.title : "Progress Check", turma: t ? t.title : "",
-    topics: Object.entries(sub.result.topics || {}).map(([k, v]) => ({ key: k, title: titles[k] || k, ok: v.ok, total: v.total })),
-    auto: sub.result.auto, published: !!sub.published,
+    id: sub.id, name: sub.name, at: sub.at, title: test ? test.title : "Test", kind: test ? test.kind : "", level: test ? test.level : "",
+    turma: t ? t.title : "", published: !!sub.published,
+    sections: (test ? test.sections : []).map((s) => {
+      const x = (sub.published ? r : auto).sections[s.key] || {};
+      return { key: s.key, title: s.key[0].toUpperCase() + s.key.slice(1), scaled: x.scaled ?? null, band: x.band ?? null, ok: x.ok, total: x.total, done: !!x.done };
+    }),
   };
   if (sub.published) {
-    out.grades = sub.grades || {}; out.final = sub.final ?? null; out.feedback = sub.feedback || "";
-    out.items = (test ? test.topics : []).flatMap((tp) => tp.items.filter((it) => it.t !== "write").map((it) => ({ q: it.q, ...(sub.result.items[it.id] || {}) })));
+    out.overall = r.overall; out.total = r.total; out.totalMax = r.totalMax; out.feedback = sub.feedback || "";
+    out.items = []; (test ? test.sections : []).forEach((s) => s.parts.forEach((p) => (p.items || []).forEach((it) => out.items.push({ section: s.key, q: it.q, ...(r.items[it.id] || {}) }))));
   }
   return out;
 }
@@ -53,7 +57,23 @@ module.exports = async (req, res) => {
       if (!t) return L.send(res, 404, { error: "Código de turma não encontrado. Confira o link com a Denise." });
       const test = PC.publicTest(t.test);
       if (!test) return L.send(res, 404, { error: "Avaliação não encontrada." });
+      if (!test.ready) return L.send(res, 403, { error: "Este teste ainda não está liberado. Fale com a Denise." });
       return L.send(res, 200, { turma: { code: t.code, title: t.title, open: t.open !== false }, test });
+    }
+
+    if (action === "preview") {
+      const test = PC.publicTest(String(body.test || ""));
+      if (!test) return L.send(res, 404, { error: "Teste não encontrado." });
+      return L.send(res, 200, { turma: { code: "", title: "Pré-visualização", open: true }, test, preview: true });
+    }
+
+    if (action === "audio") {
+      if (limitado(req, 30)) return L.send(res, 429, { error: "Muitos envios seguidos. Espere alguns minutos." });
+      const t = await turma(body.code);
+      if (!t || t.open === false) return L.send(res, 403, { error: "Turma não encontrada ou encerrada." });
+      const b64 = String(body.data || ""); if (!b64 || b64.length > 2800000) return L.send(res, 400, { error: "Gravação vazia ou longa demais." });
+      const id = await S.saveAudio(Buffer.from(b64, "base64"), String(body.type || "audio/webm").slice(0, 40), `${limpa(body.name, 60) || "aluno"} — ${limpa(body.task, 20)} — ${t.code}`);
+      return L.send(res, 200, { ok: true, audio: id });
     }
 
     if (action === "submit") {
@@ -63,8 +83,9 @@ module.exports = async (req, res) => {
       if (t.open === false) return L.send(res, 403, { error: "Esta avaliação já foi encerrada pela professora." });
       const name = limpa(body.name, 80);
       if (name.length < 2) return L.send(res, 400, { error: "Escreva o seu nome." });
-      const test = PC.TESTS[t.test];
-      const ids = new Set(test.topics.flatMap((tp) => tp.items.map((it) => it.id)));
+      const test = PC.resolve(t.test);
+      if (!test || !test.ready) return L.send(res, 403, { error: "Este teste ainda não está liberado." });
+      const ids = new Set(); test.sections.forEach((s) => s.parts.forEach((p) => { if (p.type === "task" || p.type === "speak") ids.add(p.id); (p.items || []).forEach((it) => ids.add(it.id)); }));
       const answers = {};
       for (const [k, v] of Object.entries(body.answers || {})) if (ids.has(k)) answers[k] = String(v == null ? "" : v).slice(0, 4000);
       const result = PC.grade(t.test, answers);

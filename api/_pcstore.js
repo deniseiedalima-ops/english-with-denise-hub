@@ -35,4 +35,33 @@ async function mutate(fn) {
   throw new Error("Muitas pessoas enviando ao mesmo tempo. Tente de novo em alguns segundos.");
 }
 
-module.exports = { load, mutate };
+// Gravações do Speaking: sobem para o Notion como arquivo de áudio numa página filha "🎙️ Speaking — gravações".
+let audioPage = null;
+async function speakingPage() {
+  if (audioPage) return audioPage;
+  const parent = await subsPage();
+  const kids = await L.listChildren(parent);
+  const T = "🎙️ Speaking — gravações";
+  const found = kids.find((k) => k.type === "child_page" && k.child_page && k.child_page.title === T);
+  if (found) return (audioPage = found.id);
+  const p = await L.notion("/pages", "POST", { parent: { page_id: parent }, properties: { title: { title: L.rt(T, 1) } } });
+  return (audioPage = p.id);
+}
+async function saveAudio(buf, type, caption) {
+  const ext = /wav/.test(type) ? "wav" : /mp4|m4a|aac/.test(type) ? "m4a" : /ogg/.test(type) ? "ogg" : "webm";
+  const up = await L.notion("/file_uploads", "POST", { mode: "single_part", filename: "speaking." + ext, content_type: type });
+  const fd = new FormData();
+  fd.append("file", new Blob([buf], { type }), "speaking." + ext);
+  const r = await fetch(`https://api.notion.com/v1/file_uploads/${up.id}/send`, { method: "POST", headers: { Authorization: "Bearer " + process.env.NOTION_TOKEN, "Notion-Version": "2022-06-28" }, body: fd });
+  if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error("Notion não aceitou a gravação: " + (d.message || r.status)); }
+  const page = await speakingPage();
+  const res = await L.notion(`/blocks/${page}/children`, "PATCH", { children: [{ object: "block", type: "audio", audio: { type: "file_upload", file_upload: { id: up.id }, caption: L.rt(caption, 1) } }] });
+  return res.results && res.results[0] ? res.results[0].id : up.id;
+}
+async function audioUrl(blockId) {
+  const b = await L.notion(`/blocks/${blockId}`);
+  const a = b.audio || b.file || {};
+  return (a.file && a.file.url) || (a.external && a.external.url) || null;
+}
+
+module.exports = { load, mutate, saveAudio, audioUrl };

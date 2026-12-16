@@ -71,47 +71,150 @@ const A2 = {
   ],
 };
 
-const TESTS = { a2: A2 };
+// ======================================================================
+// TESTS do EWD (Mid course e End course), no formato do TOEFL iBT:
+// seções Listening · Reading · Writing (· Speaking no End course), nota de 0–30 por seção e band de 1 a 6.
+// ======================================================================
+
+// Tabela de bands do TOEFL (nota mínima de cada band, por seção, na escala 0–30)
+const BAND_MIN = {
+  reading:   [[6, 29], [5.5, 27], [5, 24], [4.5, 22], [4, 18], [3.5, 12], [3, 6], [2.5, 4], [2, 3], [1.5, 2], [1, 0]],
+  listening: [[6, 28], [5.5, 26], [5, 22], [4.5, 20], [4, 17], [3.5, 13], [3, 9], [2.5, 6], [2, 4], [1.5, 2], [1, 0]],
+  writing:   [[6, 29], [5.5, 27], [5, 24], [4.5, 21], [4, 17], [3.5, 15], [3, 13], [2.5, 11], [2, 7], [1.5, 3], [1, 0]],
+  speaking:  [[6, 28], [5.5, 27], [5, 25], [4.5, 23], [4, 20], [3.5, 18], [3, 16], [2.5, 13], [2, 10], [1.5, 5], [1, 0]],
+};
+function band(skill, scaled) { for (const [b, min] of BAND_MIN[skill] || []) if (scaled >= min) return b; return 1; }
+const roundHalf = (x) => Math.round(x * 2) / 2;
+const SECTION_TITLES = { listening: "Listening", reading: "Reading", writing: "Writing", speaking: "Speaking" };
+
+// Listening de exemplo (voz do navegador) — a estrutura do acervo: conversa + perguntas, até 3 vezes
+const A2_LISTEN = [
+  { type: "audio", id: "L1", title: "Conversation 1", setting: "Two friends are talking about their routines.",
+    script: [
+      { who: "Mia", v: "f", text: "Hey Lucas! You look tired today." },
+      { who: "Lucas", v: "m", text: "I am! I usually wake up at seven, but today I woke up at five thirty." },
+      { who: "Mia", v: "f", text: "Five thirty? Why?" },
+      { who: "Lucas", v: "m", text: "My new job starts at seven, so I have breakfast at six and take the bus at six fifteen." },
+      { who: "Mia", v: "f", text: "Wow. I'm a night owl. I never wake up before eight!" },
+      { who: "Lucas", v: "m", text: "Lucky you! After work, I always go to the gym. Then I cook dinner and go to bed at ten." },
+    ],
+    items: [
+      { id: "lq1", t: "mc", q: "What time did Lucas wake up today?", o: ["At seven.", "At five thirty.", "At six fifteen."], a: 1, topic: "routines" },
+      { id: "lq2", t: "mc", q: "How does Lucas go to work?", o: ["By bus.", "By car.", "On foot."], a: 0, topic: "routines" },
+      { id: "lq3", t: "mc", q: "Why does Mia say she is a night owl?", o: ["She goes to the gym at night.", "She never wakes up before eight.", "She works at night."], a: 1, topic: "scheduled" },
+    ] },
+];
+const A2_READ_PASSAGE = { type: "passage", id: "R1", title: "A Day in Ana's Life",
+  text: "Ana is a nurse and she lives in a small apartment in Fortaleza. There is a living room, a kitchen and one bedroom. She usually wakes up at six o'clock. First, she takes a shower and gets dressed. Then she has breakfast in the kitchen: she always eats fruit and drinks coffee.\n\nAna works at a hospital from eight to four. After that, she goes to the supermarket because her fridge is almost empty. At home, she cooks dinner and washes the dishes. She doesn't like doing the laundry, so her brother does it on Saturdays. At night, she sometimes watches TV on the sofa, but she never goes to bed after eleven.",
+  items: [
+    { id: "rq1", t: "mc", q: "What is Ana's job?", o: ["She is a teacher.", "She is a nurse.", "She works at a supermarket."], a: 1, topic: "welcome" },
+    { id: "rq2", t: "mc", q: "How many bedrooms are there in Ana's apartment?", o: ["One.", "Two.", "Three."], a: 0, topic: "home" },
+    { id: "rq3", t: "mc", q: "Why does Ana go to the supermarket after work?", o: ["She wants to cook a special dinner.", "Her fridge is almost empty.", "Her brother asks her to go."], a: 1, topic: "fridge" },
+    { id: "rq4", t: "mc", q: "Which chore does Ana NOT do?", o: ["Washing the dishes.", "Cooking dinner.", "Doing the laundry."], a: 2, topic: "chores" },
+  ] };
+
+const writeItems = A2.topics.find((t) => t.key === "project").items;
+const MID_A2 = {
+  id: "mid_a2", alias: ["a2"], kind: "mid", level: "A2", ready: true, title: "Mid Course Test A2",
+  intro: "This test has 3 sections: Listening, Reading and Writing. Read the directions in each section carefully. 🙂",
+  sections: [
+    { key: "listening", directions: "In this section, you will listen to conversations and answer questions about them. You can play each audio up to 3 times.", parts: A2_LISTEN },
+    { key: "reading", directions: "In this section, you will read a text and answer questions about it. Then you will answer questions about the language we studied in A2.", parts: [
+      A2_READ_PASSAGE,
+      ...A2.topics.filter((t) => t.key !== "project").map((t) => ({ type: "set", id: "S_" + t.key, title: t.title, items: t.items.map((it) => ({ ...it, topic: t.key })) })),
+    ] },
+    { key: "writing", directions: "In this section, you will write two texts. Read each task and the checklist carefully.", parts: writeItems.map((w) => ({ type: "task", id: w.id, prompt: w.q, check: w.check, min: w.min, topic: "project" })) },
+  ],
+};
+
+// Exemplo de estrutura do End course (com Speaking) — ainda não liberado para as alunas
+const END_A2 = {
+  id: "end_a2", kind: "end", level: "A2", ready: false, title: "End Course Test A2",
+  intro: "This test has 4 sections: Listening, Reading, Writing and Speaking. Read the directions in each section carefully.",
+  sections: [
+    { key: "listening", directions: "Listen to the conversation and answer the questions. You can play each audio up to 3 times.", parts: A2_LISTEN },
+    { key: "reading", directions: "Read the text and answer the questions.", parts: [A2_READ_PASSAGE] },
+    { key: "writing", directions: "Write your answer to the task below.", parts: [{ type: "task", id: "ew1", prompt: writeItems[0].q, check: writeItems[0].check, min: writeItems[0].min }] },
+    { key: "speaking", directions: "In this section, you will answer questions out loud. You will have time to prepare and then 45 seconds to speak. Your answer is recorded.", parts: [
+      { type: "speak", id: "es1", prompt: "Describe your house. How many rooms are there? What is your favorite room and why?", prep: 15, time: 45 },
+      { type: "speak", id: "es2", prompt: "Talk about your routine on a typical weekday, from the morning to the night.", prep: 15, time: 45 },
+    ] },
+  ],
+};
+
+const empty = (kind, level) => ({ id: kind + "_" + level.toLowerCase(), kind, level, ready: false, title: (kind === "mid" ? "Mid Course Test " : "End Course Test ") + level, intro: "", sections: [] });
+const ALL = [empty("mid", "A1"), MID_A2, empty("mid", "B1"), empty("mid", "B2"), empty("end", "A1"), END_A2, empty("end", "B1"), empty("end", "B2")];
+const TESTS = {}; for (const t of ALL) { TESTS[t.id] = t; (t.alias || []).forEach((a) => (TESTS[a] = t)); }
+const resolve = (id) => TESTS[id] || null;
+
+// Percorre as perguntas de um teste
+function eachItem(t, fn) { for (const s of t.sections) for (const p of s.parts) for (const it of p.items || []) fn(it, s, p); }
+function tasks(t, key) { const s = t.sections.find((x) => x.key === key); return s ? s.parts.filter((p) => p.type === "task" || p.type === "speak") : []; }
 
 // Versão para o navegador: sem gabarito.
 function publicTest(id) {
-  const t = TESTS[id]; if (!t) return null;
+  const t = resolve(id); if (!t) return null;
   return {
-    id: t.id, title: t.title, level: t.level, intro: t.intro,
-    topics: t.topics.map((tp) => ({ key: tp.key, title: tp.title, items: tp.items.map((it) => ({ id: it.id, t: it.t, q: it.q, o: it.o, img: it.img, min: it.min, check: it.check })) })),
+    id: t.id, kind: t.kind, level: t.level, title: t.title, intro: t.intro, ready: t.ready,
+    sections: t.sections.map((s) => ({ key: s.key, title: SECTION_TITLES[s.key], directions: s.directions, parts: s.parts.map((p) => ({
+      type: p.type, id: p.id, title: p.title, text: p.text, setting: p.setting, audio: p.audio, script: p.script, img: p.img,
+      prompt: p.prompt, check: p.check, min: p.min, prep: p.prep, time: p.time,
+      items: (p.items || []).map((it) => ({ id: it.id, t: it.t, q: it.q, o: it.o, img: it.img })),
+    })) })),
   };
 }
 
 const norm = (s) => String(s || "").toLowerCase().replace(/[’`´]/g, "'").replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim();
 
-// Corrige o que é automático. Retorna {items:{id:{ok,given,right}}, topics:{key:{ok,total}}, auto:{ok,total,pct}}
-function grade(id, answers) {
-  const t = TESTS[id]; const out = { items: {}, topics: {}, auto: { ok: 0, total: 0, pct: 0 } };
+// Corrige as partes automáticas (Listening e Reading) e calcula as bands.
+// grades: {taskId: 0–5} dados pela professora para Writing e Speaking.
+function grade(id, answers, grades) {
+  const t = resolve(id); const out = { items: {}, topics: {}, sections: {}, auto: { ok: 0, total: 0, pct: 0 } };
   if (!t) return out;
-  for (const tp of t.topics) {
-    const g = { ok: 0, total: 0 };
-    for (const it of tp.items) {
-      if (it.t === "write") continue;
-      const given = answers[it.id];
-      let ok = false, right;
-      if (it.t === "mc") { ok = Number(given) === it.a; right = it.o[it.a]; }
-      if (it.t === "gap") { ok = it.a.map(norm).includes(norm(given)); right = it.a[0]; }
-      out.items[it.id] = { ok, given: it.t === "mc" ? (it.o[Number(given)] ?? "") : String(given || ""), right };
-      g.total++; if (ok) g.ok++;
+  grades = grades || {};
+  for (const s of t.sections) {
+    if (s.key === "listening" || s.key === "reading") {
+      let ok = 0, total = 0;
+      for (const p of s.parts) for (const it of p.items || []) {
+        const given = answers[it.id]; let good = false, right;
+        if (it.t === "mc") { good = Number(given) === it.a && given !== "" && given != null; right = it.o[it.a]; }
+        if (it.t === "gap") { good = it.a.map(norm).includes(norm(given)); right = it.a[0]; }
+        out.items[it.id] = { ok: good, given: it.t === "mc" ? (it.o[Number(given)] ?? "") : String(given || ""), right };
+        total++; if (good) ok++;
+        if (it.topic) { const g = (out.topics[it.topic] = out.topics[it.topic] || { ok: 0, total: 0 }); g.total++; if (good) g.ok++; }
+      }
+      const scaled = total ? Math.round((ok / total) * 30) : 0;
+      out.sections[s.key] = { ok, total, scaled, band: band(s.key, scaled), done: true };
+      out.auto.ok += ok; out.auto.total += total;
+    } else {
+      const ts = s.parts.filter((p) => p.type === "task" || p.type === "speak");
+      const vals = ts.map((p) => { let v = grades[p.id]; if (v == null || v === "") return null; v = Number(v); if (v > 5) v = v / 2; return Math.max(0, Math.min(5, v)); });
+      const done = vals.length > 0 && vals.every((v) => v != null);
+      const avg = done ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+      const scaled = done ? Math.round((avg / 5) * 30) : null;
+      out.sections[s.key] = { tasks: ts.length, graded: vals.filter((v) => v != null).length, scaled, band: done ? band(s.key, scaled) : null, done };
     }
-    if (g.total) out.topics[tp.key] = g;
-    out.auto.ok += g.ok; out.auto.total += g.total;
   }
   out.auto.pct = out.auto.total ? Math.round((out.auto.ok / out.auto.total) * 100) : 0;
+  const secs = Object.values(out.sections);
+  out.complete = secs.length > 0 && secs.every((x) => x.done);
+  out.total = out.complete ? secs.reduce((a, x) => a + x.scaled, 0) : null;
+  out.totalMax = secs.length * 30;
+  out.overall = out.complete ? roundHalf(secs.reduce((a, x) => a + x.band, 0) / secs.length) : null;
   return out;
 }
 
 // Gabarito completo, só para o Studio (dona).
 function teacherKey(id) {
-  const t = TESTS[id]; if (!t) return null;
-  return { id: t.id, title: t.title, topics: t.topics.map((tp) => ({ key: tp.key, title: tp.title, goal: tp.goal, items: tp.items.map((it) => ({ id: it.id, t: it.t, q: it.q, o: it.o, a: it.a, img: it.img, check: it.check })) })) };
+  const t = resolve(id); if (!t) return null;
+  return { id: t.id, kind: t.kind, level: t.level, title: t.title, ready: t.ready,
+    topics: Object.fromEntries(A2.topics.map((tp) => [tp.key, tp.title])),
+    sections: t.sections.map((s) => ({ key: s.key, title: SECTION_TITLES[s.key], parts: s.parts.map((p) => ({ type: p.type, id: p.id, title: p.title, prompt: p.prompt, check: p.check, items: (p.items || []).map((it) => ({ id: it.id, t: it.t, q: it.q, o: it.o, a: it.a, topic: it.topic })) })) })) };
 }
 
-const LIST = Object.values(TESTS).map((t) => ({ id: t.id, title: t.title, level: t.level }));
+const LIST = ALL.map((t) => {
+  let n = 0; eachItem(t, () => n++);
+  return { id: t.id, kind: t.kind, level: t.level, title: t.title, ready: t.ready, sections: t.sections.map((s) => s.key), questions: n, tasks: t.sections.reduce((a, s) => a + s.parts.filter((p) => p.type === "task" || p.type === "speak").length, 0) };
+});
 
-module.exports = { TESTS, LIST, publicTest, grade, teacherKey };
+module.exports = { TESTS, LIST, resolve, publicTest, grade, teacherKey, band, BAND_MIN };
