@@ -107,7 +107,7 @@ body.space-mode.team-mode .topbar .btn[onclick*="exportBackup"],body.space-mode.
 body.team-mode #nav .navgroup.team-off{display:none!important}
 body.team-mode .topbar .btn[onclick*="exportBackup"],body.team-mode .topbar label:has(#importFile){display:none!important}
 </style>
-<style id="ewd-pc">.pc-levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}.pc-lv.off{opacity:.75}.pc-lvtag{display:inline-block;background:#e8742a;color:#fff;border-radius:8px;padding:2px 10px;font-weight:800;font-size:13px}
+<style id="ewd-pc">.pc-levels{display:grid;gap:8px}.pc-lv{background:#fff;border:1px solid #f0e2d6;border-radius:16px;overflow:hidden}.pc-lv.off .pc-row{opacity:.7}.pc-row{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;padding:12px 16px;cursor:pointer;text-align:left;flex-wrap:wrap}.pc-row:hover{background:#FBF4EC}.pc-rt{font-size:16px}.pc-rs{flex:1;min-width:160px}.pc-chev{font-size:18px;color:#C4621A;width:18px;text-align:center}.pc-body{padding:4px 16px 14px;border-top:1px solid #f3e6da}.pc-lv.open{border-color:#F6BC85}.pc-cl .pc-link{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.pc-lvtag{display:inline-block;background:#e8742a;color:#fff;border-radius:8px;padding:2px 10px;font-weight:800;font-size:13px}
 .pc-cls{margin-top:10px;border-top:1px solid #f3e6da;padding-top:8px}.pc-cl{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #f3e6da;flex-wrap:wrap}
 .pc-secs{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.pc-sec{background:#FBF4EC;border-radius:12px;padding:8px 10px}.pc-sec b{font-size:17px;color:#C4621A}
 .pc-overall{margin-top:8px;font-size:15px}.pc-hist{display:grid;gap:6px;margin-top:8px}.pc-hrow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #f3e6da;padding-top:6px}
@@ -1744,7 +1744,7 @@ function auHiddenHTML(t){
 }
 
 /* ---------- TESTS (Mid course · End course · Adm de testes) no formato TOEFL: link por código de turma ---------- */
-var PC_UI={tab:"mid",subs:null,tests:null,loading:false,err:"",keys:{},f:{test:"",status:"",q:""},view:"list"};
+var PC_UI={open:{},tab:"mid",subs:null,tests:null,loading:false,err:"",keys:{},f:{test:"",status:"",q:""},view:"list"};
 const PC_FALLBACK=[["mid","A1"],["mid","A2"],["mid","B1"],["mid","B2"],["end","A1"],["end","A2"],["end","B1"],["end","B2"]].map(([k,l])=>({id:k+"_"+l.toLowerCase(),kind:k,level:l,title:(k==="mid"?"Mid Course Test ":"End Course Test ")+l,ready:k==="mid"&&l==="A2",sections:k==="mid"?["listening","reading","writing"]:["listening","reading","writing","speaking"],questions:0,tasks:0}));
 const PC_SEC={listening:"🎧 Listening",reading:"📖 Reading",writing:"✍️ Writing",speaking:"🗣️ Speaking"};
 function pcData(){ DB.pc=DB.pc||{classes:[]}; DB.pc.classes=DB.pc.classes||[]; return DB.pc; }
@@ -1797,12 +1797,17 @@ function pcAnswers(id){
 }
 function pcTestCards(kind){
   const tests=pcTests().filter(t=>t.kind===kind);
-  return `<div class="pc-levels">${tests.map(t=>{ const cls=pcClasses(t.id); const nSubs=(PC_UI.subs||[]).filter(x=>x.test===t.id).length;
-    return `<div class="card pc-lv ${t.ready?"":"off"}">
-      <div class="toolbar" style="justify-content:space-between;align-items:flex-start;gap:8px"><div><div class="pc-lvtag">${t.level}</div><h3 style="margin:4px 0 2px">${esc(t.title)}</h3>
-        <div class="muted small">${t.sections.map(k=>PC_SEC[k]).join(" · ")}</div></div>
-        <span class="pc-badge ${t.ready?"ok":""}">${t.ready?"✅ pronto":"🛠️ em construção"}</span></div>
-      <div class="muted small" style="margin:8px 0">${t.ready||t.questions?`${t.questions} questões objetivas · ${t.tasks} tarefa(s) corrigidas por você`:"O conteúdo deste teste ainda vai ser montado."}${nSubs?` · ${nSubs} prova(s) enviada(s)`:""}</div>
+  const allOpen=tests.every(t=>PC_UI.open[t.id]);
+  return `<div class="toolbar" style="justify-content:flex-end;margin-bottom:6px"><button class="btn small" onclick="${tests.map(t=>`PC_UI.open['${t.id}']=${!allOpen}`).join(";")};renderProgress()">${allOpen?"▴ Ocultar tudo":"▾ Ver tudo"}</button></div><div class="pc-levels">${tests.map(t=>{ const cls=pcClasses(t.id); const nSubs=(PC_UI.subs||[]).filter(x=>x.test===t.id).length;
+    const open=!!PC_UI.open[t.id];
+    return `<div class="pc-lv ${t.ready?"":"off"} ${open?"open":""}">
+      <button class="pc-row" onclick="PC_UI.open['${t.id}']=!PC_UI.open['${t.id}'];renderProgress()" aria-expanded="${open}">
+        <span class="pc-lvtag">${t.level}</span><b class="pc-rt">${esc(t.title)}</b>
+        <span class="muted small pc-rs">${t.sections.map(k=>PC_SEC[k]).join(" · ")}</span>
+        <span class="muted small">${cls.length?cls.length+" turma(s)":""}${nSubs?(cls.length?" · ":"")+nSubs+" prova(s)":""}</span>
+        <span class="pc-badge ${t.ready?"ok":""}">${t.ready?"✅ pronto":"🛠️ em construção"}</span><span class="pc-chev">${open?"▾":"▸"}</span></button>
+      ${open?`<div class="pc-body">
+      <div class="muted small" style="margin:0 0 8px">${t.ready||t.questions?`${t.questions} questões objetivas · ${t.tasks} tarefa(s) corrigidas por você`:"O conteúdo deste teste ainda vai ser montado."}${nSubs?` · ${nSubs} prova(s) enviada(s)`:""}</div>
       <div class="toolbar" style="gap:6px;flex-wrap:wrap">${t.ready||t.questions?`<a class="btn small" href="/progress?preview=${t.id}" target="_blank" rel="noopener">👁️ Pré-visualizar</a>`:""}</div>
       ${t.ready?`<div class="pc-cls">${cls.map(c=>`<div class="pc-cl"><div style="flex:1;min-width:0"><b>${esc(c.title)}</b> <span class="muted small">${c.code}</span>${c.open===false?` <span class="pc-badge">🔒 encerrada</span>`:""}<div class="pc-link">${esc(pcLink(c))}</div></div>
           <div class="toolbar" style="gap:4px"><button class="btn small primary" onclick="copyText('${pcLink(c)}',this)">Copiar link</button>
@@ -1810,7 +1815,7 @@ function pcTestCards(kind){
           <button class="btn small" onclick="pcToggle('${c.code}')">${c.open===false?"🔓":"🔒"}</button><button class="btn small" onclick="pcDel('${c.code}')">🗑️</button></div></div>`).join("")}
         <div class="toolbar" style="gap:6px;margin-top:8px"><input id="pcT_${t.id}" placeholder="Nome da turma (ex.: ${t.level} — Terça 19h)" style="flex:1;min-width:180px"><button class="btn small primary" onclick="pcCreate('${t.id}')">+ Criar código</button></div>
         ${Cloud.state!=="ok"&&cls.length?`<div class="muted small pcCloudNote" style="margin-top:6px">☁️ O link só funciona depois que o ☁️ no topo ficar com ✓.</div>`:""}</div>`:""}
-    </div>`; }).join("")}</div>`;
+    </div>`:""}</div>`; }).join("")}</div>`;
 }
 function pcAdm(){
   if(PC_UI.err) return `<div class="notice">${esc(PC_UI.err)}</div>`;
