@@ -1689,11 +1689,12 @@ function saveSeasonal(id){
 }
 function delSeasonal(id){ if(!confirm("Excluir esta aula sazonal?")) return; DB.seasonal=seasonalList().filter(s=>s.id!==id); save(); closeModal(); renderAulas(); }
 /* ---------- Mover aulas entre níveis / reordenar: renumera e atualiza cronogramas ---------- */
+function auPre(lv){ return lv==="Personalizada"?"P":lv==="TEAP"?"T":""; }
 function auCodeNum(l){ const n=parseFloat(String(l.code).replace(/[^\d.]/g,"")); return isNaN(n)?9999:n; }
 function auLevelList(level){ return visLessons().filter(l=>l.level===level).sort((a,b)=>auCodeNum(a)-auCodeNum(b)); }
 function auRenumber(level,ordered){
   const remap={};
-  (ordered||auLevelList(level)).forEach((l,i)=>{ const old=lid(l); l.code=level==="Personalizada"?"P"+(i+1):String(i+1); if(old!==lid(l)) remap[old]=lid(l); });
+  (ordered||auLevelList(level)).forEach((l,i)=>{ const old=lid(l); l.code=auPre(level)+(i+1); if(old!==lid(l)) remap[old]=lid(l); });
   return remap;
 }
 function auApplyRemap(remap){
@@ -1710,7 +1711,7 @@ function auMove(id,toLevel,beforeId){
   // ids antigos de todo mundo antes de mexer
   const olds=new Map([...new Set([...lists[from],...lists[toLevel],l])].map(x=>[x,lid(x)]));
   l.level=toLevel;
-  [...new Set([from,toLevel])].forEach(lv=>lists[lv].forEach((x,i)=>x.code=lv==="Personalizada"?"P"+(i+1):String(i+1)));
+  [...new Set([from,toLevel])].forEach(lv=>lists[lv].forEach((x,i)=>x.code=auPre(lv)+(i+1)));
   const remap={}; olds.forEach((o,x)=>{ if(o!==lid(x)) remap[o]=lid(x); });
   auApplyRemap(remap); save(); renderAulas(); renderCronogramas();
   if(from!==toLevel) toast?.(`Movida para ${toLevel==="Personalizada"?"Personalizadas":toLevel} como aula ${l.code}`);
@@ -1729,13 +1730,13 @@ function auHide(id){
   if(!confirm(`Excluir "${l.title}" do site?\n\nEla some das aulas e cronogramas, mas continua salva no Notion — dá para restaurar em "🗄️ Aulas excluídas", lá embaixo.`)) return;
   const lv=l.level; l.hiddenCode=l.code; l.hidden=true; l.hiddenAt=new Date().toISOString(); l.code="x"+Date.now().toString(36);
   const remap={}; remap[lv+"|"+l.hiddenCode]=lid(l);
-  auLevelList(lv).forEach((x,i)=>{ const o=lid(x); x.code=lv==="Personalizada"?"P"+(i+1):String(i+1); if(o!==lid(x)) remap[o]=lid(x); });
+  auLevelList(lv).forEach((x,i)=>{ const o=lid(x); x.code=auPre(lv)+(i+1); if(o!==lid(x)) remap[o]=lid(x); });
   auApplyRemap(remap);
   libTouchAll(); save(); renderAulas(); renderCronogramas(); toast?.("Aula excluída do site (continua salva no Notion)");
 }
 function auRestore(id){
   const l=allLessons().find(x=>x.hidden&&lid(x)===id); if(!l) return;
-  l.hidden=false; delete l.hiddenAt; delete l.hiddenCode; l.code=l.level==="Personalizada"?"P"+(auLevelList(l.level).length+1):String(auLevelList(l.level).length+1);
+  l.hidden=false; delete l.hiddenAt; delete l.hiddenCode; l.code=auPre(l.level)+(auLevelList(l.level).length+1);
   libTouchAll(); save(); renderAulas(); renderCronogramas(); toast?.(`Aula restaurada como ${l.level} ${l.code}`);
 }
 function libTouchAll(){ DB._kts=DB._kts||{}; const n=Date.now(); DB._kts.lessons=n; DB._kts.customLessons=n; }
@@ -1877,7 +1878,11 @@ function renderAulas(){
       DB.customLessons.push({level:"Personalizada",code:"P"+n,title:"Placement Class — Aula 1 (Teacher version)",goal:"Conhecer a aluna (quebra-gelo com as fotos da Denise), descobrir o nível em conversa, definir o objetivo e os gostos para personalizar o curso",grammar:"",link:PL,status:"✅ Pronta",skills:["Speaking","Listening"]});
       DB._kts=DB._kts||{}; DB._kts.customLessons=Date.now(); save(); }
     const PLL=DB.customLessons.find(l=>l.link===PL&&l.title==="Placement Class — Aula 1"); if(PLL){ PLL.title="Placement Class — Aula 1 (Teacher version)"; DB._kts=DB._kts||{}; DB._kts.customLessons=Date.now(); save(); } }
-  const tabs=["A1","A2","B1","B2","Personalizada","sazonais"], t=AULAS_UI.tab, q=normName(AULAS_UI.q||"");
+  { DB.customLessons=DB.customLessons||[]; const TL="https://claude.ai/artifact/TbqRuA2dHUCMpnx5wVewfr";
+    if(!DB.customLessons.some(l=>l.link===TL)){ const n=DB.customLessons.filter(l=>l.level==="TEAP"&&!l.hidden).length+1;
+      DB.customLessons.push({level:"TEAP",code:"T"+n,title:"Skimming & Scanning",goal:"Ler textos acadêmicos mais rápido: achar a ideia principal em menos de 1 minuto e localizar detalhes sem ler cada palavra",grammar:"Inglês instrumental — estratégias de leitura",vocab:"skim, scan, main idea, detail, keyword, topic sentence, according to the text, to refer to",link:TL,status:"✅ Pronta",skills:["Reading","Writing"]});
+      DB._kts=DB._kts||{}; DB._kts.customLessons=Date.now(); save(); } }
+  const tabs=["A1","A2","B1","B2","Personalizada","TEAP","sazonais"], t=AULAS_UI.tab, q=normName(AULAS_UI.q||"");
   const cnt=l=>l==="sazonais"?seasonalList().length:visLessons().filter(x=>x.level===l).length;
   let body="";
   if(t==="sazonais"){
@@ -1896,11 +1901,11 @@ function renderAulas(){
       ${l.theme?`<div class="au-theme"><span>${esc(l.themeIcon||"🏷️")}</span><b>${esc(l.theme)}</b></div>`:""}<h3 style="cursor:pointer" onclick='openLibLesson(${id})'>${esc(l.title)}</h3>
       ${(l.target||l.goal)?`<div class="au-goal">🎯 ${esc(l.target||l.goal)}</div>`:""}${l.goal&&l.target&&l.goal!==l.target?`<div class="small muted">${esc(l.goal)}</div>`:""}${l.grammar?`<div class="small" style="margin-top:4px">📐 ${esc(l.grammar)}</div>`:""}${l.expressions?`<div class="au-expr">${String(l.expressions).split(/\s*·\s*/).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}
       <div class="au-foot">${l.link?`<a class="btn primary small" href="${esc(l.link)}" target="_blank" rel="noopener">▶ Abrir aula</a>`:""}${libLinks({...l,link:""})||(l.link?"":`<span class="muted small">sem material</span>`)}${/progress check|final test/i.test(l.title||"")&&!isTeam()?`<button class="btn small" onclick="PC_UI.tab='${/final/i.test(l.title||"")?"end":"mid"}';go('progress')">🧪 Teste online</button>`:""}<button class="btn small" onclick='openLibLesson(${id})'>✏️</button><button class="btn small au-del" title="Excluir do site (continua salva no Notion)" onclick='auHide(${id})'>🗑️</button></div></div>`; }).join("")||`<div class="muted">Nenhuma aula ${t==="Personalizada"?"personalizada":"de "+t} ainda.</div>`}
-      <button class="au-card au-add" ondragover="auOver(event)" ondragleave="auLeave(event)" ondrop="auDropEnd(event,'${t}')" onclick="CRONO.level='${t}';openLibLesson()">＋<span>${t==="Personalizada"?"Nova aula personalizada":"Nova aula "+t}</span></button></div>`;
+      <button class="au-card au-add" ondragover="auOver(event)" ondragleave="auLeave(event)" ondrop="auDropEnd(event,'${t}')" onclick="CRONO.level='${t}';openLibLesson()">＋<span>${t==="Personalizada"?"Nova aula personalizada":t==="TEAP"?"Nova aula TEAP":"Nova aula "+t}</span></button></div>`;
   }
   box.innerHTML=`<div class="page-head"><div class="muted small">Arraste um card para reordenar, ou solte numa aba de nível para mover — a numeração se ajusta sozinha e os cronogramas acompanham.</div>
     <input style="max-width:260px" placeholder="🔎 Buscar aula…" value="${esc(AULAS_UI.q)}" oninput="AULAS_UI.q=this.value;clearTimeout(window._auT);window._auT=setTimeout(()=>{renderAulas();const i=document.querySelector('#aulas .page-head input');i&&(i.focus(),i.setSelectionRange(i.value.length,i.value.length))},250)"></div>
-  <div class="au-tabs">${tabs.map(x=>`<button class="${t===x?"on":""}" ${x==="sazonais"?"":`ondragover="auOver(event)" ondragleave="auLeave(event)" ondrop="auDropTab(event,'${x}')"`} onclick="AULAS_UI.tab='${x}';renderAulas()">${x==="sazonais"?"✨ Aulas sazonais":x==="Personalizada"?"🎯 Personalizadas":x} <span>${cnt(x)}</span></button>`).join("")}</div>${body}${auHiddenHTML(t)}`;
+  <div class="au-tabs">${tabs.map(x=>`<button class="${t===x?"on":""}" ${x==="sazonais"?"":`ondragover="auOver(event)" ondragleave="auLeave(event)" ondrop="auDropTab(event,'${x}')"`} onclick="AULAS_UI.tab='${x}';renderAulas()">${x==="sazonais"?"✨ Aulas sazonais":x==="Personalizada"?"🎯 Personalizadas":x==="TEAP"?"🎓 TEAP":x} <span>${cnt(x)}</span></button>`).join("")}</div>${body}${auHiddenHTML(t)}`;
 }
 function openAddMakeup(){
   const options=DB.students.map(s=>`<option value="${esc(s.name)}">${esc(s.name)} · ${esc(s.level)} · ${esc(s.day)} ${esc(s.time)}</option>`).join("");
@@ -5724,7 +5729,7 @@ function todayHubHTML(){ return ""; }
 
 /* ================= Cronogramas: biblioteca de aulas · cronograma por aluno · busca no material ================= */
 const LIB_STATUS=["✅ Pronta","🛠️ Em construção","💡 Ideia","🗄️ Arquivada"];
-const LIB_LEVELS=["A1","A2","B1","B2","CONV","Personalizada"];
+const LIB_LEVELS=["A1","A2","B1","B2","CONV","Personalizada","TEAP"];
 const LIB_SKILLS=["Speaking","Listening","Reading","Writing","Grammar","Vocabulary","Pronunciation"];
 var CRONO={tab:"biblioteca",q:"",level:"",status:"",who:"",sq:""};
 const lid=l=>`${l.level}|${l.code}`;
@@ -5813,7 +5818,7 @@ function saveLibLesson(id){
   if(l&&g("level")&&g("level")!==l.level){ const nl=g("level"); auMove(id,nl,null); document.getElementById("lb_level").value=nl; document.getElementById("lb_code").value=l.code; }
   if(!l){ DB.customLessons=DB.customLessons||[]; l={}; DB.customLessons.push(l); }
   ["level","code","title","status","goal","grammar","vocab","expressions","link","activityUrl","extraUrl","audioUrl","folderUrl","homework","tags","content","notes"].forEach(k=>l[k]=g(k));
-  if(!l.code){ const n=auLevelList(l.level).filter(x=>x!==l).length+1; l.code=l.level==="Personalizada"?"P"+n:String(n); }
+  if(!l.code){ const n=auLevelList(l.level).filter(x=>x!==l).length+1; l.code=auPre(l.level)+n; }
   l.skills=[...document.querySelectorAll("#lb_skills .skillchip.on")].map(x=>x.textContent);
   save(); closeModal(); renderCronogramas(); renderAulas();
 }
