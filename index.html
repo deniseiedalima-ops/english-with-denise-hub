@@ -711,13 +711,43 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
 <style id="ewd-cancel">.cx-months{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;height:130px}.cx-m{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;font-size:11px;color:#8a7f76}.cx-m b{font-size:12px;color:#3b2d25}.cx-bar{width:100%;max-width:26px;background:#F4C7A3;border-radius:6px 6px 3px 3px}.cx-r{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 24px;gap:8px;align-items:center;font-size:13px;margin-bottom:7px}.cx-rb{height:10px;background:#f6ece4;border-radius:6px;overflow:hidden}.cx-rb i{display:block;height:100%;background:#E46A2E;border-radius:6px}.cx-r b{text-align:right}</style>
 <style id="ewd-notas">.nota-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.nota{background:#fff;border:1px solid #f0e2d6;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}.nota.pinned{border-color:#e9915a;box-shadow:0 0 0 2px #fbe3d1}.nota h4{margin:0;font-size:15px}.nota .ntxt{white-space:pre-wrap;font-size:13.5px;line-height:1.5;color:#4a3a30;max-height:180px;overflow:auto;background:#fffaf5;border-radius:10px;padding:10px}.nota .nact{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}.nota-vars code{background:#fbe9dc;padding:1px 5px;border-radius:5px;font-size:12px}</style>
 <style id="ewd-lista">.sortable{cursor:pointer;user-select:none}.sortable:hover,.sortable.on{color:var(--or-d)}.lista-table tr.inactive td{opacity:.6}.lista-table td{vertical-align:middle}</style>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style id="ewd-v2">
+/* ===== EWD Studio v2 — logo oficial + menu claro (laranja, off-white, branco, lilás) ===== */
+:root{--lil:#8E7CC3;--lil-l:#F1ECFA;--lil-d:#6C5A9E}
+aside{background:#FFFCF8!important;color:var(--ink)!important;border-right:1px solid var(--line);box-shadow:none!important;padding:20px 14px!important}
+.brand-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 8px 18px!important;margin:0 0 10px!important;border-bottom:1px solid var(--line)!important}
+.brand-wrap .brand-logo{width:148px;max-width:80%;height:auto;display:block}
+.brand-wrap .brand-tag{font:700 10px/1 Quicksand,system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--lil-d);background:var(--lil-l);padding:5px 10px;border-radius:999px}
+.navhead{color:var(--lil-d)!important;font-family:Quicksand,system-ui,sans-serif;font-weight:700!important;letter-spacing:.16em!important;padding:12px 12px 6px!important}
+.navhead:hover{color:var(--or-d)!important}
+nav button{color:#5A4C42!important;font-weight:600!important;font-size:13.5px!important;padding:9px 12px!important;border-radius:12px!important;border:1px solid transparent!important;background:transparent!important;transition:background .15s,color .15s}
+nav button:hover{background:var(--or-ll)!important;color:var(--or-dd)!important;transform:none!important}
+nav button.active{background:linear-gradient(135deg,#EE8C2A,#DB7414)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 6px 16px #d9700f2e!important}
+nav .space-btn{color:var(--lil-d)!important}
+.navgroup+.navgroup{border-top:1px dashed #F0E6DC;margin-top:4px;padding-top:2px}
+#pageTitle,h1{font-family:Quicksand,system-ui,sans-serif!important;font-weight:700!important;letter-spacing:-.02em!important}
+h2,.card h2,.dash-hero h2,.dash-h h2{font-family:Quicksand,system-ui,sans-serif!important;font-weight:700!important;letter-spacing:-.015em!important}
+.dash-hero h2{font-size:clamp(28px,3vw,38px)!important}
+#nav .space-btn{display:none!important}
+body.team-mode:not(.space-mode) #nav #navSpaceIn,body.space-mode #nav #navSpaceOut{display:flex!important}
+.card h3{font-family:Quicksand,system-ui,sans-serif;font-weight:700;letter-spacing:-.005em}
+.card{border-radius:18px;border-color:var(--line);box-shadow:0 1px 2px #3a2e2608,0 8px 24px #8a5a2a0d}
+.kpic{border-radius:18px;box-shadow:0 1px 2px #3a2e2608}
+.kpic .k{color:var(--lil-d)}
+.kpic .v{font-family:Quicksand,system-ui,sans-serif!important;font-weight:700!important;letter-spacing:-.02em}
+.kpic.hl .k{color:#FFE9D6}
+.btn.primary{background:linear-gradient(135deg,#EE8C2A,#DB7414);border-color:#DB7414}
+.chip{background:var(--lil-l);color:var(--lil-d)}
+@media (max-width:900px){.brand-wrap{flex-direction:row;justify-content:space-between}.brand-wrap .brand-logo{width:120px}}
+</style>
 </head>
 <body>
 <div class="app">
 <aside>
   <div class="brand-wrap">
-    <div class="brand">ewd<span class="dot">.</span> studio</div>
-    <div class="sub">English with Denise · hub da escola</div>
+    <img class="brand-logo" src="logo-ewd-empilhada.png" alt="English with Denise">
+    <div class="brand-tag">✦ studio</div>
   </div>
   <nav id="nav">
     <div class="navgroup" data-g="dia"><div class="navhead" onclick="toggleNavGroup('dia')">Dia a dia <span class="chev">⌄</span></div>
@@ -741,7 +771,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
       <button data-view="assessment">📝 Notas & Avaliações</button>
       <button data-view="wrapped">🎁 Wrappeds</button>
       <button data-view="certificados">🎓 Certificados</button>
-      <button data-view="events">🎪 Events</button>
+      <button data-view="events">🎪 Eventos</button>
     </div>
     <div class="navgroup" data-g="adm"><div class="navhead" onclick="toggleNavGroup('adm')">Administrativo <span class="chev">⌄</span></div>
       <button data-view="finance" data-space>💰 Financeiro</button>
@@ -1025,7 +1055,7 @@ function go(view){
   document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
   document.getElementById(view).classList.add("active");
   document.querySelector(`#nav button[data-view="${view==="ficha"?"students":view}"]`)?.classList.add("active");
-  const titles={progress:"Tests",equipe:isTeam()?"Meu painel":"Painel da "+teamName(),aulas:"Aulas",notas:"Notas",lista:"Lista de alunos",certificados:"Certificados",cronogramas:"Cronogramas",wrapped:"Wrappeds",events:"Events",ficha:"Ficha do aluno",avisos:"Avisos",pendencias:"Pendências",contratos:"Contratos",finance:"Financeiro",leads:"Leads",today:"Início",students:"Diários de aulas",culture:"Culture Club",lessons:"Lições",warmups:"Warm-ups",planning:"Sugestão de Aulas da Semana",meeting:"Aulas & Feedback",ideas:"Posts & Ideias",projects:"Projetos 2027",site:"Página de links",assessment:"Notas & Avaliações",makeups:"Reposições",history:"Histórico",admin:"Administração"};
+  const titles={progress:"Tests",equipe:isTeam()?"Meu painel":"Painel da "+teamName(),aulas:"Aulas",notas:"Notas",lista:"Lista de alunos",certificados:"Certificados",cronogramas:"Cronogramas",wrapped:"Wrappeds",events:"Eventos",ficha:"Ficha do aluno",avisos:"Avisos",pendencias:"Pendências",contratos:"Contratos",finance:"Financeiro",leads:"Leads",today:"Início",students:"Diários de aulas",culture:"Culture Club",lessons:"Lições",warmups:"Warm-ups",planning:"Sugestão de Aulas da Semana",meeting:"Aulas & Feedback",ideas:"Posts & Ideias",projects:"Projetos 2027",site:"Página de links",assessment:"Notas & Avaliações",makeups:"Reposições",history:"Histórico",admin:"Administração"};
   pageTitle.textContent=titles[view];
   renderAll();
   window.scrollTo(0,0);
@@ -5426,7 +5456,7 @@ function renderEquipe(){
     </div>`}
   </div>`;
 }
-/* ---------- 🎪 Events: registro de cada evento presencial ---------- */
+/* ---------- 🎪 Eventos: registro de cada evento presencial ---------- */
 const EV_STATUS=[["plan","📝 Planejando"],["conf","📌 Confirmado"],["done","✅ Realizado"],["canc","🚫 Cancelado"]];
 const EV_MAT_ST=[["buy","🛒 Comprar"],["have","✅ Já tenho"],["borrow","🤝 Emprestado"],["bought","🧾 Comprado"]];
 var EV_UI={open:"",year:"",tab:"info"};
@@ -5626,21 +5656,21 @@ function wrappedYearHTML(){
   return `<div class="card span12" style="margin-bottom:14px">
     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">📊 Wrapped ${y} — registrado ao longo do ano</h3>
       <span class="toolbar"><select style="width:auto" onchange="WR_UI.year=this.value;renderWrapped()">${years.map(v=>`<option ${v===y?"selected":""}>${v}</option>`).join("")}</select><button class="btn small" onclick="wrCopySchool()">📋 Wrapped do EWD</button></span></div>
-    <div class="muted small" style="margin:6px 0 12px">Tudo aqui é contado sozinho a partir dos diários de aula, Culture Club, Events, certificados e da data de início de cada aluno. O <b>📝</b> abre o caderninho para anotar palavras, momentos e recados durante o ano.</div>
+    <div class="muted small" style="margin:6px 0 12px">Tudo aqui é contado sozinho a partir dos diários de aula, Culture Club, Eventos, certificados e da data de início de cada aluno. O <b>📝</b> abre o caderninho para anotar palavras, momentos e recados durante o ano.</div>
     <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
       <div class="kpic hl"><div class="k">Alunos com aula</div><div class="v">${S.students}</div><div class="d">em ${y}</div></div>
       <div class="kpic"><div class="k">🌱 Alunos novos</div><div class="v">${S.newOnes.length}</div><div class="d">início em ${y}</div></div>
       <div class="kpic"><div class="k">Aulas dadas</div><div class="v">${S.classes}</div><div class="d">≈ ${S.hours}h de inglês</div></div>
       <div class="kpic"><div class="k">Lições diferentes</div><div class="v">${S.lessons}</div><div class="d">${S.topLessons[0]?"top: "+esc(S.topLessons[0][0]):"—"}</div></div>
       <div class="kpic"><div class="k">Culture Club</div><div class="v">${S.cc}</div><div class="d">sessões com presença</div></div>
-      <div class="kpic"><div class="k">Events</div><div class="v">${S.events}</div><div class="d">${S.eventPeople} pessoas</div></div>
+      <div class="kpic"><div class="k">Eventos</div><div class="v">${S.events}</div><div class="d">${S.eventPeople} pessoas</div></div>
       <div class="kpic"><div class="k">Certificados</div><div class="v">${S.certs}</div><div class="d">emitidos em ${y}</div></div>
     </div>
     ${S.newOnes.length?`<div class="small" style="margin:0 0 10px"><b>🌱 Novos em ${y}:</b> ${S.newOnes.map(r=>`${esc(r.n)} <span class="muted">(${new Date(r.start+"T12:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"short"})})</span>`).join(" · ")}</div>`:""}
     ${noStart.length?`<div class="notice small" style="margin:0 0 10px;background:#FFF4EA;border:1px solid #f1d3b6;border-radius:12px;padding:8px 12px">⚠️ Sem data de início (preencha na <a href="#" onclick="go('lista');return false">Lista de alunos</a> para contar como aluno novo e mostrar há quanto tempo estuda): ${noStart.map(r=>esc(r.n)).join(", ")}</div>`:""}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px"><input placeholder="🔎 Buscar aluno" value="${esc(WR_UI.q||"")}" oninput="WR_UI.q=this.value;clearTimeout(window.__wq);window.__wq=setTimeout(()=>{renderWrapped();const i=document.getElementById('wrQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" id="wrQ" style="max-width:220px">
       <select style="width:auto" onchange="WR_UI.sort=this.value;renderWrapped()">${[["name","Ordenar: nome"],["classes","Mais aulas"],["rate","Maior presença"],["new","Novos primeiro"]].map(([k,l])=>`<option value="${k}" ${WR_UI.sort===k?"selected":""}>${l}</option>`).join("")}</select></div>
-    <div class="tablewrap"><table class="table"><thead><tr><th>Aluno</th><th>Início</th><th title="Aulas assistidas">Aulas</th><th>Presença</th><th title="Lições diferentes">Lições</th><th title="Semanas seguidas com aula">Sequência</th><th title="Participação boa/excelente">Particip.</th><th>HW</th><th>Culture</th><th>Events</th><th>Caderninho</th><th></th></tr></thead><tbody>
+    <div class="tablewrap"><table class="table"><thead><tr><th>Aluno</th><th>Início</th><th title="Aulas assistidas">Aulas</th><th>Presença</th><th title="Lições diferentes">Lições</th><th title="Semanas seguidas com aula">Sequência</th><th title="Participação boa/excelente">Particip.</th><th>HW</th><th>Culture</th><th>Eventos</th><th>Caderninho</th><th></th></tr></thead><tbody>
       ${rows.map(r=>`<tr style="${r.active?"":"opacity:.6"}"><td><b>${esc(r.n)}</b>${r.isNew?' <span class="chip" style="background:#E8F4EA;color:#2F7A4F">🌱 novo</span>':""}${r.level?` <span class="muted small">${esc(r.level)}</span>`:""}</td>
         <td class="small">${r.start?new Date(r.start+"T12:00").toLocaleDateString("pt-BR",{month:"short",year:"2-digit"}):'<span class="muted">—</span>'}</td>
         <td><b>${r.classes}</b>${r.pend?` <span class="muted small" title="reposições pendentes">+${r.pend}🔄</span>`:""}</td><td>${r.rate==null?"—":r.rate+"%"}</td><td title="${esc(r.lessons.join(" · "))}">${r.lessons.length}</td>
