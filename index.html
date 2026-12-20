@@ -446,6 +446,7 @@ a{color:var(--or-d)}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
 .tabs button{border:0;background:transparent;padding:11px 14px;font-weight:700;font-size:13px;color:#8C7F74;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
 .tabs button.on{color:var(--or-dd);border-bottom-color:var(--or)}
+.ev-layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px}.ev-body{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:14px}@media(max-width:1100px){.ev-body{grid-template-columns:1fr}}@media(max-width:820px){.ev-layout{grid-template-columns:1fr}}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .kpic{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px}
 .kpic.hl{background:linear-gradient(150deg,#EE8C2A,#D9700F);border-color:#D9700F;color:#fff}
@@ -740,6 +741,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
       <button data-view="assessment">📝 Notas & Avaliações</button>
       <button data-view="wrapped">🎁 Wrappeds</button>
       <button data-view="certificados">🎓 Certificados</button>
+      <button data-view="events">🎪 Events</button>
     </div>
     <div class="navgroup" data-g="adm"><div class="navhead" onclick="toggleNavGroup('adm')">Administrativo <span class="chev">⌄</span></div>
       <button data-view="finance" data-space>💰 Financeiro</button>
@@ -795,6 +797,7 @@ body.nav-collapsed .nav-toggle span:nth-child(3){width:14px}
   <section id="ficha" class="section"></section>
   <section id="cronogramas" class="section"></section>
   <section id="wrapped" class="section"></section>
+  <section id="events" class="section"></section>
   <section id="certificados" class="section"></section>
 </main>
 </div>
@@ -1020,7 +1023,7 @@ function go(view){
   document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
   document.getElementById(view).classList.add("active");
   document.querySelector(`#nav button[data-view="${view==="ficha"?"students":view}"]`)?.classList.add("active");
-  const titles={progress:"Tests",equipe:isTeam()?"Meu painel":"Painel da "+teamName(),aulas:"Aulas",notas:"Notas",lista:"Lista de alunos",certificados:"Certificados",cronogramas:"Cronogramas",wrapped:"Wrappeds",ficha:"Ficha do aluno",avisos:"Avisos",pendencias:"Pendências",contratos:"Contratos",finance:"Financeiro",leads:"Leads",today:"Início",students:"Diários de aulas",culture:"Culture Club",lessons:"Lições",warmups:"Warm-ups",planning:"Sugestão de Aulas da Semana",meeting:"Aulas & Feedback",ideas:"Posts & Ideias",projects:"Projetos 2027",site:"Página de links",assessment:"Notas & Avaliações",makeups:"Reposições",history:"Histórico",admin:"Administração"};
+  const titles={progress:"Tests",equipe:isTeam()?"Meu painel":"Painel da "+teamName(),aulas:"Aulas",notas:"Notas",lista:"Lista de alunos",certificados:"Certificados",cronogramas:"Cronogramas",wrapped:"Wrappeds",events:"Events",ficha:"Ficha do aluno",avisos:"Avisos",pendencias:"Pendências",contratos:"Contratos",finance:"Financeiro",leads:"Leads",today:"Início",students:"Diários de aulas",culture:"Culture Club",lessons:"Lições",warmups:"Warm-ups",planning:"Sugestão de Aulas da Semana",meeting:"Aulas & Feedback",ideas:"Posts & Ideias",projects:"Projetos 2027",site:"Página de links",assessment:"Notas & Avaliações",makeups:"Reposições",history:"Histórico",admin:"Administração"};
   pageTitle.textContent=titles[view];
   renderAll();
   window.scrollTo(0,0);
@@ -1031,7 +1034,7 @@ try{ const st=JSON.parse(localStorage.getItem("ewd_nav")||"{}"); Object.entries(
 todayLabel.textContent = new Intl.DateTimeFormat("pt-BR",{dateStyle:"full"}).format(new Date());
 
 function renderAll(){
-  renderToday(); renderEquipe(); renderStudents(); renderLessons(); renderCronogramas(); renderWarmups(); renderPlanning(); renderMeetingNotes(); renderIdeas(); renderProjects(); renderSite(); renderAvisos(); renderNotas(); renderPendencias(); renderCulture(); renderAulas(); renderProgress(); renderContratos(); renderFinance(); renderLeads(); renderFicha(); renderWrapped(); renderCertificados(); renderLista(); renderAssessment(); renderMakeups(); renderHistory(); renderAdmin();
+  renderToday(); renderEquipe(); renderStudents(); renderLessons(); renderCronogramas(); renderWarmups(); renderPlanning(); renderMeetingNotes(); renderIdeas(); renderProjects(); renderSite(); renderAvisos(); renderNotas(); renderPendencias(); renderCulture(); renderAulas(); renderProgress(); renderContratos(); renderFinance(); renderLeads(); renderFicha(); renderWrapped(); renderEvents(); renderCertificados(); renderLista(); renderAssessment(); renderMakeups(); renderHistory(); renderAdmin();
 }
 
 function homeworkKey(name){
@@ -5053,6 +5056,7 @@ function renderWrapped(){
     <div class="kpic"><div class="k">Ainda sem Wrapped</div><div class="v">${missing.length}</div><div class="d">alunos ativos</div></div>
   </div>
   <div class="grid">
+  ${wrappedYearHTML()}
     <div class="card span4"><h3>+ Registrar Wrapped</h3>
       <label>Aluno</label><select id="wrName">${names.map(x=>`<option value="${esc(x.n)}">${esc(x.n)}${x.active?"":" (inativo)"}</option>`).join("")}</select>
       <label style="margin-top:8px">Período</label><input id="wrPeriod" value="2026" placeholder="Ex.: 2026 · 1º semestre 2027">
@@ -5420,6 +5424,230 @@ function renderEquipe(){
     </div>`}
   </div>`;
 }
+/* ---------- 🎪 Events: registro de cada evento presencial ---------- */
+const EV_STATUS=[["plan","📝 Planejando"],["conf","📌 Confirmado"],["done","✅ Realizado"],["canc","🚫 Cancelado"]];
+const EV_MAT_ST=[["buy","🛒 Comprar"],["have","✅ Já tenho"],["borrow","🤝 Emprestado"],["bought","🧾 Comprado"]];
+var EV_UI={open:"",year:"",tab:"info"};
+function evList(){ DB.events=Array.isArray(DB.events)?DB.events:[]; return DB.events; }
+function evGet(id){ return evList().find(e=>e.id===id); }
+function evNum(v){ return Number(String(v??"").replace(",","."))||0; }
+function evMatCost(e){ return (e.materials||[]).reduce((a,m)=>a+evNum(m.qty||1)*evNum(m.cost),0); }
+function evOtherCost(e){ return (e.costs||[]).reduce((a,c)=>a+evNum(c.value),0); }
+function evTotal(e){ return evMatCost(e)+evOtherCost(e); }
+function evPeople(e){ return evNum(e.attended)||evNum(e.expected); }
+function evRevenue(e){ return evNum(e.price)*evPeople(e)+evNum(e.otherIncome); }
+function evNew(){ const e={id:"ev_"+Date.now().toString(36),name:"Novo evento",date:"",time:"",place:"",status:"plan",expected:"",attended:"",price:"",otherIncome:"",theme:"",audience:"",notes:"",people:"",materials:[],costs:[],games:[],checklist:[],learned:""}; evList().push(e); EV_UI.open=e.id; EV_UI.tab="info"; save(); renderEvents(); }
+function evDup(id){ const o=evGet(id); if(!o) return; const e=deepClone(o); e.id="ev_"+Date.now().toString(36); e.name=o.name+" (cópia)"; e.date=""; e.status="plan"; e.attended=""; e.people=""; e.learned="";
+  (e.materials||[]).forEach(m=>{ m.id="m"+Math.random().toString(36).slice(2,8); if(m.st==="bought") m.st="buy"; }); (e.games||[]).forEach(g=>{ g.id="g"+Math.random().toString(36).slice(2,8); g.done=false; }); (e.checklist||[]).forEach(c=>c.ok=false);
+  evList().push(e); EV_UI.open=e.id; save(); renderEvents(); }
+function evDel(id){ const e=evGet(id); if(!e||!confirm(`Apagar o evento "${e.name}" com todos os materiais, custos e jogos?`)) return; DB.events=evList().filter(x=>x.id!==id); EV_UI.open=""; save(); renderEvents(); }
+function evSet(id,f,v,re){ const e=evGet(id); if(!e) return; e[f]=v; save(); if(re) renderEvents(); else evRefreshSum(id); }
+function evSub(id,list,sid,f,v,re){ const e=evGet(id); if(!e) return; const it=(e[list]||[]).find(x=>x.id===sid); if(!it) return; it[f]=v; save(); if(re) renderEvents(); else evRefreshSum(id); }
+function evAdd(id,list){ const e=evGet(id); if(!e) return; e[list]=e[list]||[]; const sid=list[0]+Math.random().toString(36).slice(2,8);
+  const blank={materials:{id:sid,item:"",qty:1,cost:"",where:"",detail:"",st:"buy",open:true},costs:{id:sid,desc:"",value:""},games:{id:sid,name:"",players:"",time:"",materials:"",how:"",done:false},checklist:{id:sid,text:"",ok:false}}[list];
+  e[list].push(blank); save(); renderEvents(); setTimeout(()=>{ const el=document.querySelector(`[data-sid="${sid}"] input`); el&&el.focus(); },30); }
+function evRm(id,list,sid){ const e=evGet(id); if(!e) return; e[list]=(e[list]||[]).filter(x=>x.id!==sid); save(); renderEvents(); }
+function evMove(id,list,sid,d){ const e=evGet(id); if(!e) return; const a=e[list]||[], i=a.findIndex(x=>x.id===sid), j=i+d; if(i<0||j<0||j>=a.length) return; [a[i],a[j]]=[a[j],a[i]]; save(); renderEvents(); }
+function evRefreshSum(id){ const e=evGet(id), el=document.getElementById("evSum"); if(e&&el) el.innerHTML=evSumHTML(e); document.querySelectorAll("[data-mattot]").forEach(x=>{ const m=(e.materials||[]).find(y=>y.id===x.dataset.mattot); if(m) x.textContent=fmtBRL(evNum(m.qty||1)*evNum(m.cost)); }); }
+function evSumHTML(e){ const t=evTotal(e), p=evPeople(e), r=evRevenue(e), res=r-t;
+  const row=(k,v,st="")=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)${st}"><span>${k}</span><b>${v}</b></div>`;
+  return row("Materiais",fmtBRL(evMatCost(e)))+row("Outros custos",fmtBRL(evOtherCost(e)))+row("<b>Custo total</b>",fmtBRL(t),";font-size:16px")
+    +row("Pessoas",p?`${p}${e.attended?"":" (previsto)"}`:"—")+row("Custo por pessoa",p?fmtBRL(t/p):"—")
+    +(r?row("Receita (ingressos + extras)",fmtBRL(r))+row(res>=0?"Lucro":"Prejuízo",`<span style="color:${res>=0?"#2F7A4F":"#B4472F"}">${fmtBRL(Math.abs(res))}</span>`,";font-size:16px"):"")
+    +`<div class="muted small" style="margin-top:8px">${(e.materials||[]).filter(m=>m.st==="buy").length} material(is) para comprar · ${(e.checklist||[]).filter(c=>c.ok).length}/${(e.checklist||[]).length} itens do checklist</div>`; }
+function evYears(){ const ys=new Set(evList().map(e=>(e.date||"").slice(0,4)).filter(Boolean)); ys.add(String(new Date().getFullYear())); ys.add("2027"); return [...ys].sort(); }
+function renderEvents(){
+  const box=document.getElementById("events"); if(!box||!box.classList.contains("active")) return;
+  const all=evList(); if(!EV_UI.year) EV_UI.year=String(Math.max(new Date().getFullYear(),2027));
+  const yr=EV_UI.year, list=all.filter(e=>!e.date||e.date.startsWith(yr)||yr==="all").sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999"));
+  const done=list.filter(e=>e.status==="done"), ppl=done.reduce((a,e)=>a+evNum(e.attended),0), cost=list.filter(e=>e.status!=="canc").reduce((a,e)=>a+evTotal(e),0);
+  const today=todayISO(), next=list.find(e=>e.date&&e.date>=today&&e.status!=="canc");
+  const stLab=k=>(EV_STATUS.find(x=>x[0]===k)||EV_STATUS[0])[1];
+  const fmtD=d=>d?new Date(d+"T12:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"short",weekday:"short"}):"sem data";
+  const e=EV_UI.open?evGet(EV_UI.open):null;
+  box.innerHTML=`
+  <div class="page-head"><div class="muted small">Cada evento presencial com data, pessoas, materiais (com detalhes), custos e jogos — para planejar e repetir o que deu certo.</div>
+    <div class="toolbar"><select style="width:auto" onchange="EV_UI.year=this.value;renderEvents()">${[...evYears(),"all"].map(y=>`<option value="${y}" ${y===yr?"selected":""}>${y==="all"?"Todos os anos":y}</option>`).join("")}</select><button class="btn primary" onclick="evNew()">+ Novo evento</button></div></div>
+  <div class="kpis">
+    <div class="kpic hl"><div class="k">Eventos ${yr==="all"?"":yr}</div><div class="v">${list.length}</div><div class="d">${done.length} realizado(s)</div></div>
+    <div class="kpic"><div class="k">Pessoas presentes</div><div class="v">${ppl}</div><div class="d">nos eventos realizados</div></div>
+    <div class="kpic"><div class="k">Custo total</div><div class="v" style="font-size:22px">${fmtBRL(cost)}</div><div class="d">${ppl?fmtBRL(done.reduce((a,x)=>a+evTotal(x),0)/ppl)+" por pessoa":"materiais + outros custos"}</div></div>
+    <div class="kpic"><div class="k">Próximo evento</div><div class="v" style="font-size:18px">${next?esc(next.name):"—"}</div><div class="d">${next?fmtD(next.date):"nenhum agendado"}</div></div>
+  </div>
+  <div class="ev-layout">
+    <div class="card" style="align-self:start"><h3>📅 Eventos</h3>
+      ${list.length?list.map(x=>`<button onclick="EV_UI.open='${x.id}';renderEvents()" style="display:block;width:100%;text-align:left;border:1px solid ${x.id===EV_UI.open?"var(--or)":"var(--line)"};background:${x.id===EV_UI.open?"#FFF4EA":"#fff"};border-radius:14px;padding:10px 12px;margin:0 0 8px;cursor:pointer;opacity:${x.status==="canc"?.55:1}">
+        <div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.name||"Sem nome")}</b><span class="chip">${stLab(x.status)}</span></div>
+        <div class="muted small" style="margin-top:3px">${fmtD(x.date)}${x.place?" · "+esc(x.place):""} · 👥 ${evPeople(x)||"?"} · ${fmtBRL(evTotal(x))}</div></button>`).join(""):`<div class="muted small">Nenhum evento ${yr==="all"?"":"em "+yr} ainda. Clique em <b>+ Novo evento</b>.</div>`}
+    </div>
+    <div style="min-width:0">${e?evEditor(e):`<div class="card"><div class="muted">Escolha um evento à esquerda ou crie um novo. Dica: use <b>⧉ Duplicar</b> para repetir um evento que deu certo com a mesma lista de materiais e jogos.</div></div>`}</div>
+  </div>`;
+}
+function evEditor(e){
+  const I=(f,ph,t="text",x="")=>`<input type="${t}" value="${esc(e[f]??"")}" placeholder="${esc(ph)}" ${x} onchange='evSet(${JSON.stringify(e.id)},"${f}",this.value${["date","name","status"].includes(f)?",true":""})'>`;
+  const tabs=[["info","📋 Informações"],["mat",`🧺 Materiais (${(e.materials||[]).length})`],["cost",`💸 Outros custos (${(e.costs||[]).length})`],["games",`🎲 Jogos (${(e.games||[]).length})`],["check",`☑️ Checklist (${(e.checklist||[]).length})`]];
+  const T=EV_UI.tab||"info", J=JSON.stringify(e.id);
+  let body="";
+  if(T==="info") body=`<div class="formgrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+      <div style="grid-column:span 2"><label>Nome do evento</label>${I("name","Ex.: Halloween Party EWD")}</div>
+      <div><label>Data</label>${I("date","","date")}</div><div><label>Horário</label>${I("time","Ex.: 15h–18h")}</div>
+      <div><label>Local</label>${I("place","Ex.: Café X, Rua…")}</div>
+      <div><label>Status</label><select onchange='evSet(${J},"status",this.value,true)'>${EV_STATUS.map(([k,l])=>`<option value="${k}" ${e.status===k?"selected":""}>${l}</option>`).join("")}</select></div>
+      <div><label>Tema</label>${I("theme","Ex.: Halloween, Thanksgiving, Movie night")}</div><div><label>Público</label>${I("audience","Ex.: alunos EWD + convidados")}</div>
+      <div><label>Pessoas previstas</label>${I("expected","0","number",'min="0"')}</div><div><label>Pessoas presentes</label>${I("attended","preencha depois","number",'min="0"')}</div>
+      <div><label>Ingresso por pessoa (R$)</label>${I("price","0 = gratuito","number",'min="0" step="0.01"')}</div><div><label>Outras entradas (R$)</label>${I("otherIncome","Ex.: patrocínio, venda","number",'min="0" step="0.01"')}</div>
+      <div style="grid-column:span 2"><label>Quem foi (opcional — um nome por linha, entra no Wrapped)</label><textarea rows="3" placeholder="Glenda&#10;Fernanda" onchange='evSet(${J},"people",this.value)'>${esc(e.people||"")}</textarea></div>
+      <div style="grid-column:span 2"><label>Anotações</label><textarea rows="3" placeholder="Programação, contatos, ideias…" onchange='evSet(${J},"notes",this.value)'>${esc(e.notes||"")}</textarea></div>
+      <div style="grid-column:span 2"><label>Depois do evento: o que funcionou / o que mudar</label><textarea rows="3" placeholder="Ex.: o bingo foi o momento mais animado; comprar mais copos" onchange='evSet(${J},"learned",this.value)'>${esc(e.learned||"")}</textarea></div>
+    </div>`;
+  if(T==="mat") body=`<div class="muted small" style="margin-bottom:8px">Clique em ▸ para abrir os detalhes do material (onde comprar, cor, tamanho, link, observações).</div>
+    ${(e.materials||[]).map((m,i)=>{ const S=JSON.stringify(m.id); return `<div data-sid="${esc(m.id)}" style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 6px;background:#fff">
+      <div style="display:grid;grid-template-columns:26px minmax(0,1fr) 58px;gap:6px;align-items:center">
+        <button class="btn small" style="padding:2px 4px" title="Detalhes" onclick='evSub(${J},"materials",${S},"open",${!m.open},true)'>${m.open?"▾":"▸"}</button>
+        <input value="${esc(m.item||"")}" placeholder="Material (ex.: abóboras de papel)" style="font-weight:700" onchange='evSub(${J},"materials",${S},"item",this.value)'>
+        <span style="white-space:nowrap"><button class="btn small" style="padding:2px 5px" onclick='evMove(${J},"materials",${S},-1)'>↑</button><button class="btn small" style="padding:2px 5px" onclick='evRm(${J},"materials",${S})'>✕</button></span>
+      </div>
+      <div style="display:grid;grid-template-columns:70px 100px minmax(0,1fr) 140px;gap:6px;align-items:center;margin-top:6px;padding-left:32px">
+        <label class="small muted" style="margin:0">Qtd.<input type="number" min="0" step="1" value="${esc(m.qty??1)}" onchange='evSub(${J},"materials",${S},"qty",this.value)'></label>
+        <label class="small muted" style="margin:0">R$ unid.<input type="number" min="0" step="0.01" value="${esc(m.cost??"")}" placeholder="0,00" onchange='evSub(${J},"materials",${S},"cost",this.value)'></label>
+        <div class="small muted">Total<br><b data-mattot="${esc(m.id)}" style="font-size:15px;color:var(--ink,#2A2420)">${fmtBRL(evNum(m.qty||1)*evNum(m.cost))}</b></div>
+        <label class="small muted" style="margin:0">Status<select onchange='evSub(${J},"materials",${S},"st",this.value)'>${EV_MAT_ST.map(([k,l])=>`<option value="${k}" ${(m.st||"buy")===k?"selected":""}>${l}</option>`).join("")}</select></label>
+      </div>
+      ${m.open?`<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;margin-top:8px;padding-left:32px">
+        <div><label class="small">Onde comprar / link</label><input value="${esc(m.where||"")}" placeholder="Ex.: Shopee, loja X, link" onchange='evSub(${J},"materials",${S},"where",this.value)'></div>
+        <div><label class="small">Detalhes</label><textarea rows="2" placeholder="Cor, tamanho, marca, para qual jogo…" onchange='evSub(${J},"materials",${S},"detail",this.value)'>${esc(m.detail||"")}</textarea></div></div>`:(m.where||m.detail)?`<div class="muted small" style="padding:4px 0 0 32px">${esc([m.where,m.detail].filter(Boolean).join(" · ")).slice(0,160)}</div>`:""}
+    </div>`; }).join("")||`<div class="muted small">Nenhum material ainda.</div>`}
+    <button class="btn" style="margin-top:8px" onclick='evAdd(${J},"materials")'>+ Material</button>`;
+  if(T==="cost") body=`<div class="muted small" style="margin-bottom:8px">Custos que não são material: local, transporte, comida, impressão, prêmios, convidado…</div>
+    ${(e.costs||[]).map(c=>{ const S=JSON.stringify(c.id); return `<div data-sid="${esc(c.id)}" style="display:grid;grid-template-columns:minmax(0,1fr) 130px 34px;gap:6px;margin:0 0 6px">
+      <input value="${esc(c.desc||"")}" placeholder="Ex.: aluguel do espaço" onchange='evSub(${J},"costs",${S},"desc",this.value)'>
+      <input type="number" min="0" step="0.01" value="${esc(c.value??"")}" placeholder="R$" onchange='evSub(${J},"costs",${S},"value",this.value)'>
+      <button class="btn small" onclick='evRm(${J},"costs",${S})'>✕</button></div>`; }).join("")||`<div class="muted small">Nenhum custo extra.</div>`}
+    <button class="btn" style="margin-top:8px" onclick='evAdd(${J},"costs")'>+ Custo</button>`;
+  if(T==="games") body=`${(e.games||[]).map((g,i)=>{ const S=JSON.stringify(g.id); return `<div data-sid="${esc(g.id)}" style="border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 8px;background:#fff">
+      <div style="display:grid;grid-template-columns:26px minmax(0,1fr) 110px 100px 54px;gap:6px;align-items:center">
+        <input type="checkbox" style="width:20px;height:20px;accent-color:var(--or)" title="Jogado" ${g.done?"checked":""} onchange='evSub(${J},"games",${S},"done",this.checked)'>
+        <input value="${esc(g.name||"")}" placeholder="${i+1}. Nome do jogo (ex.: Spooky Bingo)" style="font-weight:700" onchange='evSub(${J},"games",${S},"name",this.value)'>
+        <input value="${esc(g.players||"")}" placeholder="Times" onchange='evSub(${J},"games",${S},"players",this.value)'>
+        <input value="${esc(g.time||"")}" placeholder="Duração" onchange='evSub(${J},"games",${S},"time",this.value)'>
+        <span style="white-space:nowrap"><button class="btn small" style="padding:2px 5px" onclick='evMove(${J},"games",${S},-1)'>↑</button><button class="btn small" style="padding:2px 5px" onclick='evRm(${J},"games",${S})'>✕</button></span>
+      </div>
+      <div style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;margin-top:8px;padding-left:32px">
+        <div><label class="small">Como jogar</label><textarea rows="3" placeholder="Regras, vocabulário em inglês, prêmio…" onchange='evSub(${J},"games",${S},"how",this.value)'>${esc(g.how||"")}</textarea></div>
+        <div><label class="small">Materiais do jogo</label><textarea rows="3" placeholder="Ex.: cartelas, canetas, caixa de som" onchange='evSub(${J},"games",${S},"materials",this.value)'>${esc(g.materials||"")}</textarea></div></div>
+    </div>`; }).join("")||`<div class="muted small">Nenhum jogo ainda.</div>`}
+    <button class="btn" style="margin-top:4px" onclick='evAdd(${J},"games")'>+ Jogo / brincadeira</button>`;
+  if(T==="check") body=`${(e.checklist||[]).map(c=>{ const S=JSON.stringify(c.id); return `<div data-sid="${esc(c.id)}" style="display:grid;grid-template-columns:26px minmax(0,1fr) 34px;gap:6px;align-items:center;margin:0 0 6px">
+      <input type="checkbox" style="width:20px;height:20px;accent-color:var(--or)" ${c.ok?"checked":""} onchange='evSub(${J},"checklist",${S},"ok",this.checked)'>
+      <input value="${esc(c.text||"")}" placeholder="Ex.: confirmar o espaço, postar convite, separar prêmios" style="${c.ok?"text-decoration:line-through;opacity:.6":""}" onchange='evSub(${J},"checklist",${S},"text",this.value)'>
+      <button class="btn small" onclick='evRm(${J},"checklist",${S})'>✕</button></div>`; }).join("")||`<div class="muted small">Nenhuma tarefa ainda.</div>`}
+    <button class="btn" style="margin-top:8px" onclick='evAdd(${J},"checklist")'>+ Tarefa</button>`;
+  return `<div class="card">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><h3 style="margin:0">🎪 ${esc(e.name||"Evento")}</h3>
+      <span class="toolbar"><button class="btn small" onclick='evDup(${J})'>⧉ Duplicar</button><button class="btn small" onclick='evPrint(${J})'>🖨️ Imprimir lista</button><button class="btn small" onclick='evDel(${J})'>🗑️ Apagar</button></span></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${tabs.map(([k,l])=>`<button class="btn small ${T===k?"primary":""}" onclick="EV_UI.tab='${k}';renderEvents()">${l}</button>`).join("")}</div>
+    <div class="ev-body"><div style="min-width:0">${body}</div><div><div style="background:#FFF8F1;border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:sticky;top:12px"><b>💰 Resumo</b><div id="evSum">${evSumHTML(e)}</div></div></div></div>
+  </div>`;
+}
+function evPrint(id){ const e=evGet(id); if(!e) return; const w=window.open("","_blank"); if(!w){ alert("Permita pop-ups para imprimir."); return; }
+  const li=a=>a.length?`<ul>${a.join("")}</ul>`:"<p>—</p>";
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(e.name)}</title><style>body{font:13px/1.45 Arial,sans-serif;color:#2A2420;margin:14mm}h1{font-size:20px;margin:0}h2{font-size:14px;border-bottom:1px solid #2A2420;padding-bottom:2px;margin:14px 0 6px}ul{margin:0;padding-left:18px}li{margin:2px 0}.m{color:#6B625A}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:3px 4px;text-align:left}</style>
+  <h1>🎪 ${esc(e.name)}</h1><div class="m">${esc([e.date&&new Date(e.date+"T12:00").toLocaleDateString("pt-BR"),e.time,e.place].filter(Boolean).join(" · "))} · ${evPeople(e)||"?"} pessoas</div>
+  <h2>Materiais</h2><table><tr><th>☐</th><th>Material</th><th>Qtd.</th><th>Onde / detalhes</th><th>Status</th></tr>${(e.materials||[]).map(m=>`<tr><td>☐</td><td>${esc(m.item)}</td><td>${esc(m.qty??"")}</td><td>${esc([m.where,m.detail].filter(Boolean).join(" · "))}</td><td>${esc((EV_MAT_ST.find(x=>x[0]===m.st)||EV_MAT_ST[0])[1])}</td></tr>`).join("")}</table>
+  <h2>Jogos</h2>${li((e.games||[]).map(g=>`<li><b>${esc(g.name)}</b>${g.time?` (${esc(g.time)})`:""}${g.materials?` — <i>${esc(g.materials)}</i>`:""}${g.how?`<div class="m">${esc(g.how)}</div>`:""}</li>`))}
+  <h2>Checklist</h2>${li((e.checklist||[]).map(c=>`<li>${c.ok?"☑":"☐"} ${esc(c.text)}</li>`))}
+  ${e.notes?`<h2>Anotações</h2><p>${esc(e.notes).replace(/\n/g,"<br>")}</p>`:""}<script>setTimeout(()=>print(),300)<\/script>`); w.document.close(); }
+
+/* ---------- 🎁 Wrapped do ano: métricas automáticas + caderninho ---------- */
+var WR_UI={year:"",q:"",sort:"name"};
+const WR_PRESENT=["✅ Presente","✔️ Rep. Feita"], WR_ABSENT=["❌ Falta","⚠️ Rep. c/ Falta"];
+function wrYear(){ if(!WR_UI.year) WR_UI.year=String(Math.max(new Date().getFullYear()+(new Date().getMonth()===11?1:0),2027)); return WR_UI.year; }
+function wrNotes(y,n){ DB.wrappedNotes=DB.wrappedNotes||{}; const Y=DB.wrappedNotes[y]=DB.wrappedNotes[y]||{}; return Y[n]=Y[n]||{}; }
+function wrNoteSet(y,n,f,v){ wrNotes(y,n)[f]=v; save(); }
+function wrMemberStatus(r,n){ const a=Array.isArray(r.attendance)?r.attendance.find(x=>x.name===n):null; return a?a.status:(r.student===n?r.status:null); }
+function wrWeekKey(iso){ const d=new Date(iso+"T12:00"); const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())); const day=t.getUTCDay()||7; t.setUTCDate(t.getUTCDate()+4-day); const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1)); return t.getUTCFullYear()*100+Math.ceil(((t-y0)/864e5+1)/7); }
+function wrMetrics(y){
+  const names=allMemberNames().filter(x=>!/^a adicionar$/i.test(x.n));
+  const recs=(DB.records||[]).filter(r=>(r.date||"").startsWith(y));
+  const cc=(DB.cultureClub&&DB.cultureClub.sessions||[]).filter(s=>(s.month||s.date||"").startsWith(y));
+  const ccMem=(DB.cultureClub&&DB.cultureClub.members)||[];
+  const certs=(DB.certificates||[]).filter(c=>(c.createdAt||c.date||"").startsWith(y));
+  const evs=(DB.events||[]).filter(e=>(e.date||"").startsWith(y)&&e.status!=="canc");
+  const startOf=n=>{ let st=""; DB.students.forEach(s=>{ if(groupMembers(s).includes(n)){ const v=memberStart(s,n); if(v&&(!st||v<st)) st=v; } }); (DB.inactiveStudents||[]).forEach(s=>{ if(groupMembers(s).includes(n)){ const v=memberStart(s,n); if(v&&(!st||v<st)) st=v; } }); return st; };
+  const levelOf=n=>{ const s=DB.students.find(s=>groupMembers(s).includes(n))||(DB.inactiveStudents||[]).find(s=>groupMembers(s).includes(n)); return s?s.level||"":""; };
+  const rows=names.map(x=>{ const n=x.n, mine=recs.filter(r=>wrMemberStatus(r,n));
+    const pres=mine.filter(r=>WR_PRESENT.includes(wrMemberStatus(r,n))), abs=mine.filter(r=>WR_ABSENT.includes(wrMemberStatus(r,n))), pend=mine.filter(r=>wrMemberStatus(r,n)==="🔄 Rep. Pendente");
+    const lessons=[...new Set(pres.map(r=>(r.lesson||"").trim()).filter(l=>l&&!/^n[ãa]o tivemos aula/i.test(l)))];
+    const sk={}; pres.forEach(r=>(r.skills||[]).forEach(k=>sk[k]=(sk[k]||0)+1)); const skills=Object.entries(sk).sort((a,b)=>b[1]-a[1]).map(z=>z[0]);
+    const pv=pres.filter(r=>r.participation), good=pv.filter(r=>["Excelente","Boa"].includes(r.participation)).length;
+    const hw=mine.filter(r=>r.homeworkDone), hwOk=hw.filter(r=>/sim|feito|✅/i.test(r.homeworkDone)).length;
+    const wk=[...new Set(pres.map(r=>wrWeekKey(r.date)))].sort((a,b)=>a-b); let best=0,cur=0,prev=null; wk.forEach(k=>{ cur=(prev!==null&&(k-prev===1||(k%100===1&&prev%100>=52)))?cur+1:1; best=Math.max(best,cur); prev=k; });
+    const mem=ccMem.find(m=>normName(m.name)===normName(n)); const ccS=mem?cc.filter(s=>s.att&&["P","M"].includes(s.att[mem.id])):[];
+    const evN=evs.filter(e=>String(e.people||"").split(/\n|,/).some(p=>normName(p)&&normName(p)===normName(n)));
+    const months={}; pres.forEach(r=>{ const m=r.date.slice(0,7); months[m]=(months[m]||0)+1; });
+    const start=startOf(n);
+    return {n,active:x.active,level:levelOf(n),start,isNew:start.startsWith(y),classes:pres.length,abs:abs.length,pend:pend.length,rate:mine.length?Math.round(pres.length/(pres.length+abs.length||1)*100):null,
+      lessons,skills,part:pv.length?Math.round(good/pv.length*100):null,hw:hw.length?Math.round(hwOk/hw.length*100):null,streak:best,first:pres.length?pres.map(r=>r.date).sort()[0]:"",last:pres.length?pres.map(r=>r.date).sort().slice(-1)[0]:"",
+      cc:ccS.length,ccTitles:ccS.map(s=>s.title).filter(Boolean),events:evN.map(e=>e.name),certs:certs.filter(c=>normName(c.name)===normName(n)).length,topMonth:Object.entries(months).sort((a,b)=>b[1]-a[1])[0]};
+  }).filter(r=>r.active||r.classes);
+  const lessonCount={}; recs.forEach(r=>{ const l=(r.lesson||"").trim(); if(l&&!/^n[ãa]o tivemos aula/i.test(l)) lessonCount[l]=(lessonCount[l]||0)+1; });
+  const monthCount={}; recs.forEach(r=>{ const m=r.date.slice(0,7); monthCount[m]=(monthCount[m]||0)+1; });
+  const classesGiven=recs.filter(r=>(r.attendance||[]).some(a=>WR_PRESENT.includes(a.status))||WR_PRESENT.includes(r.status)).length;
+  return {rows,school:{students:rows.filter(r=>r.classes).length,newOnes:rows.filter(r=>r.isNew),classes:classesGiven,hours:classesGiven,lessons:Object.keys(lessonCount).length,
+    topLessons:Object.entries(lessonCount).sort((a,b)=>b[1]-a[1]).slice(0,5),topMonth:Object.entries(monthCount).sort((a,b)=>b[1]-a[1])[0],
+    cc:cc.filter(s=>s.att&&Object.keys(s.att).length).length,ccTitles:cc.map(s=>s.title).filter(Boolean),events:evs.length,eventPeople:evs.reduce((a,e)=>a+(evNum(e.attended)||0),0),certs:certs.length,
+    wrappeds:(DB.wrappeds||[]).filter(w=>String(w.period||"").includes(y)).length}};
+}
+const WR_FIELDS=[["topics","🏆 Top 5 assuntos","Ex.: travel, food, routines…"],["words","💬 Palavras / expressões favoritas","Ex.: actually, by the way, I'm into…"],["personality","✨ Personalidade como aluno(a)","Ex.: The Curious Explorer"],["moment","📸 Momento marcante","Ex.: primeira conversa só em inglês"],["villain","😈 Vilão do ano","Ex.: o TH, phrasal verbs"],["evolution","📈 Evolução","Ex.: começou travando e hoje conta histórias"],["challenge","🚀 Próximo desafio","Ex.: assistir série sem legenda"],["message","💌 Recado da teacher","Mensagem curta e carinhosa"],["log","🗒️ Anotações do ano","Datas e coisas legais que aconteceram"]];
+function wrOpenNotes(n){ const y=wrYear(), N=wrNotes(y,n), M=wrMetrics(y).rows.find(r=>r.n===n)||{};
+  showModal(`<div class="modal-head"><h2 style="margin:0">📝 Caderninho do Wrapped ${y} · ${esc(n)}</h2><button class="btn" onclick="closeModal()">Fechar</button></div>
+  <div class="muted small" style="margin:6px 0 12px">Vá anotando durante o ano — no fim, o botão <b>📋 Dados</b> junta tudo com as métricas automáticas para montar o Wrapped. Em inglês simples, como nos Wrappeds de 2026.</div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${WR_FIELDS.map(([f,l,ph])=>`<div style="${f==="log"||f==="message"?"grid-column:span 2":""}"><label>${l}</label><textarea rows="${f==="log"?5:2}" placeholder="${esc(ph)}" oninput='wrNoteSet(${JSON.stringify(y)},${JSON.stringify(n)},"${f}",this.value)'>${esc(N[f]||"")}</textarea></div>`).join("")}</div>
+  <div class="muted small" style="margin-top:10px">Automático até agora: ${M.classes||0} aulas · ${(M.lessons||[]).length} lições · presença ${M.rate??"—"}% · Culture Club ${M.cc||0}</div>`); }
+function wrDataText(r,y){ const N=wrNotes(y,r.n); const L=[];
+  L.push(`${r.n} — English Wrapped ${y}`); L.push(`Início com a teacher: ${r.start?new Date(r.start+"T12:00").toLocaleDateString("pt-BR"):"(preencher na Lista de alunos)"}${r.isNew?" · 🌱 aluno novo em "+y:""}${r.level?" · nível "+r.level:""}`);
+  L.push(`Aulas assistidas: ${r.classes} (≈ ${r.classes}h) · faltas: ${r.abs} · presença: ${r.rate??"—"}%`); L.push(`Maior sequência: ${r.streak} semana(s) seguidas · mês mais ativo: ${r.topMonth?r.topMonth[0]+" ("+r.topMonth[1]+" aulas)":"—"}`);
+  L.push(`Lições do ano (${r.lessons.length}): ${r.lessons.join(" · ")||"—"}`); if(r.skills.length) L.push(`Habilidades mais trabalhadas: ${r.skills.slice(0,4).join(", ")}`);
+  if(r.part!=null) L.push(`Participação boa/excelente: ${r.part}% das aulas`); if(r.hw!=null) L.push(`Homework feito: ${r.hw}%`);
+  if(r.cc) L.push(`Culture Club: ${r.cc} sessão(ões)${r.ccTitles.length?" — "+r.ccTitles.join(", "):""}`); if(r.events.length) L.push(`Eventos: ${r.events.join(", ")}`); if(r.certs) L.push(`Certificados: ${r.certs}`);
+  WR_FIELDS.forEach(([f,l])=>{ if(N[f]) L.push(`${l.replace(/^\S+\s/,"")}: ${N[f]}`); }); return L.join("\n"); }
+function wrCopy(n){ const y=wrYear(), r=wrMetrics(y).rows.find(x=>x.n===n); if(!r) return; const t=wrDataText(r,y); navigator.clipboard.writeText(t).then(()=>toast?toast("Dados de "+n+" copiados"):alert("Copiado!")).catch(()=>prompt("Copie:",t)); }
+function wrCopySchool(){ const y=wrYear(), S=wrMetrics(y).school; const t=[`English with Denise — Wrapped ${y}`,`Alunos atendidos: ${S.students}`,`Alunos novos: ${S.newOnes.length}${S.newOnes.length?" ("+S.newOnes.map(r=>r.n).join(", ")+")":""}`,`Aulas dadas: ${S.classes} (≈ ${S.hours}h)`,`Lições diferentes: ${S.lessons}`,`Lições mais dadas: ${S.topLessons.map(([l,c])=>l+" ("+c+")").join(" · ")||"—"}`,`Mês mais movimentado: ${S.topMonth?S.topMonth[0]+" ("+S.topMonth[1]+" aulas)":"—"}`,`Culture Club: ${S.cc} sessões${S.ccTitles.length?" — "+S.ccTitles.slice(0,12).join(", "):""}`,`Eventos presenciais: ${S.events} (${S.eventPeople} pessoas)`,`Certificados emitidos: ${S.certs}`].join("\n");
+  navigator.clipboard.writeText(t).then(()=>toast?toast("Resumo do EWD copiado"):alert("Copiado!")).catch(()=>prompt("Copie:",t)); }
+function wrappedYearHTML(){
+  const y=wrYear(), M=wrMetrics(y), S=M.school, q=normName(WR_UI.q||"");
+  let rows=M.rows.filter(r=>!q||normName(r.n).includes(q));
+  const srt={name:(a,b)=>a.n.localeCompare(b.n),classes:(a,b)=>b.classes-a.classes,rate:(a,b)=>(b.rate??-1)-(a.rate??-1),new:(a,b)=>(b.isNew-a.isNew)||a.n.localeCompare(b.n)}[WR_UI.sort]||((a,b)=>a.n.localeCompare(b.n)); rows.sort(srt);
+  const noStart=M.rows.filter(r=>r.active&&!r.start);
+  const filled=r=>WR_FIELDS.filter(([f])=>(wrNotes(y,r.n)[f]||"").trim()).length;
+  const years=[...new Set(["2026","2027",String(new Date().getFullYear()),...(DB.records||[]).map(r=>(r.date||"").slice(0,4)).filter(Boolean)])].sort();
+  return `<div class="card span12" style="margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">📊 Wrapped ${y} — registrado ao longo do ano</h3>
+      <span class="toolbar"><select style="width:auto" onchange="WR_UI.year=this.value;renderWrapped()">${years.map(v=>`<option ${v===y?"selected":""}>${v}</option>`).join("")}</select><button class="btn small" onclick="wrCopySchool()">📋 Wrapped do EWD</button></span></div>
+    <div class="muted small" style="margin:6px 0 12px">Tudo aqui é contado sozinho a partir dos diários de aula, Culture Club, Events, certificados e da data de início de cada aluno. O <b>📝</b> abre o caderninho para anotar palavras, momentos e recados durante o ano.</div>
+    <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
+      <div class="kpic hl"><div class="k">Alunos com aula</div><div class="v">${S.students}</div><div class="d">em ${y}</div></div>
+      <div class="kpic"><div class="k">🌱 Alunos novos</div><div class="v">${S.newOnes.length}</div><div class="d">início em ${y}</div></div>
+      <div class="kpic"><div class="k">Aulas dadas</div><div class="v">${S.classes}</div><div class="d">≈ ${S.hours}h de inglês</div></div>
+      <div class="kpic"><div class="k">Lições diferentes</div><div class="v">${S.lessons}</div><div class="d">${S.topLessons[0]?"top: "+esc(S.topLessons[0][0]):"—"}</div></div>
+      <div class="kpic"><div class="k">Culture Club</div><div class="v">${S.cc}</div><div class="d">sessões com presença</div></div>
+      <div class="kpic"><div class="k">Events</div><div class="v">${S.events}</div><div class="d">${S.eventPeople} pessoas</div></div>
+      <div class="kpic"><div class="k">Certificados</div><div class="v">${S.certs}</div><div class="d">emitidos em ${y}</div></div>
+    </div>
+    ${S.newOnes.length?`<div class="small" style="margin:0 0 10px"><b>🌱 Novos em ${y}:</b> ${S.newOnes.map(r=>`${esc(r.n)} <span class="muted">(${new Date(r.start+"T12:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"short"})})</span>`).join(" · ")}</div>`:""}
+    ${noStart.length?`<div class="notice small" style="margin:0 0 10px;background:#FFF4EA;border:1px solid #f1d3b6;border-radius:12px;padding:8px 12px">⚠️ Sem data de início (preencha na <a href="#" onclick="go('lista');return false">Lista de alunos</a> para contar como aluno novo e mostrar há quanto tempo estuda): ${noStart.map(r=>esc(r.n)).join(", ")}</div>`:""}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px"><input placeholder="🔎 Buscar aluno" value="${esc(WR_UI.q||"")}" oninput="WR_UI.q=this.value;clearTimeout(window.__wq);window.__wq=setTimeout(()=>{renderWrapped();const i=document.getElementById('wrQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" id="wrQ" style="max-width:220px">
+      <select style="width:auto" onchange="WR_UI.sort=this.value;renderWrapped()">${[["name","Ordenar: nome"],["classes","Mais aulas"],["rate","Maior presença"],["new","Novos primeiro"]].map(([k,l])=>`<option value="${k}" ${WR_UI.sort===k?"selected":""}>${l}</option>`).join("")}</select></div>
+    <div class="tablewrap"><table class="table"><thead><tr><th>Aluno</th><th>Início</th><th title="Aulas assistidas">Aulas</th><th>Presença</th><th title="Lições diferentes">Lições</th><th title="Semanas seguidas com aula">Sequência</th><th title="Participação boa/excelente">Particip.</th><th>HW</th><th>Culture</th><th>Events</th><th>Caderninho</th><th></th></tr></thead><tbody>
+      ${rows.map(r=>`<tr style="${r.active?"":"opacity:.6"}"><td><b>${esc(r.n)}</b>${r.isNew?' <span class="chip" style="background:#E8F4EA;color:#2F7A4F">🌱 novo</span>':""}${r.level?` <span class="muted small">${esc(r.level)}</span>`:""}</td>
+        <td class="small">${r.start?new Date(r.start+"T12:00").toLocaleDateString("pt-BR",{month:"short",year:"2-digit"}):'<span class="muted">—</span>'}</td>
+        <td><b>${r.classes}</b>${r.pend?` <span class="muted small" title="reposições pendentes">+${r.pend}🔄</span>`:""}</td><td>${r.rate==null?"—":r.rate+"%"}</td><td title="${esc(r.lessons.join(" · "))}">${r.lessons.length}</td>
+        <td>${r.streak?r.streak+" sem.":"—"}</td><td>${r.part==null?"—":r.part+"%"}</td><td>${r.hw==null?"—":r.hw+"%"}</td><td>${r.cc||"—"}</td><td>${r.events.length||"—"}</td>
+        <td><button class="btn small" onclick='wrOpenNotes(${JSON.stringify(r.n)})'>📝 ${filled(r)}/${WR_FIELDS.length}</button></td>
+        <td><button class="btn small" title="Copiar todos os dados para montar o Wrapped" onclick='wrCopy(${JSON.stringify(r.n)})'>📋 Dados</button></td></tr>`).join("")||`<tr><td colspan="12" class="muted">Nenhum aluno encontrado.</td></tr>`}
+    </tbody></table></div></div>`;
+}
+
 /* ---------- Culture Club: sessões do mês, presença e notas ---------- */
 const CC_TYPES=["📺 Série","🎬 Filme","🧸 Desenho","📚 Livro","🎞️ Documentário","🎮 Jogo","✨ Outro"];
 const CC_ATT=[["P","✅","Presente"],["F","❌","Falta"],["M","↔️","Entrou/saiu no meio"]];
