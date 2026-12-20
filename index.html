@@ -5916,7 +5916,7 @@ function delPend(id){ if(!confirm("Excluir esta pendência?")) return; DB.penden
 
 /* ---------- Contratos ---------- */
 const CT_STATUS=["⏳ A renovar","📤 Enviado","✍️ Assinado","🚫 Não renova"];
-var CT_UI={year:"2027",q:""};
+var CT_UI={year:"2027",q:"",tab:"lista",remName:"",remDay:0};
 function contractRows(year){
   const recs=(DB.contracts||[]).filter(c=>c.year===year);
   const rows=recs.map(c=>({...c,_rec:true}));
@@ -5958,7 +5958,8 @@ function renderContratos(){
       <div class="toolbar" style="flex-wrap:nowrap"><input id="ctFolder" value="${esc(DB.contractsFolder||"")}" placeholder="Cole o link da pasta do Drive" onchange="DB.contractsFolder=this.value.trim();save();renderContratos()">${DB.contractsFolder?`<a class="btn primary" style="text-decoration:none;white-space:nowrap" href="${esc(DB.contractsFolder)}" target="_blank" rel="noopener">Abrir pasta ↗</a>`:""}</div>
       <div class="muted small" style="margin-top:4px">Dica: crie a subpasta <b>2027</b> no Drive e cole o link dela aqui.</div></div>
   </div>
-  <div class="toolbar" style="justify-content:space-between;margin:14px 0 8px">
+  ${ctTabsHTML()}
+  ${CT_UI.tab==="rem"?remHTML():`<div class="toolbar" style="justify-content:space-between;margin:14px 0 8px">
     <div class="pills">${years.map(x=>`<button class="pill ${x===y?"on":""}" onclick="CT_UI.year='${esc(x)}';renderContratos()">${esc(x)}</button>`).join("")}<button class="pill" onclick="newContractYear()">+ período</button></div>
     <div class="toolbar"><input placeholder="Buscar aluno…" value="${esc(CT_UI.q)}" oninput="CT_UI.q=this.value;clearTimeout(window.__ctq);window.__ctq=setTimeout(()=>{renderContratos();const i=document.querySelector('#contratos .toolbar input[placeholder^=Buscar]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" style="max-width:220px"><button class="btn" onclick="openAddContract()">+ Contrato de outro aluno</button></div>
   </div>
@@ -5972,8 +5973,55 @@ function renderContratos(){
       <td style="white-space:nowrap"><button class="btn small ${r.status==="⏳ A renovar"?"primary":""}" onclick='ctSend(${yy},${n})'>💬 Enviar</button> ${r._rec?`<button class="btn small" title="Observação" onclick='ctNote(${yy},${n})'>📝</button>`:""}</td></tr>
       ${r.note&&r._rec?`<tr class="ct-note"><td></td><td colspan="4" class="muted small">📝 ${esc(r.note)}</td></tr>`:""}`; }).join("")||`<tr><td colspan="5" class="muted">Nenhum contrato neste período.</td></tr>`}
   </tbody></table></div>
-  <div class="notice small" style="margin-top:12px">Para pegar o link: no Google Drive, clique com o botão direito no contrato → <b>Compartilhar → Copiar link</b> e cole na linha do aluno. O link abre direto no Drive (só para quem tem acesso).</div>`;
+  <div class="notice small" style="margin-top:12px">Para pegar o link: no Google Drive, clique com o botão direito no contrato → <b>Compartilhar → Copiar link</b> e cole na linha do aluno. O link abre direto no Drive (só para quem tem acesso).</div>`}`;
 }
+/* ---------- Contratos › Rematrícula 2027 (arte + mensagem) ---------- */
+const REM_DAYS=[{d:"segunda",dt:"11/01",img:"/rematricula-2027/volta-segunda.jpg"},{d:"terça",dt:"12/01",img:"/rematricula-2027/volta-terca.jpg"},{d:"quarta",dt:"13/01",img:"/rematricula-2027/volta-quarta.jpg"},{d:"quinta",dt:"14/01",img:"/rematricula-2027/volta-quinta.jpg"}];
+function ctTabsHTML(){ const t=CT_UI.tab; return `<div class="pills" style="margin:14px 0 4px"><button class="pill ${t==="lista"?"on":""}" onclick="CT_UI.tab='lista';renderContratos()">📋 Contratos</button><button class="pill ${t==="rem"?"on":""}" onclick="CT_UI.tab='rem';renderContratos()">🎨 Rematrícula 2027 · arte + mensagem</button></div>`; }
+function remMsg(name,di){
+  const first=(name||"").trim().split(" ")[0]||"[Nome]", D=REM_DAYS[di]||REM_DAYS[0];
+  return `Oi, ${first}! 💛
+
+Que ano foi 2026 com você! Ver a sua evolução de pertinho foi um dos meus presentes favoritos, e eu quero muito continuar essa jornada com você em 2027 ✨
+
+A nossa renovação é por mais 6 meses, e olha só o que vem por aí: além de tudo o que você já tem, vamos ter o Culture Club (2 sessões grátis por mês, a partir de março), desconto no Open Doors e um presentinho no mês do seu aniversário 🎂
+
+Já já te mando o contrato novinho para assinar pelo gov.br. Nos vemos na ${D.d}, ${D.dt}! Let's keep going! 🚀
+
+Ah, um aviso importante: a partir de janeiro, a mensalidade terá um reajuste de R$ 5.`;
+}
+function remHTML(){
+  const names=allMemberNames().filter(x=>x.active).map(x=>x.n).sort((a,b)=>a.localeCompare(b));
+  const di=CT_UI.remDay||0, D=REM_DAYS[di], nm=CT_UI.remName;
+  return `<div class="card" style="margin-top:10px">
+    <div class="eyebrow">Rematrícula 2027</div>
+    <h2 style="margin:4px 0 6px">Arte + mensagem para enviar a cada aluno</h2>
+    <div class="muted small" style="margin-bottom:12px">Escolha o aluno e o dia em que ele volta. A mensagem já sai com o nome e a data; você pode ajustar o texto antes de enviar.</div>
+    <div class="formgrid">
+      <div><label>Aluno</label><select onchange="CT_UI.remName=this.value;renderContratos()"><option value="">— escolha —</option>${names.map(n=>`<option ${n===nm?"selected":""}>${esc(n)}</option>`).join("")}</select></div>
+      <div><label>Volta na</label><div class="pills">${REM_DAYS.map((x,i)=>`<button class="pill ${i===di?"on":""}" onclick="CT_UI.remDay=${i};renderContratos()">${x.d} ${x.dt}</button>`).join("")}</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin-top:16px;align-items:start">
+      <div><img src="${D.img}" alt="Arte: o que vem por aí em 2027, voltamos na ${D.d}, ${D.dt}" style="width:100%;border-radius:12px;border:1px solid #eee;display:block">
+        <div class="toolbar" style="margin-top:8px"><a class="btn" style="text-decoration:none" href="${D.img}" download="EWD 2027 - volta ${D.d}.jpg">⬇️ Baixar imagem</a></div></div>
+      <div><label style="font-weight:800">Mensagem</label>
+        <textarea id="remMsg" style="width:100%;min-height:330px;margin-top:6px;font:inherit;line-height:1.45">${esc(remMsg(nm,di))}</textarea>
+        <div class="toolbar" style="margin-top:8px;flex-wrap:wrap">
+          <button class="btn primary" onclick="remShare()">📲 Enviar imagem + mensagem</button>
+          <button class="btn" onclick="copyText(document.getElementById('remMsg').value,this)">Copiar mensagem</button>
+          <button class="btn" onclick="remWhats()">💬 Abrir WhatsApp${nm?" de "+esc(nm.split(" ")[0]):""}</button>
+        </div>
+        <div class="muted small" style="margin-top:8px">No iPhone, <b>Enviar imagem + mensagem</b> abre o compartilhar com as duas juntas (escolha o WhatsApp). No computador, baixe a imagem, abra o WhatsApp do aluno e anexe.</div>
+      </div>
+    </div>
+  </div>`;
+}
+function remWhats(){ const t=document.getElementById("remMsg").value, nm=CT_UI.remName; window.open(waLink(nm?memberPhone(nm):"",t),"_blank"); if(nm){ const c=ctGet("2027",nm); if(c.status==="⏳ A renovar"){ c.status="📤 Enviado"; c.sentAt=todayISO(); save(); } } }
+async function remShare(){
+  const t=document.getElementById("remMsg").value, D=REM_DAYS[CT_UI.remDay||0];
+  try{ const blob=await (await fetch(D.img)).blob(); const file=new File([blob],`EWD 2027 - volta ${D.d}.jpg`,{type:"image/jpeg"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.clipboard?.writeText(t); }catch(e){} await navigator.share({files:[file],text:t}); return; } }catch(e){ if(e&&e.name==="AbortError") return; }
+  copyText(t); alert("Mensagem copiada. Baixe a imagem e anexe no WhatsApp junto com a mensagem."); }
 function ctEditLink(y,n){ const c=ctGet(y,n); const v=prompt("Link do contrato no Drive:",c.url||""); if(v===null) return; ctSet(y,n,"url",v.trim()); }
 function ctNote(y,n){ const c=ctGet(y,n); const v=prompt("Observação:",c.note||""); if(v===null) return; c.note=v.trim(); save(); renderContratos(); }
 function newContractYear(){ const v=prompt("Nome do período (ex.: 2028, 2027/2):"); if(!v) return; CT_UI.year=v.trim(); renderContratos(); }
