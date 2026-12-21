@@ -6853,6 +6853,22 @@ function resetData(){
 }
 renderAll();
 applyRole(); Cloud.init();
+/* Modo incorporado (usado pelo dede's life): ?embed=caixa abre direto o Fluxo de caixa, sem o menu lateral.
+   Só mostra o quadro depois que os dados vieram do Notion, para nunca gravar uma base vazia por cima. */
+(function(){try{var p=new URLSearchParams(location.search);if(p.get("embed")!=="caixa")return;
+  document.body.classList.add("ewd-embed");var st=document.createElement("style");
+  st.textContent=".ewd-embed .app>aside,.ewd-embed #navBackdrop,.ewd-embed #navToggle{display:none!important}.ewd-embed .app{grid-template-columns:minmax(0,1fr)!important}.ewd-embed main{max-width:none!important;padding:14px 18px!important}"
+   +"#embedGate{position:fixed;inset:0;z-index:45;background:#fbf7f1;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:inherit}#embedGate .bx{max-width:420px}#embedGate h2{margin:0 0 8px}#embedGate p{color:#7a6d63;line-height:1.5;margin:0 0 16px}";
+  document.head.appendChild(st);
+  var gate=document.createElement("div");gate.id="embedGate";
+  gate.innerHTML='<div class="bx"><h2>📊 Fluxo de caixa</h2><p id="embedMsg">Conectando ao Notion…</p><button class="btn primary" onclick="openCloudSettings()">☁️ Entrar com a senha do painel</button></div>';
+  document.body.appendChild(gate);
+  var shown=false;function tick(){
+    if(Cloud.enabled()&&!DB._fromInitial){ if(!shown){ shown=true; gate.remove(); FIN_UI.tab="caixa"; go("finance"); } return; }
+    var m=document.getElementById("embedMsg"); if(m) m.textContent=Cloud.enabled()?"Carregando seus dados do Notion…":"Na primeira vez, entre com a senha do painel (a mesma do ☁️ Notion). Depois fica salvo neste navegador.";
+    setTimeout(tick,800);}
+  tick();
+}catch(e){console.error(e)}})();
 </script>
 </body>
 </html>
