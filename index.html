@@ -5980,15 +5980,17 @@ const REM_DAYS=[{d:"segunda",dt:"11/01",img:"/rematricula-2027/volta-segunda.jpg
 function ctTabsHTML(){ const t=CT_UI.tab; return `<div class="pills" style="margin:14px 0 4px"><button class="pill ${t==="lista"?"on":""}" onclick="CT_UI.tab='lista';renderContratos()">📋 Contratos</button><button class="pill ${t==="rem"?"on":""}" onclick="CT_UI.tab='rem';renderContratos()">🎨 Rematrícula 2027 · arte + mensagem</button></div>`; }
 function remMsg(name,di){
   const first=(name||"").trim().split(" ")[0]||"[Nome]", D=REM_DAYS[di]||REM_DAYS[0];
-  return `Oi, ${first}! 💛
+  return `Heeeey, ${first}! 💛
 
 Que ano foi 2026 com você! Ver a sua evolução de pertinho foi um dos meus presentes favoritos, e eu quero muito continuar essa jornada com você em 2027 ✨
 
-A nossa renovação é por mais 6 meses, e olha só o que vem por aí: além de tudo o que você já tem, vamos ter o Culture Club (2 sessões grátis por mês, a partir de março), desconto no Open Doors e um presentinho no mês do seu aniversário 🎂
+A nossa renovação é por mais 6 meses, e olha só o que vem por aí: além de tudo o que você já tem, vamos ter sessões de cinema online, rodas de conversas com profissionais sobre trabalho remoto no exterior, linkedin, intercâmbios e muito maissss, além de um presentinho no mês do seu aniversário 🎂
 
-Já já te mando o contrato novinho para assinar pelo gov.br. Nos vemos na ${D.d}, ${D.dt}! Let's keep going! 🚀
+Nossas aulas voltam na ${D.d}, ${D.dt}! Enquanto isso, curta seu descanso assistindo a muitos filmes e ouvindo muita música em inglês hahaha
 
-Ah, um aviso importante: a partir de janeiro, a mensalidade terá um reajuste de R$ 5.`;
+Ahhhh, e um aviso importante: *a partir de março,* a mensalidade terá um *reajuste de mais R$ 5,00.*
+
+Me confirma se tudo isso faz sentido pra você, assim posso te enviar o contrato novinho para você assinar e me mandar de volta! :)`;
 }
 function remHTML(){
   const names=allMemberNames().filter(x=>x.active).map(x=>x.n).sort((a,b)=>a.localeCompare(b));
