@@ -336,11 +336,14 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;gap:4px}
 .cday.over{outline:2px dashed #bfa18a}
 .dnum{display:block;font-size:12px;font-weight:700;color:#897c72;margin-bottom:4px}
 .cchip{font-size:11px;line-height:1.3;padding:4px 7px;border-radius:8px;margin-bottom:4px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid #d1b7a3;background:#f7f1ec;color:#594a3e}
-.cchip.st-Roteiro{background:#f6eef0;border-color:#d7a7b2}.cchip.st-Gravado{background:#f6f2ea;border-color:#d6bf8f}
-.cchip.st-Editado{background:#f6f1ed;border-color:#c9a990}.cchip.st-Postado{background:#edf3ee;border-color:#8fba98}
+.cchip.st-Ideia{background:#efebe6;border-color:#a89a8e;color:#5c5047}
+.cchip.st-Roteiro{background:#ebe4f7;border-color:#9b82d0;color:#4a3a73}
+.cchip.st-Gravado{background:#fcefcc;border-color:#d9a92e;color:#6b5112}
+.cchip.st-Editado{background:#fde0c8;border-color:#e0893a;color:#7a3f12}
+.cchip.st-Postado{background:#dcefe0;border-color:#4f9e65;color:#245233}
 .cal-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:#897c72}
 .cal-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:#d1b7a3}
-.cal-legend i.st-Roteiro{background:#d7a7b2}.cal-legend i.st-Gravado{background:#d6bf8f}.cal-legend i.st-Editado{background:#c9a990}.cal-legend i.st-Postado{background:#8fba98}
+.cal-legend i.st-Ideia{background:#a89a8e}.cal-legend i.st-Roteiro{background:#9b82d0}.cal-legend i.st-Gravado{background:#d9a92e}.cal-legend i.st-Editado{background:#e0893a}.cal-legend i.st-Postado{background:#4f9e65}
 .bal{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f0ebe7;font-size:13px}
 .metrics-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .proj-card{cursor:pointer}
@@ -3241,7 +3244,7 @@ function applyContentCfg(){
   PROJ_TYPES=g("projTypes");PROJ_STATUS=g("projStatus");PROJ_QUARTERS=g("projQuarters");GUEST_STATUS=g("guestStatus");
 }
 applyContentCfg();
-const STAGE_PALETTE=[["#f7f1ea","#e9b98f"],["#fbe9dc","#d7a7b2"],["#fdf1d8","#d6bf8f"],["#f3ece4","#c9a990"],["#edf3ee","#8fba98"]];
+const STAGE_PALETTE=[["#f4f1ed","#a89a8e"],["#f2eefa","#9b82d0"],["#fdf5e0","#d9a92e"],["#fdeee2","#e0893a"],["#e9f4ec","#4f9e65"]];
 function stageIdx(st){ const k=POST_STAGES.indexOf(st); return k<0?0:k; }
 function stageColor(st){ const k=stageIdx(st), last=POST_STAGES.length-1; return k===last?STAGE_PALETTE[4]:STAGE_PALETTE[Math.min(k,3)]; }
 function stageCls(st){ const k=stageIdx(st), last=POST_STAGES.length-1; return "st-"+(k===last?"Postado":["Ideia","Roteiro","Gravado","Editado"][Math.min(k,3)]); }
