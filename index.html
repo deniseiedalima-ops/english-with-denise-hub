@@ -5705,7 +5705,7 @@ function ccSessions(m){ const c=ccData(); return c.sessions.filter(x=>x.month===
 function ccEnsureMonth(m){ const c=ccData(), have=ccSessions(m).map(x=>x.num); for(let n=1;n<=c.perMonth;n++) if(!have.includes(n)) c.sessions.push({id:"cc_"+Date.now().toString(36)+n,month:m,num:n,date:"",time:"",type:"",title:"",detail:"",link:"",host:teamName(),notes:"",att:{},grades:{}}); }
 function ccSave(){ save(); renderCulture(); }
 function ccSet(id,f,v){ const x=ccData().sessions.find(s=>s.id===id); if(!x) return; x[f]=v; save(); if(["type","date","host"].includes(f)) renderCulture(); }
-function ccAtt(id,mid,v){ const x=ccData().sessions.find(s=>s.id===id); if(!x) return; x.att=x.att||{}; if(x.att[mid]===v) delete x.att[mid]; else x.att[mid]=v; ccSave(); }
+function ccAtt(id,mid,v){ const x=ccData().sessions.find(s=>s.id===id); if(!x) return; x.att=x.att||{}; if(x.att[mid]===v) delete x.att[mid]; else x.att[mid]=v; if(typeof cvFromAtt==='function') cvFromAtt(id,mid); ccSave(); }
 function ccGrade(id,mid,v){ const x=ccData().sessions.find(s=>s.id===id); if(!x) return; x.grades=x.grades||{}; if(v==="") delete x.grades[mid]; else x.grades[mid]=v; save(); }
 function ccAddSession(){ const c=ccData(), m=CC_UI.month, n=Math.max(0,...ccSessions(m).map(x=>x.num||0))+1; c.sessions.push({id:"cc_"+Date.now().toString(36),month:m,num:n,date:"",time:"",type:"",title:"",detail:"",link:"",host:teamName(),notes:"",att:{},grades:{}}); ccSave(); }
 function ccDelSession(id){ if(!confirm("Apagar esta sessão (com presenças e notas)?")) return; const c=ccData(); c.sessions=c.sessions.filter(x=>x.id!==id); ccSave(); }
@@ -5751,9 +5751,10 @@ function renderCulture(){
   const done=ss.filter(s=>Object.keys(s.att||{}).length).length;
   const totP=Object.values(st).reduce((a,x)=>a+x.p+x.mid,0);
   CC_UI.tab=isTeam()?"sessoes":(CC_UI.tab||"sessoes");
-  const ccTabs=isTeam()?"":`<div class="tabs cc-tabs"><button class="${CC_UI.tab==="sessoes"?"on":""}" onclick="CC_UI.tab='sessoes';renderCulture()">📅 Sessões</button><button class="${CC_UI.tab==="vendas"?"on":""}" onclick="CC_UI.tab='vendas';renderCulture()">🛒 Página de vendas</button><button class="${CC_UI.tab==="cupons"?"on":""}" onclick="CC_UI.tab='cupons';renderCulture()">🎟️ Cupons dos alunos</button></div>`;
-  if(CC_UI.tab==="vendas"){ box.innerHTML=ccTabs+vendasTab(); return; }
-  if(CC_UI.tab==="cupons"){ box.innerHTML=ccTabs+`<div class="grid">${cupCard()}</div>`; return; }
+  const ccTabs=isTeam()?"":`<div class="tabs cc-tabs"><button class="${CC_UI.tab==="sessoes"?"on":""}" onclick="CC_UI.tab='sessoes';renderCulture()">📅 Sessões</button><button class="${CC_UI.tab==="convites"?"on":""}" onclick="CC_UI.tab='convites';renderCulture()">🎟️ Convites dos alunos</button><button class="${CC_UI.tab==="mensagem"?"on":""}" onclick="CC_UI.tab='mensagem';renderCulture()">💬 Mensagem de confirmação</button></div>`;
+  if(CC_UI.tab==="vendas"||CC_UI.tab==="cupons") CC_UI.tab="convites";
+  if(CC_UI.tab==="convites"){ box.innerHTML=ccTabs+convitesTab(); return; }
+  if(CC_UI.tab==="mensagem"){ box.innerHTML=ccTabs+mensagemTab(); return; }
   box.innerHTML=ccTabs+`
   <div class="page-head"><div class="muted small">Sessões do mês (${c.perMonth} por mês), presença e notas de cada participante. Sincroniza entre você e ${esc(teamName())}.${monthISO()<c.start?` <span class="chip" style="background:#e7ddf3;color:#4b3a6b">começa em ${esc(monthLabel(c.start).toLowerCase())}</span>`:""} <span class="muted small">Início: <input type="month" value="${c.start}" style="width:auto;padding:2px 6px;display:inline-block" onchange="if(this.value){ccData().start=this.value;CC_UI.month='';ccSave()}"></span></div>
     <div class="toolbar" style="align-items:center"><button class="btn small" ${m<=c.start?"disabled":""} onclick="CC_UI.month=addMonths(CC_UI.month,-1);renderCulture()">‹</button><b style="min-width:150px;text-align:center">${monthLabel(m)}</b><button class="btn small" onclick="CC_UI.month=addMonths(CC_UI.month,1);renderCulture()">›</button></div></div>
@@ -5779,7 +5780,7 @@ function renderCulture(){
           <div class="full"><label>Título da sessão</label><input value="${esc(s.title||"")}" placeholder="Ex.: Friends — S01E01 e E02" onchange="ccSet('${s.id}','title',this.value);renderCulture()"></div>
           <div class="full"><label>O que vai acontecer (episódios, capítulos, atividade)</label><textarea rows="2" onchange="ccSet('${s.id}','detail',this.value)">${esc(s.detail||"")}</textarea></div>
           <div><label>Quem conduz</label><input value="${esc(s.host||"")}" onchange="ccSet('${s.id}','host',this.value)"></div>
-          <div style="grid-column:span 3"><label>Link do Meet / material${isTeam()?"":` · <label class="homework-check" style="display:inline-flex;margin:0;font-weight:600"><input type="checkbox" ${s.venda!==false?"checked":""} onchange="ccSet('${s.id}','venda',this.checked)"><span>à venda na página</span></label>`}</label><div class="toolbar" style="flex-wrap:nowrap;gap:6px"><input value="${esc(s.link||"")}" placeholder="https://meet.google.com/..." onchange="ccSet('${s.id}','link',this.value);renderCulture()">${s.link?`<a class="btn small" href="${esc(s.link)}" target="_blank" rel="noopener">Abrir</a>`:""}</div></div>
+          <div style="grid-column:span 3"><label>Link do Meet / Sympla / material</label><div class="toolbar" style="flex-wrap:nowrap;gap:6px"><input value="${esc(s.link||"")}" placeholder="https://meet.google.com/..." onchange="ccSet('${s.id}','link',this.value);renderCulture()">${s.link?`<a class="btn small" href="${esc(s.link)}" target="_blank" rel="noopener">Abrir</a>`:""}</div></div>
         </div>
         <div class="cc-att">
           <div class="cc-att-h"><b>Presença</b><span class="muted small">toque de novo para desmarcar</span></div>
@@ -5803,6 +5804,122 @@ function renderCulture(){
       ${members.map(mb=>{ const x=st[mb.id]||{p:0,f:0,mid:0}, used=x.p+x.mid; return `<tr><td><b>${esc(mb.name)}</b></td><td>${x.p}</td><td>${x.mid}</td><td>${x.f}</td><td class="small">${mb.ewd?(used>2?`<span class="chip warn">${used-2} sessão(ões) extra(s)</span>`:`<span class="chip">${used}/2 grátis</span>`):""}</td></tr>`; }).join("")||`<tr><td colspan="5" class="muted">—</td></tr>`}
       </tbody></table></div>
       <div class="muted small" style="margin-top:6px">Alunos EWD têm 2 sessões grátis por mês; acima disso aparece como sessão extra.</div>
+    </div>
+  </div>`;
+}
+/* ---------- Culture Club: convites manuais dos alunos EWD (Sympla) ---------- */
+const CV_ST={reservado:["⏳","Reservado"],foi:["✅","Foi"],faltou:["❌","Faltou"],cancelou:["↩️","Cancelou a tempo"],tarde:["⚠️","Cancelou tarde"]};
+const CV_CONTA=["reservado","foi","faltou","tarde"];
+const CV_MSG_PADRAO=`Oi, {nome}! Sua vaga no Culture Club está garantida 🎬
+
+{sessao}
+{data} às {hora}
+
+O convite da Sympla chega no seu e-mail ({email}) com o link do Meet. Se não aparecer, dá uma olhadinha no spam.
+
+Se não puder ir, me avisa até {horas}h antes que o convite volta pra você. Depois disso, ou se faltar, conta como uma das suas {pormes} sessões do mês.
+
+Você ainda tem {restam} convite(s) em {mes}. See you there!`;
+var CV_UI={aluno:"",sid:""};
+function cvList(){ return DB.ccConvites=DB.ccConvites||[]; }
+function cvCfg(){ const c=DB.ccConviteCfg=DB.ccConviteCfg||{}; if(c.porMes==null) c.porMes=2; if(c.horas==null) c.horas=2; if(!c.msg) c.msg=CV_MSG_PADRAO; return c; }
+function cvSess(sid){ return ccData().sessions.find(s=>s.id===sid); }
+function cvInicio(s){ if(!s||!s.date) return null; const h=ccvSessHora(s); if(!h) return null; const d=new Date(s.date+"T"+h+":00"); return isNaN(d)?null:d; }
+function cvUsados(nome,m){ return cvList().filter(c=>c.aluno===nome&&c.month===m&&CV_CONTA.includes(c.status)).length; }
+function cvStu(nome){ return (DB.students||[]).find(s=>groupMembers(s).includes(nome)); }
+function cvEmail(nome){ const s=cvStu(nome); const e=s?memberField(s,nome,"email",""):""; return e||((DB.ccEmails||{})[nome]||""); }
+function cvSetEmail(nome,v){ v=String(v||"").trim(); const s=cvStu(nome); if(s) memberInfo(s,nome).email=v; else { DB.ccEmails=DB.ccEmails||{}; DB.ccEmails[nome]=v; } save(); }
+function cvSessNome(s){ return s?(s.title||("Sessão "+s.num+" do mês")):"Sessão apagada"; }
+function cvMemberId(nome){ const c=ccData(); let m=c.members.find(x=>normName(x.name)===normName(nome)); if(!m){ m={id:"m_"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:nome,ewd:true,phone:"",active:true}; c.members.push(m); } else if(m.active===false) m.active=true; return m.id; }
+function cvSyncAtt(cv){ const s=cvSess(cv.sid); if(!s) return; s.att=s.att||{}; const mid=cvMemberId(cv.aluno); if(cv.status==="foi") s.att[mid]="P"; else if(cv.status==="faltou") s.att[mid]="F"; else delete s.att[mid]; }
+function cvFromAtt(sid,mid){ const mb=ccData().members.find(x=>x.id===mid), s=cvSess(sid); if(!mb||!s) return; const cv=cvList().find(c=>c.sid===sid&&normName(c.aluno)===normName(mb.name)&&["reservado","foi","faltou"].includes(c.status)); if(!cv) return; const a=(s.att||{})[mid]; cv.status=a==="F"?"faltou":(a==="P"||a==="M")?"foi":"reservado"; }
+function cvMsgTexto(cv){
+  const s=cvSess(cv.sid), cfg=cvCfg(), nome=cv.aluno, m=cv.month, restam=Math.max(0,cfg.porMes-cvUsados(nome,m));
+  const rep={nome:nome.split(" ")[0],sessao:cvSessNome(s),data:s&&s.date?dateBR(s.date):"(data a confirmar)",hora:s&&s.time?s.time:"(horário a confirmar)",email:cvEmail(nome),horas:cfg.horas,pormes:cfg.porMes,restam,mes:monthLabel(m).split(" ")[0].toLowerCase()};
+  return cfg.msg.replace(/\{(\w+)\}/g,(x,k)=>rep[k]!==undefined?rep[k]:x).replace(/ \(\)/g,"");
+}
+function cvCopiar(t,ok){ const f=()=>prompt("Copie a mensagem:",t); try{ navigator.clipboard.writeText(t).then(()=>alert(ok||"Mensagem copiada!")).catch(f); }catch(e){ f(); } }
+function cvMsg(id){ const cv=cvList().find(c=>c.id===id); if(cv) cvCopiar(cvMsgTexto(cv)); }
+function cvAdd(){
+  const nome=CV_UI.aluno, s=cvSess(CV_UI.sid), cfg=cvCfg();
+  if(!nome){ alert("Escolha o aluno."); return; } if(!s){ alert("Escolha a sessão."); return; }
+  if(cvList().some(c=>c.aluno===nome&&c.sid===s.id&&["reservado","foi","faltou"].includes(c.status))){ alert(`${nome} já tem convite para esta sessão.`); return; }
+  const used=cvUsados(nome,s.month);
+  if(used>=cfg.porMes&&!confirm(`${nome} já usou ${used}/${cfg.porMes} convites em ${monthLabel(s.month).toLowerCase()}. Registrar mesmo assim (como sessão extra)?`)) return;
+  if(!cvEmail(nome)&&!confirm(`${nome} está sem e-mail cadastrado. Registrar mesmo assim?`)) return;
+  const cv={id:"cv_"+Date.now().toString(36),aluno:nome,sid:s.id,month:s.month,status:"reservado",ts:new Date().toISOString()};
+  cvList().push(cv); CV_UI.sid=""; save(); renderCulture();
+  cvCopiar(cvMsgTexto(cv),"Convite registrado e mensagem copiada! Agora é só mandar o convite da Sympla para "+(cvEmail(nome)||"o e-mail do aluno")+" e colar a mensagem no WhatsApp.");
+}
+function cvSet(id,st){ const cv=cvList().find(c=>c.id===id); if(!cv) return; cv.status=cv.status===st?"reservado":st; cvSyncAtt(cv); save(); renderCulture(); }
+function cvCancel(id){
+  const cv=cvList().find(c=>c.id===id); if(!cv) return; const s=cvSess(cv.sid), ini=cvInicio(s), h=cvCfg().horas;
+  let st;
+  if(ini){ const falta=(ini-Date.now())/36e5;
+    if(falta>=h){ if(!confirm(`${cv.aluno} está cancelando com ${falta>=24?Math.floor(falta/24)+" dia(s)":Math.floor(falta)+"h"} de antecedência. O convite volta para ele. Confirmar?`)) return; st="cancelou"; }
+    else { if(!confirm(`Faltam menos de ${h}h para a sessão. ${cv.aluno} perde 1 convite do mês. Confirmar?`)) return; st="tarde"; } }
+  else st=confirm(`A sessão está sem data ou horário. ${cv.aluno} avisou com pelo menos ${h}h de antecedência?\n\nOK = sim (o convite volta)\nCancelar = não (perde 1 convite do mês)`)?"cancelou":"tarde";
+  cv.status=st; cv.cancelTs=new Date().toISOString(); cvSyncAtt(cv); save(); renderCulture();
+}
+function cvDel(id){ if(!confirm("Apagar este registro de convite? (Use só se foi registrado por engano.)")) return; const cv=cvList().find(c=>c.id===id); if(cv){ cv.status="cancelou"; cvSyncAtt(cv); } DB.ccConvites=cvList().filter(c=>c.id!==id); save(); renderCulture(); }
+function convitesTab(){
+  const m=CC_UI.month, c=ccData(), cfg=cvCfg(), ss=ccSessions(m), list=cvList().filter(x=>x.month===m);
+  const alunos=allMemberNames().filter(x=>x.active).map(x=>x.n);
+  list.filter(x=>!alunos.includes(x.aluno)).forEach(x=>alunos.push(x.aluno));
+  const rows=alunos.map(n=>({n,cvs:list.filter(x=>x.aluno===n).sort((a,b)=>{ const sa=cvSess(a.sid),sb=cvSess(b.sid); return ((sa&&sa.date)||"").localeCompare((sb&&sb.date)||"")||a.ts.localeCompare(b.ts); }),used:cvUsados(n,m)}))
+    .sort((a,b)=>(b.cvs.length>0)-(a.cvs.length>0)||a.n.localeCompare(b.n));
+  const comConvite=rows.filter(r=>r.cvs.length).length, nFoi=list.filter(x=>x.status==="foi").length, nRes=list.filter(x=>x.status==="reservado").length, nPerd=list.filter(x=>x.status==="faltou"||x.status==="tarde").length;
+  const sel=CV_UI.aluno, email=sel?cvEmail(sel):"";
+  return `
+  <div class="page-head"><div class="muted small">Cada aluno EWD tem ${cfg.porMes} convites por mês. Faltou ou cancelou com menos de ${cfg.horas}h de antecedência: perde o convite. Cancelou a tempo: o convite volta.</div>
+    <div class="toolbar" style="align-items:center"><button class="btn small" ${m<=c.start?"disabled":""} onclick="CC_UI.month=addMonths(CC_UI.month,-1);renderCulture()">‹</button><b style="min-width:150px;text-align:center">${monthLabel(m)}</b><button class="btn small" onclick="CC_UI.month=addMonths(CC_UI.month,1);renderCulture()">›</button></div></div>
+  <div class="card" style="border:2px solid var(--or,#e8821e);margin-bottom:14px"><h3>🎟️ Registrar convite</h3>
+    <div class="formgrid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div><label>Aluno</label><select onchange="CV_UI.aluno=this.value;renderCulture()"><option value="">Escolha…</option>${alunos.map(n=>`<option ${sel===n?"selected":""}>${esc(n)}</option>`).join("")}</select></div>
+      <div><label>Sessão</label><select onchange="CV_UI.sid=this.value"><option value="">Escolha…</option>${ss.map(s=>`<option value="${s.id}" ${CV_UI.sid===s.id?"selected":""}>${s.num}. ${esc(cvSessNome(s))}${s.date?" · "+dateBR(s.date).slice(0,5):""}${s.time?" · "+esc(s.time):""}</option>`).join("")}</select></div>
+      <div><label>E-mail do aluno (para o convite da Sympla)</label><input type="email" ${sel?"":"disabled"} value="${esc(email)}" placeholder="${sel?"email@exemplo.com":"escolha o aluno"}" onchange="cvSetEmail(CV_UI.aluno,this.value)"></div>
+    </div>
+    <div class="toolbar" style="justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap">
+      <span class="muted small">${sel?`${esc(sel)} já usou <b>${cvUsados(sel,m)}/${cfg.porMes}</b> em ${esc(monthLabel(m).toLowerCase())}.`:"Ao registrar, a mensagem de confirmação já é copiada para você colar no WhatsApp."}</span>
+      <div class="toolbar" style="gap:6px">${email?`<button class="btn small" onclick='cvCopiar(${JSON.stringify(email)},"E-mail copiado!")'>Copiar e-mail</button>`:""}<button class="btn primary small" onclick="cvAdd()">Registrar convite</button></div>
+    </div>
+  </div>
+  <div class="kpis">
+    <div class="kpic hl"><div class="k">Convites no mês</div><div class="v">${list.filter(x=>x.status!=="cancelou").length}</div><div class="d">${comConvite} aluno(s)</div></div>
+    <div class="kpic"><div class="k">Reservados</div><div class="v">${nRes}</div><div class="d">aguardando a sessão</div></div>
+    <div class="kpic"><div class="k">Foram</div><div class="v">${nFoi}</div><div class="d">comparecimentos</div></div>
+    <div class="kpic"><div class="k">Perdidos</div><div class="v">${nPerd}</div><div class="d">faltas e cancelamentos tardios</div></div>
+  </div>
+  <div class="card"><h3>📋 Convites de ${esc(monthLabel(m).toLowerCase())}</h3>
+    <div class="tablewrap"><table class="table"><thead><tr><th>Aluno</th><th>Usados</th><th>Convites (toque para registrar)</th></tr></thead><tbody>
+    ${rows.map(r=>{ const ch=r.used>cfg.porMes?`<span class="chip warn">${r.used}/${cfg.porMes} · extra</span>`:r.used===cfg.porMes?`<span class="chip" style="background:#fbe4dc;color:#8a3b22">${r.used}/${cfg.porMes} · esgotou</span>`:`<span class="chip">${r.used}/${cfg.porMes}</span>`;
+      return `<tr><td><b>${esc(r.n)}</b>${cvEmail(r.n)?"":`<div class="muted small">sem e-mail</div>`}</td><td>${ch}</td><td>${r.cvs.length?r.cvs.map(cv=>{ const s=cvSess(cv.sid), [ic,lb]=CV_ST[cv.status]||["",""], fim=cv.status==="cancelou"||cv.status==="tarde";
+        return `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 0;border-top:1px dashed #f0e2d6;${cv.status==="cancelou"?"opacity:.55":""}">
+          <span style="flex:1;min-width:150px"><b>${esc(cvSessNome(s))}</b> <span class="muted small">${s&&s.date?dateBR(s.date).slice(0,5):""}${s&&s.time?" · "+esc(s.time):""}</span><br><span class="small">${ic} ${lb}</span></span>
+          ${fim?"":`<button class="cc-b ${cv.status==="foi"?"on P":""}" title="Foi" onclick="cvSet('${cv.id}','foi')">✅<span>Foi</span></button><button class="cc-b ${cv.status==="faltou"?"on F":""}" title="Faltou" onclick="cvSet('${cv.id}','faltou')">❌<span>Faltou</span></button>`}
+          ${cv.status==="reservado"?`<button class="cc-b" title="Cancelar" onclick="cvCancel('${cv.id}')">↩️<span>Cancelar</span></button><button class="cc-b" title="Copiar mensagem" onclick="cvMsg('${cv.id}')">📋</button>`:""}
+          <button class="cs-x" style="opacity:.5" title="Apagar registro" onclick="cvDel('${cv.id}')">×</button></div>`; }).join(""):`<span class="muted small">—</span>`}</td></tr>`; }).join("")||`<tr><td colspan="3" class="muted">Nenhum aluno ativo.</td></tr>`}
+    </tbody></table></div>
+    <div class="muted small" style="margin-top:6px">✅ e ❌ também marcam a presença na sessão (aba Sessões), e o contrário também vale. Quem foi, faltou ou cancelou tarde conta como convite usado.</div>
+  </div>`;
+}
+function cvMsgSet(f,v){ const c=cvCfg(); c[f]=v; save(); }
+function mensagemTab(){
+  const cfg=cvCfg(), ex={id:"ex",aluno:"Maria Silva",sid:(ccSessions(CC_UI.month)[0]||{}).id,month:CC_UI.month,status:"reservado"};
+  return `<div class="grid">
+    <div class="card span6"><h3>💬 Mensagem de confirmação</h3>
+      <div class="muted small" style="margin:-4px 0 10px">É o texto que você manda no WhatsApp quando confirma a inscrição de um aluno. Ele é copiado sozinho quando você registra o convite (e pelo botão 📋).</div>
+      <textarea rows="14" onchange="cvMsgSet('msg',this.value);renderCulture()">${esc(cfg.msg)}</textarea>
+      <div class="muted small" style="margin-top:6px">Preenchidos sozinhos: <code>{nome}</code> <code>{sessao}</code> <code>{data}</code> <code>{hora}</code> <code>{email}</code> <code>{restam}</code> <code>{mes}</code> <code>{pormes}</code> <code>{horas}</code></div>
+      <div class="formgrid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px">
+        <div><label>Convites por mês (aluno EWD)</label><input type="number" min="0" value="${cfg.porMes}" onchange="cvMsgSet('porMes',Number(this.value)||0);renderCulture()"></div>
+        <div><label>Cancelar até quantas horas antes</label><input type="number" min="0" value="${cfg.horas}" onchange="cvMsgSet('horas',Number(this.value)||0);renderCulture()"></div>
+      </div>
+      <div class="toolbar" style="justify-content:flex-end;margin-top:8px"><button class="btn small" onclick="if(confirm('Voltar ao texto padrão?')){cvMsgSet('msg',CV_MSG_PADRAO);renderCulture()}">Voltar ao texto padrão</button></div>
+    </div>
+    <div class="card span6"><h3>👀 Como fica</h3>
+      <div class="muted small" style="margin:-4px 0 10px">Exemplo com uma aluna fictícia e a 1ª sessão do mês.</div>
+      <div style="white-space:pre-wrap;background:#fffaf5;border:1px solid #f0e2d6;border-radius:14px;padding:12px 14px;font-size:14px">${esc(cvMsgTexto(ex))}</div>
     </div>
   </div>`;
 }
