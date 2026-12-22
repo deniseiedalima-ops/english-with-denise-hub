@@ -1918,6 +1918,10 @@ function renderAulas(){
       DB.customLessons.push({level:"Personalizada",code:"P"+n,title:"Placement Class — Aula 1 (Teacher version)",goal:"Conhecer a aluna (quebra-gelo com as fotos da Denise), descobrir o nível em conversa, definir o objetivo e os gostos para personalizar o curso",grammar:"",link:PL,status:"✅ Pronta",skills:["Speaking","Listening"]});
       DB._kts=DB._kts||{}; DB._kts.customLessons=Date.now(); save(); }
     const PLL=DB.customLessons.find(l=>l.link===PL&&l.title==="Placement Class — Aula 1"); if(PLL){ PLL.title="Placement Class — Aula 1 (Teacher version)"; DB._kts=DB._kts||{}; DB._kts.customLessons=Date.now(); save(); } }
+  { DB.customLessons=DB.customLessons||[]; const GL="https://claude.ai/artifact/2TJMjDEAV5vnPAYk5dWfPt";
+    if(!DB.customLessons.some(l=>l.link===GL)){ const n=DB.customLessons.filter(l=>l.level==="Personalizada"&&!l.hidden).length+1;
+      DB.customLessons.push({level:"Personalizada",code:"P"+n,title:"Gerund or Infinitive?",goal:"Usar o gerúndio (-ing) com segurança: verbos que só aceitam -ing, -ing depois de preposição e como sujeito; diferenças com o infinitivo",grammar:"Gerund vs infinitive — 28 verbos + -ing, preposição + -ing, go + -ing, verbos que mudam de sentido (stop, remember, try)",link:GL,status:"✅ Pronta",skills:["Grammar","Speaking","Reading"]});
+      DB._kts=DB._kts||{}; DB._kts.customLessons=Date.now(); save(); } }
   { DB.customLessons=DB.customLessons||[]; const TL="https://claude.ai/artifact/TbqRuA2dHUCMpnx5wVewfr";
     if(!DB.customLessons.some(l=>l.link===TL)){ const n=DB.customLessons.filter(l=>l.level==="TEAP"&&!l.hidden).length+1;
       DB.customLessons.push({level:"TEAP",code:"T"+n,title:"Skimming & Scanning",goal:"Ler textos acadêmicos mais rápido: achar a ideia principal em menos de 1 minuto e localizar detalhes sem ler cada palavra",grammar:"Inglês instrumental — estratégias de leitura",vocab:"skim, scan, main idea, detail, keyword, topic sentence, according to the text, to refer to",link:TL,status:"✅ Pronta",skills:["Reading","Writing"]});
