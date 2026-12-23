@@ -2124,7 +2124,7 @@ function repCfg(){ DB.repContract=DB.repContract||{}; const c=DB.repContract;
 function repInBreak(iso){ return repCfg().vacations.some(r=>r.from&&iso>=r.from&&iso<=(r.to||r.from)); }
 function repMembers(){ const by={};
   DB.students.forEach(s=>groupMembers(s).forEach(n=>{ if(/^a adicionar$/i.test(n)) return; const o=by[n]=by[n]||{n,slots:[],start:""}; o.slots.push(s); const st=memberField(s,n,"startDate",""); if(st&&(!o.start||st<o.start)) o.start=st; }));
-  return Object.values(by).map(o=>({...o,days:[...new Set(o.slots.map(s=>DAYMAP.indexOf(s.day)).filter(d=>d>=0))]})).filter(o=>o.days.length); }
+  return Object.values(by).filter(o=>!o.slots.some(s=>memberField(s,o.n,"billing","mensal")==="hora")).map(o=>({...o,days:[...new Set(o.slots.map(s=>DAYMAP.indexOf(s.day)).filter(d=>d>=0))]})).filter(o=>o.days.length); }
 function repRecMatch(r,n){ return r.student===n||groupMembers({name:r.student}).includes(n)||(Array.isArray(r.attendance)&&r.attendance.some(a=>a.name===n)); }
 /* reposições que ficaram de 2026: saldo negativo do calendário de 2026 + reposições pendentes sem data */
 function repCarry2026(n){ const c=repCfg(); const man=rep26Of(n); if(man.length) return {v:man.length,manual:true,list:true};
@@ -4399,7 +4399,17 @@ function memberInfo(s,name){ s.memberInfo=s.memberInfo||{}; s.memberInfo[name]=s
 function memberField(s,name,f,def){ const mi=(s.memberInfo||{})[name]||{}; const v=mi[f]; return v!==undefined&&v!==""&&v!==null?v:(s[f]!==undefined&&s[f]!==""?s[f]:def); }
 function memberDue(s,name){ return Number(memberField(s,name,"dueDay",10))||10; }
 function memberStart(s,name){ return memberField(s,name,"startDate",""); }
-function memberFee(s,name){ const mi=(s.memberInfo||{})[name]||{}; const v=mi.fee!==undefined&&mi.fee!==""?mi.fee:s.fee; return v===undefined||v===""?null:Number(v); }
+function memberFee(s,name,month){ const mi=(s.memberInfo||{})[name]||{};
+  if(memberField(s,name,"billing","mensal")==="hora"){ const h=memberHourly(s,name,month); return h?h.total:null; }
+  const v=mi.fee!==undefined&&mi.fee!==""?mi.fee:s.fee; return v===undefined||v===""?null:Number(v); }
+/* aluno que paga por hora/aula: valor do mês = valor da hora-aula × aulas dadas no mês (ou a previsão, se o mês ainda não tem aulas registradas) */
+function memberHourly(s,name,month){
+  if(memberField(s,name,"billing","mensal")!=="hora") return null;
+  const rate=Number(memberField(s,name,"hourRate",""))||0; if(!rate) return null;
+  const est=Number(memberField(s,name,"hoursMonth",""))||0; const m=month||monthISO();
+  const given=(DB.records||[]).filter(r=>(r.date||"").startsWith(m)&&!r.canceled&&(r.student===name||groupMembers({name:r.student}).includes(name))&&(Array.isArray(r.attendance)&&r.attendance.length?r.attendance.some(a=>a.name===name&&/Presente|Feita/.test(a.status)):/Presente|Feita/.test(r.status||""))).length;
+  const real=given>0||m<monthISO(); const n=real?given:est;
+  return {rate,n,real,est,total:+(rate*n).toFixed(2)}; }
 function participationScore(r){ return ({Excelente:1,Boa:1,"Média":0,Baixa:0})[r.participation]; }
 
 /* ---------- Ficha do aluno ---------- */
@@ -4549,17 +4559,20 @@ function fichaFinanceiro(s){
   const months=[-4,-3,-2,-1,0,1].map(k=>addMonths(cur,k));
   return `<div class="card"><h3>Mensalidades</h3><div class="muted small" style="margin-bottom:10px">Clique no mês para marcar como pago.</div>
     <div class="tablewrap"><table class="table"><thead><tr><th>Aluno</th><th>Valor</th><th>Vence</th>${months.map(m=>`<th>${monthLabel(m).split(" de ")[0].slice(0,3)}/${m.slice(2,4)}</th>`).join("")}</tr></thead><tbody>
-    ${members.map(n=>{const fee=memberFee(s,n);return `<tr><td><b>${esc(n)}</b></td><td class="money">${fee===null?`<a href="#" onclick="setFichaTab('cadastro');return false">definir</a>`:fmtBRL(fee)}</td><td>dia ${memberDue(s,n)}</td>${months.map(m=>{const st=payStatus(s,n,m);return `<td><button class="chip ${st.cls}" style="border:0;cursor:pointer" onclick='togglePaid(${JSON.stringify(m)},${JSON.stringify(n)},${JSON.stringify(studentKey(s))})'>${st.label}</button></td>`}).join("")}</tr>`}).join("")}
+    ${members.map(n=>{const fee=memberFee(s,n);return `<tr><td><b>${esc(n)}</b></td><td class="money">${fee===null?`<a href="#" onclick="setFichaTab('cadastro');return false">definir</a>`:fmtBRL(fee)}${memberHourly(s,n)?`<div class="muted small">⏱️ ${fmtBRL(memberHourly(s,n).rate)}/aula × ${memberHourly(s,n).n}</div>`:""}</td><td>dia ${memberDue(s,n)}</td>${months.map(m=>{const st=payStatus(s,n,m);return `<td><button class="chip ${st.cls}" style="border:0;cursor:pointer" onclick='togglePaid(${JSON.stringify(m)},${JSON.stringify(n)},${JSON.stringify(studentKey(s))})'>${st.label}</button></td>`}).join("")}</tr>`}).join("")}
     </tbody></table></div></div>`;
 }
 const PAY_METHODS=["Pix","ASAAS","Cartão","Boleto","Transferência","Outro"];
 function fichaCadastro(s){
   const members=groupMembers(s), days=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"], grp=members.length>1;
-  const finFields=(get,cls,n,ph)=>`
-          <div><label>Valor mensal</label><input class="${cls}" ${n?`data-n="${esc(n)}"`:""} data-f="fee" id="${n?"":"fcFee"}" type="number" min="0" step="0.01" value="${esc(get("fee")??"")}" placeholder="${ph.fee||"300"}"></div>
+  const finFields=(get,cls,n,ph)=>{ const A=n?`data-n="${esc(n)}"`:"", hr=(get("billing")||"mensal")==="hora", uid=n?"m"+Math.abs([...n].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)):"solo"; return `
+          <div class="full"><label>Tipo de cobrança</label><select class="${cls}" ${A} data-f="billing" id="${n?"":"fcBilling"}" onchange="document.querySelectorAll('.bill-${uid}-h').forEach(e=>e.style.display=this.value==='hora'?'':'none');document.querySelectorAll('.bill-${uid}-m').forEach(e=>e.style.display=this.value==='hora'?'none':'')"><option value="mensal" ${hr?"":"selected"}>💳 Mensalidade fixa (4 aulas por mês)</option><option value="hora" ${hr?"selected":""}>⏱️ Por hora/aula (paga as aulas feitas no mês)</option></select></div>
+          <div class="bill-${uid}-h" style="${hr?"":"display:none"}"><label>Valor da hora/aula (R$)</label><input class="${cls}" ${A} data-f="hourRate" id="${n?"":"fcRate"}" type="number" min="0" step="0.01" value="${esc(get("hourRate")??"")}" placeholder="75"></div>
+          <div class="bill-${uid}-h" style="${hr?"":"display:none"}"><label>Aulas previstas por mês</label><input class="${cls}" ${A} data-f="hoursMonth" id="${n?"":"fcHours"}" type="number" min="0" step="1" value="${esc(get("hoursMonth")??"")}" placeholder="12"><div class="muted small" style="margin-top:3px">Usado só como previsão; o valor do mês segue as aulas registradas como presentes.</div></div>
+          <div class="bill-${uid}-m" style="${hr?"display:none":""}"><label>Valor mensal</label><input class="${cls}" ${n?`data-n="${esc(n)}"`:""} data-f="fee" id="${n?"":"fcFee"}" type="number" min="0" step="0.01" value="${esc(get("fee")??"")}" placeholder="${ph.fee||"300"}"></div>
           <div><label>Dia do vencimento</label><input class="${cls}" ${n?`data-n="${esc(n)}"`:""} data-f="dueDay" id="${n?"":"fcDue"}" type="number" min="1" max="31" value="${esc(get("dueDay")||(n?"":10))}" placeholder="${ph.due||"10"}"></div>
           <div><label>Forma de pagamento</label><select class="${cls}" ${n?`data-n="${esc(n)}"`:""} data-f="payMethod" id="${n?"":"fcPay"}">${PAY_METHODS.map(x=>`<option ${(get("payMethod")||"Pix")===x?"selected":""}>${x}</option>`).join("")}</select></div>
-          <div><label>Aluno desde</label><input class="${cls}" ${n?`data-n="${esc(n)}"`:""} data-f="startDate" id="${n?"":"fcStart"}" type="date" value="${esc(get("startDate")||"")}"></div>`;
+          <div><label>Aluno desde</label><input class="${cls}" ${n?`data-n="${esc(n)}"`:""} data-f="startDate" id="${n?"":"fcStart"}" type="date" value="${esc(get("startDate")||"")}"></div>`; };
   return `<div class="card"><h3>${grp?"Dados da turma":"Dados do aluno"}</h3>
     <div class="formgrid">
       <div><label>Dia</label><select id="fcDay">${days.map(d=>`<option ${s.day===d?"selected":""}>${d}</option>`).join("")}</select></div>
@@ -4589,9 +4602,10 @@ function saveFichaCadastro(){
   const oldKey=studentKey(s), grp=groupMembers(s).length>1, val=id=>document.getElementById(id)?.value;
   s.day=val("fcDay"); s.time=(val("fcTime")||"").trim(); s.level=val("fcLevel"); s.meet=meet; s.notes=(val("fcNotes")||"").trim();
   s.startDate=val("fcStart")||"";
-  if(!grp){ const f=val("fcFee"); s.fee=f===""||f===undefined?"":Number(f); s.dueDay=Number(val("fcDue"))||10; s.payMethod=val("fcPay"); }
+  if(!grp){ const f=val("fcFee"); s.fee=f===""||f===undefined?"":Number(f); s.dueDay=Number(val("fcDue"))||10; s.payMethod=val("fcPay");
+    s.billing=val("fcBilling")||"mensal"; const hr=val("fcRate"), hm=val("fcHours"); s.hourRate=hr===""||hr===undefined?"":Number(hr); s.hoursMonth=hm===""||hm===undefined?"":Number(hm); }
   document.querySelectorAll(".fcM").forEach(el=>{ const mi=memberInfo(s,el.dataset.n); const v=String(el.value||"").trim(); const f=el.dataset.f;
-    mi[f]=(f==="fee"||f==="dueDay")?(v===""?"":Number(v)):v; });
+    mi[f]=(["fee","dueDay","hourRate","hoursMonth"].includes(f))?(v===""?"":Number(v)):v; });
   FICHA.key=studentKey(s);
   save(); Cloud.enqueue("upsertStudent",{student:s,key:studentKey(s),oldKey}); renderFicha(); alert("Cadastro salvo.");
 }
@@ -4633,10 +4647,13 @@ function finRows(m){
   DB.students.forEach(s=>groupMembers(s).filter(n=>!/^a adicionar$/i.test(n)).forEach(n=>{
     const c=canc.find(x=>x.name===n);
     if(c&&m>c.month) return;                                   // depois do cancelamento não cobra mais
-    const gross=memberFee(s,n); let st=payStatus(s,n,m); if(gross===null&&!st.paid) st={cls:"",label:"Sem valor",paid:false,nofee:true};
+    const hourly=memberHourly(s,n,m);
+    if(!hourly&&DB.students.some(x=>x!==s&&groupMembers(x).includes(n)&&memberHourly(x,n,m))) return;   // aluno por hora com mais de um horário: uma linha só
+    if(hourly&&seen.has(n)) return;
+    const gross=memberFee(s,n,m); let st=payStatus(s,n,m); if(gross===null&&!st.paid) st={cls:"",label:"Sem valor",paid:false,nofee:true};
     let fee=gross, disc=0; if(cfg.on&&gross!==null&&bdayDiscFor(s,n,m)){ disc=bdayDiscValue(gross); fee=+(gross-disc).toFixed(2); }
     const cc=c&&c.month===m&&!c.before?c:null; if(cc){ fee=Number(cc.fine)||0; disc=0; if(!fee&&!st.paid) st={cls:"",label:"Sem multa",paid:false,na:true}; }
-    seen.add(n); rows.push({s,n,fee,gross,disc,st,cancel:cc}); }));
+    seen.add(n); rows.push({s,n,fee,gross,disc,st,cancel:cc,hourly}); }));
   // alunos já inativados: aparecem só no mês do cancelamento, com a multa
   canc.filter(c=>c.month===m&&!seen.has(c.name)).forEach(c=>{ const s=(DB.inactiveStudents||[]).find(x=>groupMembers(x).includes(c.name))||{name:c.name,memberInfo:{},fee:c.fee};
     let st=payStatus(s,c.name,m); const fee=c.before?(Number(c.fee)||0):(Number(c.fine)||0); if(!fee&&!st.paid) st={cls:"",label:"Sem multa",paid:false,na:true};
@@ -5054,7 +5071,7 @@ function renderFinance(){
   <div class="grid">
     <div class="card span8"><h3>Mensalidades de ${monthLabel(m).split(" de ")[0].toLowerCase()}</h3>
       <div class="tablewrap"><table class="table"><thead><tr><th>Aluno</th><th>Turma</th><th>Vence</th><th>Valor</th><th>Status</th><th></th></tr></thead><tbody>
-      ${rows.sort((a,b)=>(a.st.paid-b.st.paid)||a.n.localeCompare(b.n)).map(r=>`<tr><td><b>${esc(r.n)}</b>${r.cancel?`<div><span class="chip" style="background:#fbe4dc;color:#a4442a">✖ cancelou ${dateBR(r.cancel.date).slice(0,5)}${r.cancel.fine?" · multa 50%":""}</span></div>`:""}</td><td><a href="#" onclick='openFicha(${JSON.stringify(studentKey(r.s))},"financeiro");return false'>${esc(r.s.name===r.n?"Individual":r.s.name)}</a></td><td>dia ${memberDue(r.s,r.n)}</td><td class="money">${r.fee===null?"—":r.disc?`<s class="muted small">${fmtBRL(r.gross)}</s> ${fmtBRL(r.fee)}<div class="small" style="color:#2F7A4F">🎂 −${fmtBRL(r.disc)} aniversário</div>`:fmtBRL(r.fee)}</td><td><span class="chip ${r.st.cls}">${r.st.label}</span></td>
+      ${rows.sort((a,b)=>(a.st.paid-b.st.paid)||a.n.localeCompare(b.n)).map(r=>`<tr><td><b>${esc(r.n)}</b>${r.cancel?`<div><span class="chip" style="background:#fbe4dc;color:#a4442a">✖ cancelou ${dateBR(r.cancel.date).slice(0,5)}${r.cancel.fine?" · multa 50%":""}</span></div>`:""}</td><td><a href="#" onclick='openFicha(${JSON.stringify(studentKey(r.s))},"financeiro");return false'>${esc(r.s.name===r.n?"Individual":r.s.name)}</a></td><td>dia ${memberDue(r.s,r.n)}</td><td class="money">${r.hourly?`<div class="small muted" style="font-weight:600">⏱️ ${fmtBRL(r.hourly.rate)}/aula × ${r.hourly.n}${r.hourly.real?"":" (previsão)"}</div>`:""}${r.fee===null?"—":r.disc?`<s class="muted small">${fmtBRL(r.gross)}</s> ${fmtBRL(r.fee)}<div class="small" style="color:#2F7A4F">🎂 −${fmtBRL(r.disc)} aniversário</div>`:fmtBRL(r.fee)}</td><td><span class="chip ${r.st.cls}">${r.st.label}</span></td>
         <td>${r.st.na?"":r.st.nofee?`<button class="btn small" onclick='openFicha(${JSON.stringify(studentKey(r.s))},"cadastro")'>Definir valor</button>`:`<button class="btn small ${r.st.paid?"":"primary"}" onclick='togglePaid(${JSON.stringify(m)},${JSON.stringify(r.n)},${JSON.stringify(studentKey(r.s))})'>${r.st.paid?"Desfazer":"Marcar pago"}</button>`}${r.s.memberInfo?.[r.n]?.phone&&!r.st.paid?` <a class="btn small" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/55${String(r.s.memberInfo[r.n].phone).replace(/\D/g,"").replace(/^55/,"")}?text=${encodeURIComponent(`Oi ${r.n.split(" ")[0]}! Passando para lembrar da mensalidade de ${monthLabel(m)} 💛`)}">💬</a>`:""}</td></tr>`).join("")||`<tr><td colspan="6" class="muted">Nenhum aluno ativo.</td></tr>`}
       </tbody></table></div></div>
     <div class="card span4"><h3>Outras entradas e saídas</h3>
