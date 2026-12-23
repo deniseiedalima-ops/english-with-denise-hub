@@ -2057,17 +2057,155 @@ function saldoHTML(){
       <td><b style="color:${r.bal<0?"#b5472b":r.bal>0?"#4d7a57":"inherit"}">${r.bal>0?"+":""}${r.bal}</b><div class="muted small">${r.bal<0?`dar ${-r.bal} reposição(ões)`:r.bal>0?"aula(s) a mais":"certinho"}</div></td></tr>`).join("")}
     </tbody></table></div></div>`;
 }
+/* ---------- 📋 Controle de reposições por contrato (2027: 1º semestre até 04/07 → renovação → 2º semestre) ---------- */
+var REP_UI={tab:"contrato",sem:"s1",q:"",only:false};
+function repCfg(){ DB.repContract=DB.repContract||{}; const c=DB.repContract;
+  c.s1=Object.assign({from:"2027-01-01",to:"2027-07-04",months:["2027-01","2027-02","2027-03","2027-04","2027-05","2027-06"]},c.s1||{});
+  c.s2=Object.assign({from:"2027-07-05",to:"2027-12-31",months:["2027-07","2027-08","2027-09","2027-10","2027-11","2027-12"]},c.s2||{});
+  if(!c.perMonth) c.perMonth=4;
+  if(!Array.isArray(c.holidays)) c.holidays=[...(BR_HOLIDAYS[2027]||[])];
+  if(!Array.isArray(c.vacations)) c.vacations=[{from:"2027-01-02",to:"2027-01-10",label:"Férias"}];
+  c.renewed=c.renewed||{}; c.carry=c.carry||{}; c.adjust=c.adjust||{};
+  return c; }
+function repInBreak(iso){ return repCfg().vacations.some(r=>r.from&&iso>=r.from&&iso<=(r.to||r.from)); }
+function repMembers(){ const by={};
+  DB.students.forEach(s=>groupMembers(s).forEach(n=>{ if(/^a adicionar$/i.test(n)) return; const o=by[n]=by[n]||{n,slots:[],start:""}; o.slots.push(s); const st=memberField(s,n,"startDate",""); if(st&&(!o.start||st<o.start)) o.start=st; }));
+  return Object.values(by).map(o=>({...o,days:[...new Set(o.slots.map(s=>DAYMAP.indexOf(s.day)).filter(d=>d>=0))]})).filter(o=>o.days.length); }
+function repRecMatch(r,n){ return r.student===n||groupMembers({name:r.student}).includes(n)||(Array.isArray(r.attendance)&&r.attendance.some(a=>a.name===n)); }
+/* reposições que ficaram de 2026: saldo negativo do calendário de 2026 + reposições pendentes sem data */
+function repCarry2026(n){ const c=repCfg(); if(c.carry[n]!==undefined&&c.carry[n]!=="") return {v:Number(c.carry[n])||0,manual:true};
+  if(!window.__repSaldo26){ const sc=saldoCfg(), bak={from:sc.from,end:sc.end}; sc.from="2026-01-01"; sc.end="2026-12-31"; try{ window.__repSaldo26=Object.fromEntries(saldoRows().map(r=>[r.n,r.bal])); }finally{ sc.from=bak.from; sc.end=bak.end; } }
+  const bal=window.__repSaldo26[n]||0;
+  const pend=(DB.records||[]).filter(r=>repRecMatch(r,n)&&r.status==="🔄 Rep. Pendente"&&(r.date||"")<"2027-01-01"&&(!r.makeupDate||r.makeupDate<"2027-01-01")&&!r.makeupDate).length;
+  return {v:Math.max(0,-bal)+pend,manual:false}; }
+function repCalc(m,semKey){
+  const c=repCfg(), S=c[semKey], hol=new Set(c.holidays), per=c.perMonth*m.days.length;
+  const from=[S.from,m.start||""].filter(Boolean).sort().pop();
+  const months={}; const fifth=[]; let given=0;
+  for(let d=new Date(from+"T12:00:00"), end=new Date(S.to+"T12:00:00"); d<=end; d.setDate(d.getDate()+1)){
+    if(!m.days.includes(d.getDay())) continue; const iso=localISO(d), ym=iso.slice(0,7); const M=months[ym]=months[ym]||{ym,n:0,h:0,v:0,dates:[]};
+    if(repInBreak(iso)){ M.v++; continue; } if(hol.has(iso)){ M.h++; continue; }
+    const slot=Number(iso.slice(8))>28||!S.months.includes(ym);
+    if(slot){ fifth.push(iso); M.x=(M.x||0)+1; } else { M.n++; M.dates.push(iso); } }
+  const firstYm=from.slice(0,7), mid=Number(from.slice(8))>1&&from>S.from;
+  const expOf=ym=>(!S.months.includes(ym)||ym<firstYm)?0:(ym===firstYm&&mid?Math.min(per,(months[ym]||{n:0}).n):per);
+  let paid=0, calDef=0; S.months.forEach(ym=>{ const e=expOf(ym); paid+=e; calDef+=Math.max(0,e-(months[ym]||{n:0}).n); });
+  given=Object.values(months).reduce((a,M)=>a+M.n,0);
+  const extra=0;
+  const recs=(DB.records||[]).filter(r=>repRecMatch(r,m.n)&&r.status&&r.status.includes("Rep.")&&(r.date||"")>=S.from&&(r.date||"")<=S.to);
+  const canceled=recs.filter(r=>r.canceled).length;
+  const inPeriod=(DB.records||[]).filter(r=>repRecMatch(r,m.n)&&r.status&&r.status.includes("Rep.")&&r.makeupDate&&r.makeupDate>=S.from&&r.makeupDate<=S.to);
+  const done=inPeriod.filter(r=>/Feita/.test(r.status)).length, lost=inPeriod.filter(r=>/c\/ Falta/.test(r.status)).length, sched=inPeriod.filter(r=>r.status==="🔄 Rep. Pendente").length;
+  let carry=0, carryManual=false;
+  if(semKey==="s1"){ const k=repCarry2026(m.n); carry=k.v; carryManual=k.manual; }
+  else { const prev=repCalc(m,"s1"); carry=Math.max(0,prev.falta); }
+  const adj=Number(c.adjust[semKey+"|"+m.n]||0);
+  const owed=Math.max(0,carry+calDef+canceled+adj-(semKey==="s1"?0:0));
+  const filled=done+sched+lost;
+  const used=new Set(inPeriod.map(r=>r.makeupDate));
+  const today=todayISO();
+  const free5=fifth.filter(d=>!used.has(d)&&d>=today);
+  return {from,months:S.months.map(ym=>({ym,...(months[ym]||{n:0,h:0,v:0}),exp:expOf(ym)})),given,paid,calDef,extra,canceled,carry,carryManual,adj,owed,done,sched,lost,filled,falta:Math.max(0,owed-filled),fifth,free5,inPeriod};
+}
+function repSetCarry(n,v){ const c=repCfg(); if(v===""||v===null) delete c.carry[n]; else c.carry[n]=Number(v)||0; save(); renderMakeups(); }
+function repSetAdj(k,v){ const c=repCfg(); if(!Number(v)) delete c.adjust[k]; else c.adjust[k]=Number(v); save(); renderMakeups(); }
+function repCfgSet(k,v){ const c=repCfg();
+  if(k==="holidays") c.holidays=String(v).split(/[\s,;]+/).map(x=>{ const m=x.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m?`${m[3]}-${m[2]}-${m[1]}`:x; }).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).sort();
+  else if(k==="perMonth") c.perMonth=Math.max(1,Number(v)||4);
+  else { const [s,f]=k.split("."); c[s][f]=v; }
+  save(); renderMakeups(); }
+function repVac(i,k,v){ const c=repCfg(); if(k==="add") c.vacations.push({from:"",to:"",label:""}); else if(k==="del") c.vacations.splice(i,1); else c.vacations[i][k]=v; save(); renderMakeups(); }
+function repRenew(names,undo){ const c=repCfg(); const today=todayISO();
+  if(!undo&&today<c.s1.to&&!confirm(`O 1º semestre vai até ${dateBR(c.s1.to)}. Marcar como renovado(s) mesmo assim?`)) return;
+  names.forEach(n=>{ if(undo) delete c.renewed[n]; else c.renewed[n]=today; });
+  save(); renderMakeups(); toast?.(undo?"Renovação desfeita":`${names.length} aluno(s) renovado(s) até ${dateBR(c.s2.to)} — reposições do 1º semestre passam para o 2º`); }
+function repRenewAll(){ const rows=repMembers().filter(m=>!repCfg().renewed[m.n]).map(m=>m.n); if(!rows.length){ alert("Todos já estão renovados."); return; }
+  if(!confirm(`Renovar ${rows.length} aluno(s) para o 2º semestre (${dateBR(repCfg().s2.from)} a ${dateBR(repCfg().s2.to)})?\n\nQuem não vai renovar: desmarque depois, aluno por aluno.`)) return; repRenew(rows); }
+function repSchedule(n,date){ const m=repMembers().find(x=>x.n===n); if(!m) return; const s=m.slots.find(s=>DAYMAP.indexOf(s.day)===new Date(date+"T12:00").getDay())||m.slots[0];
+  const t=(String(s.time||"").match(/\d{1,2}:\d{2}/)||[""])[0];
+  const lesson=prompt(`Reposição de ${n} em ${dateBR(date)}${t?" às "+t:""}.\nQual aula/assunto? (pode deixar em branco e preencher depois)`,"Reposição"); if(lesson===null) return;
+  const rec={id:Date.now(),date,student:s.name,schedule:studentKey(s),status:"🔄 Rep. Pendente",warmup:"",lesson:lesson||"Reposição",progress:100,stoppedAt:"",homeworkDone:"❌ Não",note:"Reposição do contrato (semana extra do mês)",manualMakeup:true,makeupDate:date,makeupTime:t};
+  if(groupMembers(s).length>1) rec.attendance=groupMembers(s).map(x=>({name:x,status:"🔄 Rep. Pendente"}));
+  DB.records.unshift(rec); save(); renderAll(); Cloud.enqueue("upsertRecord",{record:rec}); toast?.("Reposição agendada · "+dateBR(date)); }
+function repContractHTML(){
+  const c=repCfg(), sem=REP_UI.sem, S=c[sem], today=todayISO();
+  const mBR=ym=>{const [y,m]=ym.split("-");return MONTHS_PT[Number(m)-1].slice(0,3);};
+  const fmt=d=>dateBR(d).slice(0,5);
+  const all=repMembers();
+  let rows=all.filter(m=>sem==="s1"||c.renewed[m.n]).map(m=>({m,r:repCalc(m,sem)}));
+  const q=normName(REP_UI.q||""); if(q) rows=rows.filter(x=>normName(x.m.n).includes(q));
+  if(REP_UI.only) rows=rows.filter(x=>x.r.falta>0);
+  rows.sort((a,b)=>b.r.falta-a.r.falta||a.m.n.localeCompare(b.m.n));
+  const pend=rows.filter(x=>x.r.falta>0), totFalta=pend.reduce((a,x)=>a+x.r.falta,0), totSched=rows.reduce((a,x)=>a+x.r.sched,0), totDone=rows.reduce((a,x)=>a+x.r.done,0);
+  const renCount=Object.keys(c.renewed).length, canRenew=today>=c.s1.to;
+  return `
+  <div class="card" style="margin-bottom:14px;background:linear-gradient(135deg,#FFF6EC,#F4EFFB)">
+    <div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center">
+      <div><h3 style="margin:0">📋 Reposições do contrato — ${sem==="s1"?"1º semestre":"2º semestre"} ${S.from.slice(0,4)}</h3>
+        <div class="muted small" style="margin-top:4px">${dateBR(S.from)} a ${dateBR(S.to)} · ${c.perMonth} aulas pagas por mês (${S.months.length*c.perMonth} no semestre por horário semanal). As reposições entram nas <b>semanas extras dos meses de 5 semanas</b>.</div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn small ${sem==="s1"?"primary":""}" onclick="REP_UI.sem='s1';renderMakeups()">1º semestre · jan → 04/07</button>
+        <button class="btn small ${sem==="s2"?"primary":""}" onclick="REP_UI.sem='s2';renderMakeups()">2º semestre · 05/07 → dez <span class="muted">(${renCount})</span></button>
+      </div></div>
+    <div class="kpis" style="margin:12px 0 0;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      <div class="kpic hl"><div class="k">Falta preencher</div><div class="v">${pend.length}</div><div class="d">aluno(s) · ${totFalta} reposição(ões) sem data</div></div>
+      <div class="kpic"><div class="k">Agendadas</div><div class="v">${totSched}</div><div class="d">com data marcada</div></div>
+      <div class="kpic"><div class="k">Feitas</div><div class="v">${totDone}</div><div class="d">no semestre</div></div>
+      <div class="kpic"><div class="k">${sem==="s1"?"Renovação (04/07)":"Renovados"}</div><div class="v">${renCount}</div><div class="d">${sem==="s1"?(canRenew?"já pode renovar":"libera em "+dateBR(c.s1.to)):"fecham o ano com você"}</div></div>
+    </div>
+    ${sem==="s1"?`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed #EADBCB">
+      <button class="btn ${canRenew?"primary":""}" onclick="repRenewAll()">🔁 Renovaram — abrir 2º semestre</button>
+      <span class="muted small">A partir de ${dateBR(c.s1.to)}: marca que o aluno renovou por mais 6 meses (até ${dateBR(c.s2.to)}). O que faltou repor no 1º semestre passa para o 2º, alinhado aos meses de 5 semanas. Também dá para renovar um por um na tabela.</span></div>`:""}
+  </div>
+  ${pend.length?`<div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 8px">⏳ Quem falta preencher</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px">
+    ${pend.map(({m,r})=>`<div style="border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(m.n)}</b><span class="chip" style="background:#FBE4DC;color:#A4442A">faltam ${r.falta}</span></div>
+      <div class="muted small" style="margin:3px 0 7px">${m.days.map(d=>DAYMAP[d]).join(", ")} · ${[r.carry?`${r.carry} de ${sem==="s1"?"2026":"1º sem."}`:"",r.calDef?`${r.calDef} feriado/férias`:"",r.canceled?`${r.canceled} cancelada(s)`:"",r.adj?`${r.adj>0?"+":""}${r.adj} ajuste`:""].filter(Boolean).join(" · ")}</div>
+      ${r.free5.length?`<div class="small" style="margin-bottom:4px">Semanas extras livres:</div><div style="display:flex;gap:5px;flex-wrap:wrap">${r.free5.slice(0,6).map(d=>`<button class="btn small" title="Agendar reposição neste dia" onclick='repSchedule(${JSON.stringify(m.n)},"${d}")'>📅 ${weekdayBR(d).slice(0,3)} ${fmt(d)}</button>`).join("")}</div>`:`<div class="muted small">Sem semana extra livre no semestre — use <b>+ Adicionar reposição</b> com outra data.</div>`}
+    </div>`).join("")}</div></div>`:`<div class="card" style="margin-bottom:14px"><b>🎉 Ninguém com reposição sem data</b> <span class="muted small">neste semestre.</span></div>`}
+  <div class="card">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><h3 style="margin:0;flex:1">Todos os alunos</h3>
+      <input id="repQ" placeholder="🔎 Buscar aluno" value="${esc(REP_UI.q||"")}" style="max-width:200px" oninput="REP_UI.q=this.value;clearTimeout(window.__rq);window.__rq=setTimeout(()=>{renderMakeups();const i=document.getElementById('repQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)">
+      <label class="small" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" style="width:auto" ${REP_UI.only?"checked":""} onchange="REP_UI.only=this.checked;renderMakeups()"> só quem falta</label></div>
+    <div class="tablewrap"><table class="table"><thead><tr><th>Aluno</th><th>Aulas por mês (dadas/pagas)</th><th title="${sem==="s1"?"Reposições que ficaram de 2026 (saldo do calendário de 2026 + pendentes sem data)":"O que faltou repor no 1º semestre"}">${sem==="s1"?"De 2026":"Do 1º sem."}</th><th title="Aulas que caíram em feriado ou férias e não fecham as ${c.perMonth} do mês">Feriado/férias</th><th>Canceladas</th><th title="Ajuste manual (+/−)">Ajuste</th><th>Devidas</th><th>Agendadas</th><th>Feitas</th><th>Falta</th><th title="Datas das semanas extras (meses de 5 semanas)">Semanas extras</th>${sem==="s1"?"<th>Renovação</th>":""}</tr></thead><tbody>
+    ${rows.map(({m,r})=>`<tr><td><b>${esc(m.n)}</b><div class="muted small">${m.days.map(d=>DAYMAP[d].slice(0,3)).join(", ")}${m.start&&m.start>S.from?" · desde "+dateBR(m.start):""}</div></td>
+      <td class="small"><div style="display:grid;grid-template-columns:repeat(3,max-content);gap:3px">${r.months.map(x=>`<span class="chip" style="white-space:nowrap;${x.n<x.exp?"background:#fbe4dc;color:#a4442a":x.n>x.exp?"background:#edf3ee;color:#4d7a57":""}" title="${x.h?x.h+" feriado(s) ":""}${x.v?x.v+" dia(s) de férias":""}">${mBR(x.ym)} ${x.n}/${x.exp}${x.x?" +"+x.x+"⭐":""}${x.h?" 🎌":""}${x.v?" 🏖️":""}</span>`).join("")}</div></td>
+      <td>${sem==="s1"?`<input type="number" min="0" value="${r.carry}" style="width:62px;padding:4px 6px;${r.carryManual?"border-color:var(--or)":""}" title="${r.carryManual?"Valor ajustado por você — apague para voltar ao cálculo do calendário de 2026":"Calculado pelo calendário de 2026 — mude se precisar"}" onchange='repSetCarry(${JSON.stringify(m.n)},this.value)'>`:r.carry||"—"}</td>
+      <td>${r.calDef||"—"}${r.extra?`<div class="muted small">+${r.extra} a mais</div>`:""}</td><td>${r.canceled||"—"}</td>
+      <td><input type="number" value="${r.adj||""}" placeholder="0" style="width:56px;padding:4px 6px" onchange='repSetAdj(${JSON.stringify(sem+"|"+m.n)},this.value)'></td>
+      <td><b>${r.owed}</b></td><td>${r.sched||"—"}</td><td>${r.done||"—"}${r.lost?`<div class="muted small">${r.lost} c/ falta</div>`:""}</td>
+      <td><b style="color:${r.falta?"#B4472F":"#2F7A4F"}">${r.falta||"✓"}</b></td>
+      <td class="small"><div style="display:flex;flex-wrap:wrap;gap:3px;min-width:110px">${r.fifth.map(d=>{ const u=r.inPeriod.find(x=>x.makeupDate===d); return `<span class="chip" style="${u?"background:#E8F4EA;color:#2F7A4F":d<today?"opacity:.45":""}" title="${u?"Reposição marcada":"Livre"}">${fmt(d)}${u?" ✓":""}</span>`; }).join("")||"—"}</div></td>
+      ${sem==="s1"?`<td>${c.renewed[m.n]?`<span class="chip" style="background:#E8F4EA;color:#2F7A4F">✅ renovou</span> <a href="#" class="small" onclick='repRenew([${JSON.stringify(m.n)}],true);return false'>desfazer</a>`:`<button class="btn small" onclick='repRenew([${JSON.stringify(m.n)}])'>🔁 Renovou</button>`}</td>`:""}</tr>`).join("")||`<tr><td colspan="12" class="muted">${sem==="s2"?"Ninguém renovado ainda. A partir de "+dateBR(c.s1.to)+", use 🔁 Renovaram no 1º semestre.":"Nenhum aluno."}</td></tr>`}
+    </tbody></table></div>
+    <details style="margin-top:14px"><summary class="small" style="cursor:pointer"><b>⚙️ Calendário do contrato</b> — datas, feriados e pausas</summary>
+      <div class="formgrid" style="margin-top:10px">
+        <div><label>1º semestre — início</label><input type="date" value="${c.s1.from}" onchange="repCfgSet('s1.from',this.value)"></div>
+        <div><label>1º semestre — fim (renovação)</label><input type="date" value="${c.s1.to}" onchange="repCfgSet('s1.to',this.value)"></div>
+        <div><label>2º semestre — início</label><input type="date" value="${c.s2.from}" onchange="repCfgSet('s2.from',this.value)"></div>
+        <div><label>2º semestre — fim</label><input type="date" value="${c.s2.to}" onchange="repCfgSet('s2.to',this.value)"></div>
+        <div><label>Aulas pagas por mês</label><input type="number" min="1" value="${c.perMonth}" onchange="repCfgSet('perMonth',this.value)"></div>
+        <div class="full"><label>Feriados sem aula (dd/mm/aaaa)</label><input value="${c.holidays.map(dateBR).join(", ")}" onchange="repCfgSet('holidays',this.value)"></div>
+        <div class="full"><label>🏖️ Pausas sem aula (férias)</label>${c.vacations.map((r,i)=>`<div class="toolbar" style="flex-wrap:nowrap;gap:6px;margin-top:6px"><input placeholder="Nome (ex.: Férias de janeiro)" value="${esc(r.label||"")}" onchange="repVac(${i},'label',this.value)"><span class="small muted">de</span><input type="date" value="${r.from||""}" onchange="repVac(${i},'from',this.value)"><span class="small muted">até</span><input type="date" value="${r.to||""}" onchange="repVac(${i},'to',this.value)"><button class="btn small" onclick="repVac(${i},'del')">✕</button></div>`).join("")}<button class="btn small" style="margin-top:6px" onclick="repVac(0,'add')">+ pausa</button>
+          <div class="muted small" style="margin-top:6px">Semanas em que a Liayna cobre as aulas contam como aula dada — só entram aqui se o aluno escolher repor com você (aí use o ajuste +1).</div></div>
+      </div></details>
+  </div>`;
+}
+
 function renderMakeups(){
+  window.__repSaldo26=null;
   if(!MAKEUP_YEAR) MAKEUP_YEAR=String(saldoYear());
   const allRec=(DB.records||[]).filter(r=>r.status.includes("Rep."));
   const yrs=[...new Set([...allRec.map(r=>(r.makeupDate||r.date||"").slice(0,4)).filter(Boolean),MAKEUP_YEAR])].sort();
   const rec=allRec.filter(r=>!MAKEUP_YEAR||MAKEUP_YEAR==="all"||(r.makeupDate||r.date||"").startsWith(MAKEUP_YEAR));
-  makeups.innerHTML=`<div class="toolbar" style="margin-bottom:14px;justify-content:space-between"><div><h2 style="margin:0">Reposições</h2><div class="muted small">Agende reposições manualmente e registre qual aula será trabalhada.</div></div><button class="btn primary" onclick="openAddMakeup()">+ Adicionar reposição</button></div>
-  ${saldoHTML()}
-  <div class="toolbar" style="gap:8px;margin:6px 0 10px;align-items:center"><h3 style="margin:0">Reposições registradas</h3><span class="muted small">ano:</span>${[...yrs,"all"].map(y=>`<button class="pill ${MAKEUP_YEAR===y?"on":""}" onclick="MAKEUP_YEAR='${y}';renderMakeups()">${y==="all"?"Todos":y} <span class="muted small">${y==="all"?allRec.length:allRec.filter(r=>(r.makeupDate||r.date||"").startsWith(y)).length}</span></button>`).join("")}</div>
+  makeups.innerHTML=`<div class="toolbar" style="margin-bottom:14px;justify-content:space-between"><div><h2 style="margin:0">Reposições</h2><div class="muted small">Quem ainda precisa repor, nas semanas extras do contrato, e o histórico de reposições.</div></div><button class="btn primary" onclick="openAddMakeup()">+ Adicionar reposição</button></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px">${[["contrato","📋 Controle do contrato 2027"],["saldo","📊 Saldo do ano"],["lista","🗂️ Reposições registradas"]].map(([k,l])=>`<button class="btn ${REP_UI.tab===k?"primary":""}" onclick="REP_UI.tab='${k}';renderMakeups()">${l}</button>`).join("")}</div>
+  ${REP_UI.tab==="contrato"?repContractHTML():REP_UI.tab==="saldo"?saldoHTML():""}
+  <div style="${REP_UI.tab==="lista"?"":"display:none"}"><div class="toolbar" style="gap:8px;margin:6px 0 10px;align-items:center"><h3 style="margin:0">Reposições registradas</h3><span class="muted small">ano:</span>${[...yrs,"all"].map(y=>`<button class="pill ${MAKEUP_YEAR===y?"on":""}" onclick="MAKEUP_YEAR='${y}';renderMakeups()">${y==="all"?"Todos":y} <span class="muted small">${y==="all"?allRec.length:allRec.filter(r=>(r.makeupDate||r.date||"").startsWith(y)).length}</span></button>`).join("")}</div>
   <div class="card tablewrap"><table class="table"><thead><tr><th>Data</th><th>Aluno</th><th>Status</th><th>Lição da reposição</th><th>Observação</th><th></th></tr></thead><tbody>
   ${rec.map(r=>`<tr><td>${dateBR(r.makeupDate||r.date)}</td><td>${esc(r.student)}</td><td>${esc(r.status)}</td><td>${esc(r.lesson||"")}</td><td>${esc(r.note||"")}</td><td>${r.status==="🔄 Rep. Pendente"?`<button class="btn small" onclick="completeMakeup(${r.id})">Marcar rep. feita</button>`:""}</td></tr>`).join("")||`<tr><td colspan="6" class="muted">Nenhuma reposição registrada.</td></tr>`}
-  </tbody></table></div>`;
+  </tbody></table></div></div>`;
 }
 
 function completeMakeup(id){
