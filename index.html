@@ -2057,6 +2057,51 @@ function saldoHTML(){
       <td><b style="color:${r.bal<0?"#b5472b":r.bal>0?"#4d7a57":"inherit"}">${r.bal>0?"+":""}${r.bal}</b><div class="muted small">${r.bal<0?`dar ${-r.bal} reposição(ões)`:r.bal>0?"aula(s) a mais":"certinho"}</div></td></tr>`).join("")}
     </tbody></table></div></div>`;
 }
+/* ---------- 🗓️ Reposições pendentes de 2026 (registro manual, datas definidas em 2027) ---------- */
+function rep26List(){ DB.rep2026=Array.isArray(DB.rep2026)?DB.rep2026:[]; return DB.rep2026; }
+function rep26Of(n){ return rep26List().filter(e=>e.name===n); }
+function rep26Add(){ const g=id=>document.getElementById(id); const name=g("r26Name")?.value, qty=Math.max(1,Number(g("r26Qty")?.value)||1);
+  if(!name){ alert("Escolha o aluno."); return; }
+  for(let i=0;i<qty;i++) rep26List().push({id:"r26_"+Date.now().toString(36)+i,name,missed:g("r26Missed")?.value||"",reason:g("r26Reason")?.value||"",note:g("r26Note")?.value.trim()||"",makeupDate:"",makeupTime:"",done:false});
+  save(); renderMakeups(); toast?.(`${qty} reposição(ões) de 2026 registrada(s) para ${name}`); }
+function rep26Set(id,f,v){ const e=rep26List().find(x=>x.id===id); if(!e) return; e[f]=v; save(); renderMakeups(); }
+function rep26Del(id){ if(!confirm("Apagar esta reposição pendente de 2026?")) return; DB.rep2026=rep26List().filter(x=>x.id!==id); save(); renderMakeups(); }
+function rep26Msg(id){ const e=rep26List().find(x=>x.id===id); if(!e) return; const first=e.name.split(" ")[0];
+  const t=e.makeupDate?`Oi, ${first}! 💛 Sua reposição de 2026${e.missed?` (aula de ${dateBR(e.missed).slice(0,5)})`:""} ficou para *${weekdayBR(e.makeupDate)}, ${dateBR(e.makeupDate).slice(0,5)}${e.makeupTime?" às "+hBR(e.makeupTime):""}*. Te espero! ✨`:`Oi, ${first}! 💛 Ficou uma reposição de 2026 para a gente marcar${e.missed?` (aula de ${dateBR(e.missed).slice(0,5)})`:""}. Qual dia fica melhor para você em janeiro? ✨`;
+  navigator.clipboard.writeText(t).then(()=>toast?.("Mensagem copiada")).catch(()=>prompt("Copie:",t)); }
+function rep26HTML(){
+  const L=rep26List(), names=[...new Set(repMembers().map(m=>m.n).concat(L.map(e=>e.name)))].sort((a,b)=>a.localeCompare(b));
+  const noDate=L.filter(e=>!e.makeupDate&&!e.done), sched=L.filter(e=>e.makeupDate&&!e.done), done=L.filter(e=>e.done);
+  const people=[...new Set(noDate.map(e=>e.name))];
+  const REASONS=["Falta do aluno","Cancelada pela professora","Feriado","Férias","Outro"];
+  const row=e=>{ const J=JSON.stringify(e.id); return `<tr style="${e.done?"opacity:.55":""}"><td><b>${esc(e.name)}</b></td>
+    <td><input type="date" value="${esc(e.missed||"")}" style="padding:4px 6px;min-width:128px" onchange='rep26Set(${J},"missed",this.value)'></td>
+    <td><select style="padding:4px 6px" onchange='rep26Set(${J},"reason",this.value)'><option value="">—</option>${REASONS.map(r=>`<option ${e.reason===r?"selected":""}>${r}</option>`).join("")}</select></td>
+    <td><input value="${esc(e.note||"")}" placeholder="Obs." style="padding:4px 6px;min-width:140px" onchange='rep26Set(${J},"note",this.value)'></td>
+    <td><input type="date" value="${esc(e.makeupDate||"")}" style="padding:4px 6px;min-width:128px;${e.makeupDate?"":"border-color:#E9A07A"}" onchange='rep26Set(${J},"makeupDate",this.value)'></td>
+    <td><input type="time" value="${esc(e.makeupTime||"")}" style="padding:4px 6px;width:96px" onchange='rep26Set(${J},"makeupTime",this.value)'></td>
+    <td style="white-space:nowrap"><label class="small" style="display:inline-flex;gap:4px;align-items:center;margin:0 6px 0 0"><input type="checkbox" style="width:auto" ${e.done?"checked":""} onchange='rep26Set(${J},"done",this.checked)'> feita</label><button class="btn small" title="Copiar mensagem para o aluno" onclick='rep26Msg(${J})'>💬</button> <button class="btn small" onclick='rep26Del(${J})'>✕</button></td></tr>`; };
+  return `<div class="card" style="margin-bottom:14px;background:linear-gradient(135deg,#FFF6EC,#F4EFFB)">
+    <h3 style="margin:0">🗓️ Reposições de 2026 que ficaram para 2027</h3>
+    <div class="muted small" style="margin:4px 0 12px">Registre aqui, uma a uma, as reposições de 2026 que ainda não têm data. Quando o aluno escolher o dia, é só preencher a data. Elas entram sozinhas no <b>Controle do contrato 2027</b> (coluna "De 2026").</div>
+    <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:12px">
+      <div class="kpic hl"><div class="k">Sem data</div><div class="v">${noDate.length}</div><div class="d">${people.length} aluno(s)</div></div>
+      <div class="kpic"><div class="k">Com data</div><div class="v">${sched.length}</div><div class="d">agendadas</div></div>
+      <div class="kpic"><div class="k">Feitas</div><div class="v">${done.length}</div><div class="d">de ${L.length} registradas</div></div></div>
+    <div style="display:grid;grid-template-columns:minmax(160px,1.4fr) 80px minmax(130px,1fr) minmax(150px,1fr) minmax(140px,1.4fr) auto;gap:8px;align-items:end;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px">
+      <div><label class="small">Aluno</label><select id="r26Name"><option value="">Escolha…</option>${names.map(n=>`<option>${esc(n)}</option>`).join("")}</select></div>
+      <div><label class="small">Quantas</label><input id="r26Qty" type="number" min="1" value="1"></div>
+      <div><label class="small">Aula perdida (dia)</label><input id="r26Missed" type="date"></div>
+      <div><label class="small">Motivo</label><select id="r26Reason"><option value="">—</option>${REASONS.map(r=>`<option>${r}</option>`).join("")}</select></div>
+      <div><label class="small">Observação</label><input id="r26Note" placeholder="Ex.: prefere de manhã"></div>
+      <button class="btn primary" onclick="rep26Add()">+ Registrar</button></div>
+    ${people.length?`<div class="small" style="margin-top:10px"><b>Ainda sem data:</b> ${people.map(n=>`${esc(n)} <span class="chip" style="background:#FBE4DC;color:#A4442A">${noDate.filter(e=>e.name===n).length}</span>`).join(" ")}</div>`:""}
+  </div>
+  <div class="card"><div class="tablewrap"><table class="table"><thead><tr><th>Aluno</th><th>Aula perdida</th><th>Motivo</th><th>Observação</th><th>Data da reposição</th><th>Horário</th><th></th></tr></thead><tbody>
+    ${[...noDate,...sched.sort((a,b)=>a.makeupDate.localeCompare(b.makeupDate)),...done].map(row).join("")||`<tr><td colspan="7" class="muted">Nenhuma reposição de 2026 registrada ainda.</td></tr>`}
+  </tbody></table></div></div>`;
+}
+
 /* ---------- 📋 Controle de reposições por contrato (2027: 1º semestre até 04/07 → renovação → 2º semestre) ---------- */
 var REP_UI={tab:"contrato",sem:"s1",q:"",only:false};
 function repCfg(){ DB.repContract=DB.repContract||{}; const c=DB.repContract;
@@ -2073,7 +2118,8 @@ function repMembers(){ const by={};
   return Object.values(by).map(o=>({...o,days:[...new Set(o.slots.map(s=>DAYMAP.indexOf(s.day)).filter(d=>d>=0))]})).filter(o=>o.days.length); }
 function repRecMatch(r,n){ return r.student===n||groupMembers({name:r.student}).includes(n)||(Array.isArray(r.attendance)&&r.attendance.some(a=>a.name===n)); }
 /* reposições que ficaram de 2026: saldo negativo do calendário de 2026 + reposições pendentes sem data */
-function repCarry2026(n){ const c=repCfg(); if(c.carry[n]!==undefined&&c.carry[n]!=="") return {v:Number(c.carry[n])||0,manual:true};
+function repCarry2026(n){ const c=repCfg(); const man=rep26Of(n); if(man.length) return {v:man.length,manual:true,list:true};
+  if(c.carry[n]!==undefined&&c.carry[n]!=="") return {v:Number(c.carry[n])||0,manual:true};
   if(!window.__repSaldo26){ const sc=saldoCfg(), bak={from:sc.from,end:sc.end}; sc.from="2026-01-01"; sc.end="2026-12-31"; try{ window.__repSaldo26=Object.fromEntries(saldoRows().map(r=>[r.n,r.bal])); }finally{ sc.from=bak.from; sc.end=bak.end; } }
   const bal=window.__repSaldo26[n]||0;
   const pend=(DB.records||[]).filter(r=>repRecMatch(r,n)&&r.status==="🔄 Rep. Pendente"&&(r.date||"")<"2027-01-01"&&(!r.makeupDate||r.makeupDate<"2027-01-01")&&!r.makeupDate).length;
@@ -2101,11 +2147,12 @@ function repCalc(m,semKey){
   else { const prev=repCalc(m,"s1"); carry=Math.max(0,prev.falta); }
   const adj=Number(c.adjust[semKey+"|"+m.n]||0);
   const owed=Math.max(0,carry+calDef+canceled+adj-(semKey==="s1"?0:0));
-  const filled=done+sched+lost;
+  let m26d=0,m26s=0; if(semKey==="s1"&&carry){ rep26Of(m.n).forEach(e=>{ if(e.done) m26d++; else if(e.makeupDate) m26s++; }); }
+  const filled=done+sched+lost+m26d+m26s;
   const used=new Set(inPeriod.map(r=>r.makeupDate));
   const today=todayISO();
   const free5=fifth.filter(d=>!used.has(d)&&d>=today);
-  return {from,months:S.months.map(ym=>({ym,...(months[ym]||{n:0,h:0,v:0}),exp:expOf(ym)})),given,paid,calDef,extra,canceled,carry,carryManual,adj,owed,done,sched,lost,filled,falta:Math.max(0,owed-filled),fifth,free5,inPeriod};
+  return {from,months:S.months.map(ym=>({ym,...(months[ym]||{n:0,h:0,v:0}),exp:expOf(ym)})),given,paid,calDef,extra,canceled,carry,carryManual,adj,owed,done,sched,lost,filled,falta:Math.max(0,owed-filled),fifth,free5,inPeriod,m26d,m26s};
 }
 function repSetCarry(n,v){ const c=repCfg(); if(v===""||v===null) delete c.carry[n]; else c.carry[n]=Number(v)||0; save(); renderMakeups(); }
 function repSetAdj(k,v){ const c=repCfg(); if(!Number(v)) delete c.adjust[k]; else c.adjust[k]=Number(v); save(); renderMakeups(); }
@@ -2171,10 +2218,10 @@ function repContractHTML(){
     <div class="tablewrap"><table class="table"><thead><tr><th>Aluno</th><th>Aulas por mês (dadas/pagas)</th><th title="${sem==="s1"?"Reposições que ficaram de 2026 (saldo do calendário de 2026 + pendentes sem data)":"O que faltou repor no 1º semestre"}">${sem==="s1"?"De 2026":"Do 1º sem."}</th><th title="Aulas que caíram em feriado ou férias e não fecham as ${c.perMonth} do mês">Feriado/férias</th><th>Canceladas</th><th title="Ajuste manual (+/−)">Ajuste</th><th>Devidas</th><th>Agendadas</th><th>Feitas</th><th>Falta</th><th title="Datas das semanas extras (meses de 5 semanas)">Semanas extras</th>${sem==="s1"?"<th>Renovação</th>":""}</tr></thead><tbody>
     ${rows.map(({m,r})=>`<tr><td><b>${esc(m.n)}</b><div class="muted small">${m.days.map(d=>DAYMAP[d].slice(0,3)).join(", ")}${m.start&&m.start>S.from?" · desde "+dateBR(m.start):""}</div></td>
       <td class="small"><div style="display:grid;grid-template-columns:repeat(3,max-content);gap:3px">${r.months.map(x=>`<span class="chip" style="white-space:nowrap;${x.n<x.exp?"background:#fbe4dc;color:#a4442a":x.n>x.exp?"background:#edf3ee;color:#4d7a57":""}" title="${x.h?x.h+" feriado(s) ":""}${x.v?x.v+" dia(s) de férias":""}">${mBR(x.ym)} ${x.n}/${x.exp}${x.x?" +"+x.x+"⭐":""}${x.h?" 🎌":""}${x.v?" 🏖️":""}</span>`).join("")}</div></td>
-      <td>${sem==="s1"?`<input type="number" min="0" value="${r.carry}" style="width:62px;padding:4px 6px;${r.carryManual?"border-color:var(--or)":""}" title="${r.carryManual?"Valor ajustado por você — apague para voltar ao cálculo do calendário de 2026":"Calculado pelo calendário de 2026 — mude se precisar"}" onchange='repSetCarry(${JSON.stringify(m.n)},this.value)'>`:r.carry||"—"}</td>
+      <td>${sem==="s1"?`${rep26Of(m.n).length?`<a href="#" onclick="REP_UI.tab='p2026';renderMakeups();return false" title="Vem da aba Pendentes de 2026"><b>${r.carry}</b> 🗓️</a>`:`<input type="number" min="0" value="${r.carry}" style="width:62px;padding:4px 6px;${r.carryManual?"border-color:var(--or)":""}" title="${rep26Of(m.n).length?"Vem da aba Pendentes de 2026":r.carryManual?"Valor ajustado por você — apague para voltar ao cálculo do calendário de 2026":"Calculado pelo calendário de 2026 — mude se precisar"}" onchange='repSetCarry(${JSON.stringify(m.n)},this.value)'>`}`:r.carry||"—"}</td>
       <td>${r.calDef||"—"}${r.extra?`<div class="muted small">+${r.extra} a mais</div>`:""}</td><td>${r.canceled||"—"}</td>
       <td><input type="number" value="${r.adj||""}" placeholder="0" style="width:56px;padding:4px 6px" onchange='repSetAdj(${JSON.stringify(sem+"|"+m.n)},this.value)'></td>
-      <td><b>${r.owed}</b></td><td>${r.sched||"—"}</td><td>${r.done||"—"}${r.lost?`<div class="muted small">${r.lost} c/ falta</div>`:""}</td>
+      <td><b>${r.owed}</b></td><td>${(r.sched+(r.m26s||0))||"—"}</td><td>${(r.done+(r.m26d||0))||"—"}${r.lost?`<div class="muted small">${r.lost} c/ falta</div>`:""}</td>
       <td><b style="color:${r.falta?"#B4472F":"#2F7A4F"}">${r.falta||"✓"}</b></td>
       <td class="small"><div style="display:flex;flex-wrap:wrap;gap:3px;min-width:110px">${r.fifth.map(d=>{ const u=r.inPeriod.find(x=>x.makeupDate===d); return `<span class="chip" style="${u?"background:#E8F4EA;color:#2F7A4F":d<today?"opacity:.45":""}" title="${u?"Reposição marcada":"Livre"}">${fmt(d)}${u?" ✓":""}</span>`; }).join("")||"—"}</div></td>
       ${sem==="s1"?`<td>${c.renewed[m.n]?`<span class="chip" style="background:#E8F4EA;color:#2F7A4F">✅ renovou</span> <a href="#" class="small" onclick='repRenew([${JSON.stringify(m.n)}],true);return false'>desfazer</a>`:`<button class="btn small" onclick='repRenew([${JSON.stringify(m.n)}])'>🔁 Renovou</button>`}</td>`:""}</tr>`).join("")||`<tr><td colspan="12" class="muted">${sem==="s2"?"Ninguém renovado ainda. A partir de "+dateBR(c.s1.to)+", use 🔁 Renovaram no 1º semestre.":"Nenhum aluno."}</td></tr>`}
@@ -2200,8 +2247,8 @@ function renderMakeups(){
   const yrs=[...new Set([...allRec.map(r=>(r.makeupDate||r.date||"").slice(0,4)).filter(Boolean),MAKEUP_YEAR])].sort();
   const rec=allRec.filter(r=>!MAKEUP_YEAR||MAKEUP_YEAR==="all"||(r.makeupDate||r.date||"").startsWith(MAKEUP_YEAR));
   makeups.innerHTML=`<div class="toolbar" style="margin-bottom:14px;justify-content:space-between"><div><h2 style="margin:0">Reposições</h2><div class="muted small">Quem ainda precisa repor, nas semanas extras do contrato, e o histórico de reposições.</div></div><button class="btn primary" onclick="openAddMakeup()">+ Adicionar reposição</button></div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px">${[["contrato","📋 Controle do contrato 2027"],["saldo","📊 Saldo do ano"],["lista","🗂️ Reposições registradas"]].map(([k,l])=>`<button class="btn ${REP_UI.tab===k?"primary":""}" onclick="REP_UI.tab='${k}';renderMakeups()">${l}</button>`).join("")}</div>
-  ${REP_UI.tab==="contrato"?repContractHTML():REP_UI.tab==="saldo"?saldoHTML():""}
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px">${[["contrato","📋 Controle do contrato 2027"],["p2026","🗓️ Pendentes de 2026"],["saldo","📊 Saldo do ano"],["lista","🗂️ Reposições registradas"]].map(([k,l])=>`<button class="btn ${REP_UI.tab===k?"primary":""}" onclick="REP_UI.tab='${k}';renderMakeups()">${l}</button>`).join("")}</div>
+  ${REP_UI.tab==="contrato"?repContractHTML():REP_UI.tab==="p2026"?rep26HTML():REP_UI.tab==="saldo"?saldoHTML():""}
   <div style="${REP_UI.tab==="lista"?"":"display:none"}"><div class="toolbar" style="gap:8px;margin:6px 0 10px;align-items:center"><h3 style="margin:0">Reposições registradas</h3><span class="muted small">ano:</span>${[...yrs,"all"].map(y=>`<button class="pill ${MAKEUP_YEAR===y?"on":""}" onclick="MAKEUP_YEAR='${y}';renderMakeups()">${y==="all"?"Todos":y} <span class="muted small">${y==="all"?allRec.length:allRec.filter(r=>(r.makeupDate||r.date||"").startsWith(y)).length}</span></button>`).join("")}</div>
   <div class="card tablewrap"><table class="table"><thead><tr><th>Data</th><th>Aluno</th><th>Status</th><th>Lição da reposição</th><th>Observação</th><th></th></tr></thead><tbody>
   ${rec.map(r=>`<tr><td>${dateBR(r.makeupDate||r.date)}</td><td>${esc(r.student)}</td><td>${esc(r.status)}</td><td>${esc(r.lesson||"")}</td><td>${esc(r.note||"")}</td><td>${r.status==="🔄 Rep. Pendente"?`<button class="btn small" onclick="completeMakeup(${r.id})">Marcar rep. feita</button>`:""}</td></tr>`).join("")||`<tr><td colspan="6" class="muted">Nenhuma reposição registrada.</td></tr>`}
