@@ -2091,8 +2091,9 @@ function rep26HTML(){
       <div class="kpic hl"><div class="k">Sem data</div><div class="v">${noDate.length}</div><div class="d">${people.length} aluno(s)</div></div>
       <div class="kpic"><div class="k">Com data</div><div class="v">${sched.length}</div><div class="d">agendadas</div></div>
       <div class="kpic"><div class="k">Feitas</div><div class="v">${done.length}</div><div class="d">de ${L.length} registradas</div></div></div>
+    <div style="display:flex;gap:6px;margin:0 0 8px;flex-wrap:wrap"><button class="btn ${REP_UI.r26g?"primary":""}" onclick="REP_UI.r26g=true;renderMakeups()">👥 Turma (reposição em grupo)</button><button class="btn ${REP_UI.r26g?"":"primary"}" onclick="REP_UI.r26g=false;renderMakeups()">👤 Aluno individual</button></div>
     <div style="display:grid;grid-template-columns:minmax(160px,1.4fr) 80px minmax(130px,1fr) minmax(150px,1fr) minmax(140px,1.4fr) auto;gap:8px;align-items:end;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px">
-      <div><label class="small">Turma ou aluno</label><select id="r26Name"><option value="">Escolha…</option>${turmas.length?`<optgroup label="👥 Turmas (reposição em grupo)">${turmas.map(t=>`<option value="g:${esc(studentKey(t))}">${esc(groupMembers(t).join(" + "))} · ${esc(t.day)} ${esc(t.time)}</option>`).join("")}</optgroup>`:""}<optgroup label="👤 Alunos (individual)">${names.map(n=>`<option>${esc(n)}</option>`).join("")}</optgroup></select></div>
+      <div><label class="small">${REP_UI.r26g?"Turma (dupla/trio)":"Aluno"}</label><select id="r26Name"><option value="">Escolha…</option>${REP_UI.r26g?turmas.map(t=>`<option value="g:${esc(studentKey(t))}">${esc(groupMembers(t).join(" + "))} · ${esc(t.day)} ${esc(t.time)}</option>`).join(""):names.map(n=>`<option>${esc(n)}</option>`).join("")}</select></div>
       <div><label class="small">Quantas</label><input id="r26Qty" type="number" min="1" value="1"></div>
       <div><label class="small">Aula perdida (dia)</label><input id="r26Missed" type="date"></div>
       <div><label class="small">Motivo</label><select id="r26Reason"><option value="">—</option>${REASONS.map(r=>`<option>${r}</option>`).join("")}</select></div>
@@ -2100,13 +2101,13 @@ function rep26HTML(){
       <button class="btn primary" onclick="rep26Add()">+ Registrar</button></div>
     ${people.length?`<div class="small" style="margin-top:10px"><b>Ainda sem data:</b> ${people.map(n=>`${esc(n)} <span class="chip" style="background:#FBE4DC;color:#A4442A">${noDate.filter(e=>e.name===n).length}</span>`).join(" ")}</div>`:""}
   </div>
-  <div class="card"><div class="tablewrap"><table class="table"><thead><tr><th>Aluno</th><th>Aula perdida</th><th>Motivo</th><th>Observação</th><th>Data da reposição</th><th>Horário</th><th></th></tr></thead><tbody>
+  <div class="card"><div class="tablewrap"><table class="table"><thead><tr><th>Turma / aluno</th><th>Aula perdida</th><th>Motivo</th><th>Observação</th><th>Data da reposição</th><th>Horário</th><th></th></tr></thead><tbody>
     ${[...noDate,...sched.sort((a,b)=>a.makeupDate.localeCompare(b.makeupDate)),...done].map(row).join("")||`<tr><td colspan="7" class="muted">Nenhuma reposição de 2026 registrada ainda.</td></tr>`}
   </tbody></table></div></div>`;
 }
 
 /* ---------- 📋 Controle de reposições por contrato (2027: 1º semestre até 04/07 → renovação → 2º semestre) ---------- */
-var REP_UI={tab:"contrato",sem:"s1",q:"",only:false};
+var REP_UI={tab:"contrato",sem:"s1",q:"",only:false,r26g:true};
 function repCfg(){ DB.repContract=DB.repContract||{}; const c=DB.repContract;
   c.s1=Object.assign({from:"2027-01-01",to:"2027-07-04",months:["2027-01","2027-02","2027-03","2027-04","2027-05","2027-06"]},c.s1||{});
   c.s2=Object.assign({from:"2027-07-05",to:"2027-12-31",months:["2027-07","2027-08","2027-09","2027-10","2027-11","2027-12"]},c.s2||{});
