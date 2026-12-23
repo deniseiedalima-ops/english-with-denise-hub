@@ -1985,12 +1985,16 @@ const SALDO_HOLIDAYS_2026A=["2026-01-01","2026-02-16","2026-02-17","2026-04-03",
 const SALDO_HOLIDAYS_DEFAULT=[...SALDO_HOLIDAYS_2026A,"2026-09-07","2026-10-12","2026-11-02","2026-11-15","2026-11-20","2026-12-25","2027-01-01"];
 function saldoCfg(){ DB.saldoCfg=DB.saldoCfg||{}; const c=DB.saldoCfg; if(!c.end) c.end="2027-01-31"; if(!c.from) c.from="2026-01-01"; if(!c.startOverride) c.startOverride={}; if(!Array.isArray(c.holidays)) c.holidays=[...SALDO_HOLIDAYS_DEFAULT]; if(c.fullFirst===undefined) c.fullFirst=false; if(!c.perMonth) c.perMonth=4; if(!Array.isArray(c.vacations)) c.vacations=[{from:"2027-01-02",to:"2027-01-10"}]; if(!c.yearMig){ c.yearMig=1; if(c.from==="2026-08-01") c.from="2026-01-01"; c.holidays=[...new Set([...c.holidays,...SALDO_HOLIDAYS_2026A])].sort(); }
   if(!c.vacMig){ c.vacMig=1; if(c.end==="2026-12-31") c.end="2027-01-31"; }
-  if(c.plusJan===undefined) c.plusJan=(c.end||"").slice(5)==="01-31"; return c; }
+  if(c.plusJan===undefined) c.plusJan=(c.end||"").slice(5)==="01-31";
+  if(!c.impMig){ c.impMig=1; c.holidays=[...new Set([...c.holidays,...IMPERATRIZ_EXTRA(2026),...IMPERATRIZ_EXTRA(2027)])].sort(); }
+  return c; }
+/* Feriados nacionais + Maranhão (28/07, Adesão do MA) + Imperatriz (16/07, aniversário da cidade) */
+const IMPERATRIZ_EXTRA=y=>[`${y}-07-16`,`${y}-07-28`];
 const BR_HOLIDAYS={
-  2025:["2025-01-01","2025-03-03","2025-03-04","2025-04-18","2025-04-21","2025-05-01","2025-06-19","2025-09-07","2025-10-12","2025-11-02","2025-11-15","2025-11-20","2025-12-25"],
-  2026:["2026-01-01","2026-02-16","2026-02-17","2026-04-03","2026-04-21","2026-05-01","2026-06-04","2026-09-07","2026-10-12","2026-11-02","2026-11-15","2026-11-20","2026-12-25"],
-  2027:["2027-01-01","2027-02-08","2027-02-09","2027-03-26","2027-04-21","2027-05-01","2027-05-27","2027-09-07","2027-10-12","2027-11-02","2027-11-15","2027-11-20","2027-12-25"],
-  2028:["2028-01-01","2028-02-28","2028-02-29","2028-04-14","2028-04-21","2028-05-01","2028-06-15","2028-09-07","2028-10-12","2028-11-02","2028-11-15","2028-11-20","2028-12-25"]
+  2025:["2025-01-01","2025-03-03","2025-03-04","2025-04-18","2025-04-21","2025-05-01","2025-06-19","2025-07-16","2025-07-28","2025-09-07","2025-10-12","2025-11-02","2025-11-15","2025-11-20","2025-12-25"],
+  2026:["2026-01-01","2026-02-16","2026-02-17","2026-04-03","2026-04-21","2026-05-01","2026-06-04","2026-07-16","2026-07-28","2026-09-07","2026-10-12","2026-11-02","2026-11-15","2026-11-20","2026-12-25"],
+  2027:["2027-01-01","2027-02-08","2027-02-09","2027-03-26","2027-04-21","2027-05-01","2027-05-27","2027-07-16","2027-07-28","2027-09-07","2027-10-12","2027-11-02","2027-11-15","2027-11-20","2027-12-25"],
+  2028:["2028-01-01","2028-02-28","2028-02-29","2028-04-14","2028-04-21","2028-05-01","2028-06-15","2028-07-16","2028-07-28","2028-09-07","2028-10-12","2028-11-02","2028-11-15","2028-11-20","2028-12-25"]
 };
 function saldoYear(){ const c=saldoCfg(); return Number((c.from||"2026").slice(0,4)); }
 function saldoSetYear(y){
@@ -2046,7 +2050,7 @@ function saldoHTML(){
       <div><label>Até (último dia de aula)</label><input type="date" value="${c.end}" onchange="saldoSet('end',this.value)"></div>
       <div><label>Aulas pagas por mês (por horário semanal)</label><input type="number" min="1" value="${c.perMonth}" onchange="saldoSet('perMonth',this.value)"></div>
       <div><label style="display:flex;gap:6px;align-items:center;margin-top:22px"><input type="checkbox" style="width:auto" ${c.fullFirst?"checked":""} onchange="saldoSet('fullFirst',this.checked)"> Quem entrou no meio do mês pagou o mês cheio</label></div>
-      <div class="full"><label>Feriados sem aula (dd/mm/aaaa, separados por vírgula)</label><input value="${c.holidays.map(dateBR).join(", ")}" onchange="saldoSet('holidays',this.value)"></div>
+      <div class="full"><label>Feriados sem aula — Imperatriz (MA) (dd/mm/aaaa, separados por vírgula)</label><input value="${c.holidays.map(dateBR).join(", ")}" onchange="saldoSet('holidays',this.value)"></div>
       <div class="full"><label>🏖️ Minhas férias (sem aula)</label>${c.vacations.map((r,i)=>`<div class="toolbar" style="flex-wrap:nowrap;gap:6px;margin-top:6px"><span class="small muted">de</span><input type="date" value="${r.from||""}" onchange="saldoVac(${i},'from',this.value)"><span class="small muted">até</span><input type="date" value="${r.to||""}" onchange="saldoVac(${i},'to',this.value)"><button class="btn small" onclick="saldoVac(${i},'del')" title="Remover">✕</button></div>`).join("")}<button class="btn small" style="margin-top:6px" onclick="saldoVac(0,'add')">+ período de férias</button></div>
     </div>
     <div class="tablewrap" style="margin-top:12px"><table class="table"><thead><tr><th>Aluno</th><th>Dia(s)</th><th>Conta desde</th><th>Por mês (dadas / pagas)</th><th>Previstas</th><th>Pagas</th><th>Feriados</th><th>Férias</th><th>Reposições</th><th>Saldo</th></tr></thead><tbody>
@@ -2115,6 +2119,7 @@ function repCfg(){ DB.repContract=DB.repContract||{}; const c=DB.repContract;
   if(!Array.isArray(c.holidays)) c.holidays=[...(BR_HOLIDAYS[2027]||[])];
   if(!Array.isArray(c.vacations)) c.vacations=[{from:"2027-01-02",to:"2027-01-10",label:"Férias"}];
   c.renewed=c.renewed||{}; c.carry=c.carry||{}; c.adjust=c.adjust||{};
+  if(!c.impMig){ c.impMig=1; c.holidays=[...new Set([...c.holidays,...IMPERATRIZ_EXTRA(2027)])].sort(); }
   return c; }
 function repInBreak(iso){ return repCfg().vacations.some(r=>r.from&&iso>=r.from&&iso<=(r.to||r.from)); }
 function repMembers(){ const by={};
@@ -2241,7 +2246,7 @@ function repContractHTML(){
         <div><label>2º semestre — início</label><input type="date" value="${c.s2.from}" onchange="repCfgSet('s2.from',this.value)"></div>
         <div><label>2º semestre — fim</label><input type="date" value="${c.s2.to}" onchange="repCfgSet('s2.to',this.value)"></div>
         <div><label>Aulas pagas por mês</label><input type="number" min="1" value="${c.perMonth}" onchange="repCfgSet('perMonth',this.value)"></div>
-        <div class="full"><label>Feriados sem aula (dd/mm/aaaa)</label><input value="${c.holidays.map(dateBR).join(", ")}" onchange="repCfgSet('holidays',this.value)"></div>
+        <div class="full"><label>Feriados sem aula — calendário de Imperatriz (MA) (dd/mm/aaaa)</label><input value="${c.holidays.map(dateBR).join(", ")}" onchange="repCfgSet('holidays',this.value)"><div class="muted small" style="margin-top:4px">Inclui os nacionais, 28/07 (Adesão do Maranhão) e 16/07 (aniversário de Imperatriz). Nesses dias não tem aula e a turma do dia ganha reposição.</div></div>
         <div class="full"><label>🏖️ Pausas sem aula (férias)</label>${c.vacations.map((r,i)=>`<div class="toolbar" style="flex-wrap:nowrap;gap:6px;margin-top:6px"><input placeholder="Nome (ex.: Férias de janeiro)" value="${esc(r.label||"")}" onchange="repVac(${i},'label',this.value)"><span class="small muted">de</span><input type="date" value="${r.from||""}" onchange="repVac(${i},'from',this.value)"><span class="small muted">até</span><input type="date" value="${r.to||""}" onchange="repVac(${i},'to',this.value)"><button class="btn small" onclick="repVac(${i},'del')">✕</button></div>`).join("")}<button class="btn small" style="margin-top:6px" onclick="repVac(0,'add')">+ pausa</button>
           <div class="muted small" style="margin-top:6px">Semanas em que a Liayna cobre as aulas contam como aula dada — só entram aqui se o aluno escolher repor com você (aí use o ajuste +1).</div></div>
       </div></details>
