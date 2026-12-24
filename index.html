@@ -3923,6 +3923,11 @@ function ensureSite(){
     }
     DB.site.bandCardsV1=true; save();
   }
+  if(DB.site && Array.isArray(DB.site.sections) && !DB.site.noCallV1){ // dez/2026: sem conversa gratuita de 30 min
+    const x=DB.site.sections.find(y=>y.kind==="how");
+    if(x&&Array.isArray(x.steps)) x.steps=x.steps.filter(t=>!/30\s*min/i.test((t.text||"")+" "+(t.title||"")));
+    DB.site.noCallV1=true; save();
+  }
   if(DB.site && Array.isArray(DB.site.sections) && DB.site.howV1 && !DB.site.howV2){
     const x=DB.site.sections.find(y=>y.id==="sec_how");
     if(x){ if((x.steps||[]).length===5&&(x.steps[0]||{}).title==="Pré-inscrição"){ x.steps=deepClone(HOW_STEPS_V2); if(x.intro==="Do primeiro contato até a sua primeira aula — simples assim:") x.intro=""; if(x.btnLabel==="quero ter aulas") x.btnLabel=""; }
