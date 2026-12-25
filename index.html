@@ -4047,6 +4047,8 @@ function sitePublicData(){
       x.ctaUrl=form||(waBase?waBase+"?text="+encodeURIComponent(x.waMsg||"Oi, Denise! Quero fazer minha pré-inscrição ✨"):"");
       (x.slots||[]).forEach(t=>{ t.url=form||(waBase?waBase+"?text="+encodeURIComponent(String(x.slotMsg||"").replace(/\{dia\}/g,(t.day||"").toLowerCase()).replace(/\{horario\}/g,t.time||"")):""); });
     }
+    if(x.kind==="how"&&x.moreOn){ const mode=x.moreMode||"wa", u=String(x.moreUrl||"").trim();
+      x.moreHref=mode==="link"?u:(waBase?waBase+"?text="+encodeURIComponent(x.moreMsg||"Oi, Denise! Quero saber mais sobre as aulas ✨"):""); }
     if(x.kind==="pricing"&&waBase) (x.plans||[]).forEach(pl=>{ pl.url=waBase+"?text="+encodeURIComponent(`Oi, Denise! Quero agendar o ${x.title||"serviço"}${pl.name?` (${pl.name})`:""} ✨`); });
     if(x.kind==="feature"&&!String(x.btnUrl||"").trim()&&waBase) x.btnUrl=waBase+"?text="+encodeURIComponent(`Oi, Denise! Quero saber mais sobre o ${x.title} ✨`);
   });
@@ -4296,6 +4298,13 @@ function openSiteSection(id){
   </div>`;
   if(x.kind==="how") body=`<div class="formgrid">
     ${F("Título","title","como funciona")}${F("Texto do botão no final (leva para Aulas; vazio = sem botão)","btnLabel","quero ter aulas")}
+    <div class="full site-item" style="background:#FFF8F1"><label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" style="width:auto" ${x.moreOn?"checked":""} onchange="secSet('${id}','moreOn',this.checked);renderSite()"> <b>Botão “Saber mais” no final</b></label>
+      ${x.moreOn?`<div class="formgrid" style="margin-top:8px">
+        <div><label>Texto do botão</label><input value="${esc(x.moreLabel||"")}" placeholder="Saber mais" oninput="secSet('${id}','moreLabel',this.value)"></div>
+        <div><label>Ao clicar, leva para</label><select onchange="secSet('${id}','moreMode',this.value);renderSite()"><option value="wa" ${(x.moreMode||"wa")==="wa"?"selected":""}>💬 Meu WhatsApp</option><option value="link" ${x.moreMode==="link"?"selected":""}>🔗 Um link</option></select></div>
+        ${(x.moreMode||"wa")==="link"?`<div class="full"><label>Link</label><input value="${esc(x.moreUrl||"")}" placeholder="https://..." oninput="secSet('${id}','moreUrl',this.value)"></div>`
+        :`<div class="full"><label>Mensagem que já vai escrita no WhatsApp</label><input value="${esc(x.moreMsg||"")}" placeholder="Oi, Denise! Quero saber mais sobre as aulas ✨" oninput="secSet('${id}','moreMsg',this.value)"><div class="muted small" style="margin-top:3px">Usa o número do link de WhatsApp cadastrado em Links${DB.site.links.some(l=>l.type==="whatsapp"&&l.url)?"":" — <b>cadastre o seu WhatsApp em Links</b>"}.</div></div>`}
+      </div>`:""}</div>
     ${T("Frase de abertura","intro",2)}
     <div class="full"><label>👣 Passos (numerados automaticamente)</label>${(x.steps||[]).map((t,k)=>`<div class="site-item" style="margin-bottom:8px"><div class="site-item-row"><b style="min-width:24px">${k+1}.</b><input value="${esc(t.title||"")}" placeholder="Título do passo" oninput="howStep('${id}','${t.id}','title',this.value)"><button class="btn small" onclick="howStep('${id}','${t.id}','up')">↑</button><button class="btn small danger" onclick="howStep('${id}','${t.id}','del')">✕</button></div><textarea rows="2" style="margin-top:6px" placeholder="Explicação" oninput="howStep('${id}','${t.id}','text',this.value)">${esc(t.text||"")}</textarea></div>`).join("")}<button class="btn small" onclick="howStep('${id}',null,'add')">+ Passo</button></div>
     <div class="full" style="border-top:1px solid #f0e2d6;padding-top:12px"><label>🟫 Faixa escura embaixo (deixe o título vazio para não mostrar)</label></div>

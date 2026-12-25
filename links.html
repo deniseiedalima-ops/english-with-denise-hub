@@ -217,6 +217,8 @@ button.cta{border:0;cursor:pointer;font-family:var(--font)}
 .pass-hand{text-align:right;font:500 clamp(28px,4.6vw,40px) 'Caveat',cursive;margin-top:22px;transform:rotate(-2deg)}
 @media(max-width:640px){.ticket{grid-template-columns:1fr}.tk-stub{border-left:0;border-top:3px dotted #6b6358;flex-direction:row;gap:10px;flex-wrap:wrap}.tk-unit{max-width:none}}
 /* Como funciona */
+.how-ctas{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.how-ctas .ev-btn{margin-top:0}
 .how{color:#2e2a33;padding:0 clamp(4px,2vw,12px)}
 .how-intro{font-size:clamp(16px,1.9vw,18px);line-height:1.6;color:#4b4552;margin:-8px 0 22px;max-width:640px}
 .how-steps{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:clamp(22px,3.4vw,40px)}
@@ -546,7 +548,7 @@ function howHTML(x){
     ${x.intro?`<p class="how-intro">${esc(x.intro)}</p>`:""}
     ${st.length?`<ol class="how-steps">${st.map((t,k)=>`<li class="how-step"><span class="how-n">${String(k+1).padStart(2,"0")}</span>${t.title?`<b>${esc(t.title)}</b>`:""}${t.text?`<p>${esc(t.text)}</p>`:""}</li>`).join("")}</ol>`:""}
     ${x.bandTitle&&x.bandStyle==="cards"?bandCardsHTML(x,band):x.bandTitle?`<div class="how-band"><div>${x.bandKicker?`<div class="hb-k">${esc(x.bandKicker)}</div>`:""}<div class="hb-t">${esc(x.bandTitle)}</div></div>${band.length?`<div class="hb-items">${band.map(t=>`<p>${t.lead?`<b>${esc(t.lead)}</b> `:""}${esc(t.text||"")}</p>`).join("")}</div>`:""}</div>`:""}
-    ${x.btnLabel?`<div style="margin-top:26px"><a class="ev-btn" href="#pre-inscricao" onclick="return goSec(event,'pre-inscricao')">${esc(x.btnLabel)}</a></div>`:""}
+    ${(x.btnLabel||(x.moreOn&&safeUrl(x.moreHref)))?`<div class="how-ctas">${x.btnLabel?`<a class="ev-btn" href="#pre-inscricao" onclick="return goSec(event,'pre-inscricao')">${esc(x.btnLabel)}</a>`:""}${x.moreOn&&safeUrl(x.moreHref)?`<a class="ev-btn how-more" href="${esc(safeUrl(x.moreHref))}" target="_blank" rel="noopener">${(x.moreMode||"wa")==="wa"?"💬 ":""}${esc(x.moreLabel||"Saber mais")}</a>`:""}</div>`:""}
   </section>`;
 }
 function eventsHTML(x){
