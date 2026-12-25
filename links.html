@@ -216,6 +216,15 @@ button.cta{border:0;cursor:pointer;font-family:var(--font)}
 .tk-unit{font:12.5px 'Special Elite',monospace;letter-spacing:.16em;text-transform:uppercase;color:#4a443d;margin-top:6px;max-width:130px}
 .pass-hand{text-align:right;font:500 clamp(28px,4.6vw,40px) 'Caveat',cursive;margin-top:22px;transform:rotate(-2deg)}
 @media(max-width:640px){.ticket{grid-template-columns:1fr}.tk-stub{border-left:0;border-top:3px dotted #6b6358;flex-direction:row;gap:10px;flex-wrap:wrap}.tk-unit{max-width:none}}
+/* Preparatório para testes */
+.exams{color:#2e2a33;padding:0 clamp(4px,2vw,12px)}
+.ex-tests{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:4px 0 clamp(30px,4vw,44px)}
+.ex-test{display:flex;flex-direction:column;gap:6px;background:var(--xc);border-radius:22px;padding:20px 22px;text-decoration:none;color:#2e2a33;transition:transform .15s,box-shadow .15s}
+a.ex-test:hover{transform:translateY(-3px);box-shadow:0 10px 24px #2e2a3314}
+.ex-name{font-family:var(--font);font-size:clamp(22px,2.6vw,27px);font-weight:700;letter-spacing:-.015em;line-height:1.15}
+.ex-desc{font-size:15px;line-height:1.55;color:#4b4552}
+.ex-go{margin-top:auto;padding-top:8px;font-weight:800;font-size:14px;color:#7a3d17}
+.ex-note{display:inline-flex;align-items:center;gap:6px;background:#2f241f;color:#fff;font-weight:700;font-size:14.5px;padding:11px 18px;border-radius:999px}
 /* Como funciona */
 .how-ctas{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .how-ctas .ev-btn{margin-top:0}
@@ -415,13 +424,14 @@ function render(site){
     pricing:(x)=>pricingHTML(x),
     events:(x)=>eventsHTML(x),
     how:(x)=>howHTML(x),
+    exams:(x)=>examsHTML(x),
     about:(x)=>(x.title||x.box||x.more)?`<section class="about" id="sobre-mim">${x.photo?`<img class="about-ph" src="${esc(x.photo)}" alt="" style="object-position:${esc(x.photoPos||"50% 50%")}">`:""}<div style="${x.photo?"":"grid-column:1/-1;max-width:760px"}">${x.title?`<h2>${esc(x.title)}</h2>`:""}${x.box?`<div class="about-box">${esc(x.box)}</div>`:""}${x.more?`<p class="about-more">${esc(x.more)}</p>`:""}</div></section>`:"",
     message:(x)=>{if(!x.title&&!x.body) return ""; const t=TONES[x.tone]||TONES.lilas; return `<section><div class="msg" style="--mbg:${t[0]};--mfg:${t[1]}">${x.emoji?`<div class="msg-emoji">${esc(x.emoji)}</div>`:""}<div class="msg-main">${x.title?`<h3>${esc(x.title)}</h3>`:""}${x.body?`<p>${esc(x.body)}</p>`:""}</div>${x.btnLabel&&safeUrl(x.btnUrl)?`<a class="msg-btn" href="${esc(safeUrl(x.btnUrl))}" target="_blank" rel="noopener">${esc(x.btnLabel)} →</a>`:""}</div></section>`;}
   };
   const used=new Set();
   const built=sections.map(x=>{
     let html=(R[x.kind]||(()=>""))(x); if(!html||!html.trim()) return null;
-    const auto={about:"Sobre mim",enroll:"Aulas",how:"Como funciona",products:site.productsTitle||"Produtos",testimonials:"Depoimentos",contact:"Contato",events:"Eventos"}[x.kind];
+    const auto={exams:"Testes",about:"Sobre mim",enroll:"Aulas",how:"Como funciona",products:site.productsTitle||"Produtos",testimonials:"Depoimentos",contact:"Contato",events:"Eventos"}[x.kind];
     let label=String(x.navLabel||auto||x.title||"").trim();
     if(x.kind==="events"&&x.title&&!x.navLabel) label=x.title;
     label=label.charAt(0).toUpperCase()+label.slice(1);
@@ -549,6 +559,17 @@ function howHTML(x){
     ${st.length?`<ol class="how-steps">${st.map((t,k)=>`<li class="how-step"><span class="how-n">${String(k+1).padStart(2,"0")}</span>${t.title?`<b>${esc(t.title)}</b>`:""}${t.text?`<p>${esc(t.text)}</p>`:""}</li>`).join("")}</ol>`:""}
     ${x.bandTitle&&x.bandStyle==="cards"?bandCardsHTML(x,band):x.bandTitle?`<div class="how-band"><div>${x.bandKicker?`<div class="hb-k">${esc(x.bandKicker)}</div>`:""}<div class="hb-t">${esc(x.bandTitle)}</div></div>${band.length?`<div class="hb-items">${band.map(t=>`<p>${t.lead?`<b>${esc(t.lead)}</b> `:""}${esc(t.text||"")}</p>`).join("")}</div>`:""}</div>`:""}
     ${(x.btnLabel||(x.moreOn&&safeUrl(x.moreHref)))?`<div class="how-ctas">${x.btnLabel?`<a class="ev-btn" href="#pre-inscricao" onclick="return goSec(event,'pre-inscricao')">${esc(x.btnLabel)}</a>`:""}${x.moreOn&&safeUrl(x.moreHref)?`<a class="ev-btn how-more" href="${esc(safeUrl(x.moreHref))}" target="_blank" rel="noopener">${(x.moreMode||"wa")==="wa"?"💬 ":""}${esc(x.moreLabel||"Saber mais")}</a>`:""}</div>`:""}
+  </section>`;
+}
+function examsHTML(x){
+  const tests=(x.tests||[]).filter(t=>t.name), st=(x.steps||[]).filter(t=>t.title||t.text);
+  if(!tests.length&&!st.length) return "";
+  return `<section class="exams" id="preparatorio-testes">
+    ${x.title?`<h2 class="ev-title">${esc(x.title)}</h2>`:""}
+    ${x.intro?`<p class="how-intro">${esc(x.intro)}</p>`:""}
+    ${tests.length?`<div class="ex-tests">${tests.map((t,k)=>{ const u=safeUrl(t.url), tag=u?"a":"div"; return `<${tag} class="ex-test" ${u?`href="${esc(u)}" target="_blank" rel="noopener"`:""} style="--xc:${["#fbe3d1","#e7ddf3","#f6efe6"][k%3]}"><span class="ex-name">${esc(t.name)}</span>${t.desc?`<span class="ex-desc">${esc(t.desc)}</span>`:""}${u?`<span class="ex-go">quero me preparar →</span>`:""}</${tag}>`; }).join("")}</div>`:""}
+    ${st.length?`<div class="ex-how"><div class="hb-k" style="color:#b8692d">Como eu preparo você</div><ol class="how-steps">${st.map((t,k)=>`<li class="how-step"><span class="how-n">${String(k+1).padStart(2,"0")}</span>${t.title?`<b>${esc(t.title)}</b>`:""}${t.text?`<p>${esc(t.text)}</p>`:""}</li>`).join("")}</ol></div>`:""}
+    ${(x.note||(x.btnLabel&&safeUrl(x.btnUrl)))?`<div class="how-ctas">${x.btnLabel&&safeUrl(x.btnUrl)?`<a class="ev-btn" href="${esc(safeUrl(x.btnUrl))}" target="_blank" rel="noopener">💬 ${esc(x.btnLabel)}</a>`:""}${x.note?`<span class="ex-note">⏳ ${esc(x.note)}</span>`:""}</div>`:""}
   </section>`;
 }
 function eventsHTML(x){
