@@ -1227,7 +1227,7 @@ function renderToday(){
         <div class="quick-add"><input id="dPdQuick" placeholder="+ Adicionar pendência… (Enter)" onkeydown="if(event.key==='Enter')quickPend('dPdQuick','')"></div>
         ${pend.slice(0,6).map(p=>pendRow(p,true)).join("")}
         ${pend.length>6?`<div class="muted small" style="margin-top:6px">+ ${pend.length-6} pendência(s)</div>`:""}
-        ${auto.length?`<div class="dash-sub">⚡ Encontradas pelo Studio</div>${auto.map(x=>`<div class="auto-item ${x.hot?"hot":""}" onclick="${x.go==='__incomplete'?'openIncomplete()':`go('${x.go}')`}"><span>${x.ic}</span><b>${esc(x.t)}</b><span class="go">→</span></div>`).join("")}`:""}
+        ${auto.length?`<div class="dash-sub">⚡ Encontradas pelo Studio</div>${auto.map(x=>`<div class="auto-item ${x.hot?"hot":""}" onclick="${x.go==='__gm'?'gmGo()':x.go==='__incomplete'?'openIncomplete()':`go('${x.go}')`}"><span>${x.ic}</span><b>${esc(x.t)}</b><span class="go">→</span></div>`).join("")}`:""}
         ${!pend.length&&!auto.length?`<div class="empty-state small">${STAR_SVG}<div>Tudo em dia ✨</div></div>`:""}
       </div>
       <div class="card dash-av">
@@ -5567,13 +5567,90 @@ function avisoRow(a,compact){
     <div class="av-act">${compact?"":`<button class="btn small" onclick="openAviso(${a.id})" title="Editar">✏️</button>`}<button class="btn small" title="${a.done?"Reativar":"Arquivar"}" onclick="toggleAviso(${a.id})">${a.done?"↩︎":"✓"}</button></div>
   </div>`;
 }
+/* ---------- Avisos › Mensagens grupo ---------- */
+var AV_UI={tab:"avisos"};
+const GM_CH={grupo:"👥 Grupo",privado:"💬 Privado",beaky:"📱 Beaky"};
+const GM_SEED=[{"id": 1, "date": "2026-12-27", "title": "Boas-vindas ao grupo", "ch": ["grupo"], "img": "Foto do grupo: logo da estrela", "note": "Enviar antes de todas. Fixar no topo e deixar só administradores enviarem mensagens.", "text": "Welcome, everyone! 🧡\n\nEsse é o nosso grupo oficial de avisos do *English with Denise*. Tudo o que for importante sobre as suas aulas em 2027 vai passar por aqui:\n\n📌 Datas, feriados e recados das aulas\n📝 Contrato e novidades da Beaky\n🎬 Dicas de filmes, séries e estudos\n✨ Culture Club, Open Doors e outras surpresas\n\nSó eu envio mensagens aqui, assim nenhum aviso se perde no meio da conversa. Dúvidas, remarcações e fofocas em inglês continuam no privado, combinado?\n\nDeixa o grupo fixado e as notificações ligadas. Pra me mostrar que você chegou, reage com um 🧡\n\nLet's make 2027 amazing!\nDenise ✦", "sent": {}}, {"id": 2, "date": "2026-12-27", "title": "Filmes e séries", "ch": ["grupo"], "img": "Foto sua ou da sua TV", "note": "", "text": "Hey, movie lovers! 🍿\n\nFérias da aula, não do inglês. Escolhe um e assiste com áudio em inglês:\n\n*A1/A2:* Paddington, Inside Out\n*B1:* The Holiday, Modern Family\n*B2:* About Time, The Good Place\n\nSe você está começando, pode usar legenda em português. Do B1 pra frente, legenda em inglês. Anota 3 expressões que você ouviu e me conta no privado qual escolheu!\n\nEnjoy the movie! 🎬", "sent": {}}, {"id": 3, "date": "2026-12-28", "title": "Renovação de contrato", "ch": ["grupo", "beaky"], "img": "Print do gov.br (tela de enviar o arquivo e botão de assinar)", "note": "", "text": "Hey, everyone! 🧡\n\nHora de renovar nosso combinado pra 2027! O contrato novo é de 6 meses, referente ao 1º semestre, e eu envio o seu no privado.\n\nLê com calma, assina pelo gov.br e me devolve o PDF assinado até *sexta, 08/01*. Assim a gente volta com tudo certinho na semana do dia 11.\n\nFicou com dúvida em alguma parte? Me chama no privado que eu te explico.\n\nThank you for being part of this! ✨", "sent": {}}, {"id": 4, "date": "2026-12-30", "title": "Login da Beaky pela web", "ch": ["grupo", "beaky"], "img": "Prints da Beaky: login no computador, tela inicial, turma aberta e login no tablet", "note": "", "text": "Hey, guys! 💻\n\nSabia que dá pra usar a Beaky no computador ou no tablet? A tela maior ajuda muito na hora de ler o material e fazer as atividades.\n\n1. Abre o navegador e entra em: [link]\n2. Faz login com [e-mail/forma de acesso]\n3. Pronto, é só abrir a sua turma\n\nTesta ainda essa semana, antes das aulas voltarem. Se travar em algum passo, me manda um print no privado.\n\nSee you there! 🧡", "sent": {}}, {"id": 5, "date": "2026-12-31", "title": "Fim de ano", "ch": ["grupo"], "img": "Foto sua ou com os alunos", "note": "", "text": "Happy New Year, my dear students! 🥂\n\nObrigada por cada aula de 2026: pelas risadas, pelos \"teacher, how do I say...?\" e por aparecer mesmo depois de um dia cansativo. Eu vi a sua dedicação, e tenho muito orgulho de você.\n\nDescansa, abraça os seus e aproveita. Em janeiro tem muito mais!\n\nSee you in 2027! With love,\nDenise ✦", "sent": {}}, {"id": 6, "date": "2027-01-04", "title": "Metas de 2027 (individual)", "ch": ["privado"], "img": "", "note": "", "text": "Hey, [nome]! 🎯\n\nTenho uma missão pra você: durante essa semana, pensa em *1 a 3 metas* pra 2027 que dependem do inglês. Vamos conversar sobre elas na nossa primeira aula!\n\nEscolhe coisas possíveis e bem claras, daquelas que dá pra dizer \"consegui!\" no fim do ano. Por exemplo:\n\n✦ Fazer uma entrevista de emprego em inglês\n✦ Pedir comida e me virar numa viagem\n✦ Assistir a um episódio inteiro sem legenda em português\n\n\"Ser fluente\" é lindo, mas é grande demais. Pensa no que você quer *fazer* com o inglês, e até quando.\n\nAnota no caderno e traz pra aula. A partir delas, a gente monta juntos o caminho pra você chegar lá.\n\nI can't wait to hear yours! 🧡", "sent": {}}, {"id": 7, "date": "2027-01-04", "title": "Organização dos estudos", "ch": ["grupo"], "img": "Foto do seu caderno", "note": "", "text": "New year, new notebook! 📒\n\nAntes das aulas voltarem, organiza três coisas:\n\n*Um lugar:* um caderno só pro inglês.\n*Um horário:* 20 minutos, 3 vezes por semana, marcados na agenda.\n*Um plano:* um dia de listening, um de revisão e um de homework.\n\nInglês é constância. Vinte minutos de verdade valem mais que duas horas no desespero de domingo.\n\nMe conta no privado: quais vão ser os seus 3 dias? Let's do this! 💪", "sent": {}}, {"id": 8, "date": "2027-01-07", "title": "Lembrete das metas", "ch": ["grupo"], "img": "", "note": "", "text": "Hey! Mission check 🎯\n\nJá pensou nas suas metas de 2027? São de 1 a 3 coisas que você quer fazer em inglês esse ano, possíveis e bem claras.\n\nAnota no caderno e traz pra nossa primeira aula, que a gente conversa sobre elas.\n\nCan't wait to hear yours! 🧡", "sent": {}}, {"id": 9, "date": "2027-01-08", "title": "Lembrete do contrato", "ch": ["grupo", "beaky"], "img": "", "note": "", "text": "Hey, quick reminder! 📝\n\nHoje é o dia combinado pra me enviar o contrato de 2027 assinado pelo gov.br. Se você já mandou, thank you! Se ainda não, dá pra fazer agora pelo celular.\n\nTeve algum problema com a assinatura? Me chama no privado e a gente resolve.\n\nHave a great weekend! ✨", "sent": {}}, {"id": 10, "date": "2027-01-10", "title": "Nossas aulas voltam essa semana", "ch": ["grupo"], "img": "", "note": "", "text": "Guess who's back? 👀\n\nNossas aulas voltam essa semana! Confere o seu dia e horário, separa o caderno e traz as suas metas anotadas.\n\nSe tiver qualquer dúvida sobre o seu horário, me chama no privado antes da sua aula.\n\nEu estava com saudade de você e do seu inglês pós-férias, enferrujado ou não. 😂\n\nSee you in class! 🧡", "sent": {}}];
+/* A lista inicial só entra no DB quando a Denise altera algo: assim um aparelho novo nunca sobrescreve o que já está no Notion. */
+function gmList(){ return Array.isArray(DB.groupMsgs)?DB.groupMsgs:GM_SEED; }
+function gmEdit(){ if(!Array.isArray(DB.groupMsgs)) DB.groupMsgs=deepClone(GM_SEED); return DB.groupMsgs; }
+function gmDone(x){ return x.ch.length>0&&x.ch.every(c=>(x.sent||{})[c]); }
+function gmPend(){ return gmList().filter(x=>!gmDone(x)).sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999")||a.id-b.id); }
+function gmBlank(x){ return [...new Set((x.text.match(/\[[^\]\n]+\]/g)||[]).filter(t=>t.toLowerCase()!=="[nome]"))]; }
+function gmSave(){ save(); renderAvisos(); renderToday(); }
+function gmFind(id){ return gmList().find(x=>x.id===id); }
+function gmDay(iso){ if(!iso) return "Sem data"; const d=new Date(iso+"T12:00:00"); const w=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"][d.getDay()]; return `${w}, ${dateBR(iso)}`; }
+function gmGo(){ AV_UI.tab="msgs"; go("avisos"); renderAvisos(); }
+function avTabs(){ const n=gmPend().length, t=AV_UI.tab; return `<div class="tabs" style="margin-bottom:14px"><button class="${t==="avisos"?"on":""}" onclick="AV_UI.tab='avisos';renderAvisos()">📣 Avisos</button><button class="${t==="msgs"?"on":""}" onclick="AV_UI.tab='msgs';renderAvisos()">💬 Mensagens grupo <span class="chip or">${n}</span></button></div>`; }
+function gmCard(x){
+  const done=gmDone(x), bl=gmBlank(x), late=!done&&x.date&&x.date<todayISO(), today=!done&&x.date===todayISO();
+  return `<div class="av-item ${today||late?"imp":""}" style="flex-wrap:wrap" data-gm="${x.id}">
+    <div class="main" style="flex:1 1 240px"><div class="av-t">${esc(x.title)}${today?` <span class="chip or">hoje</span>`:late?` <span class="chip or">atrasada</span>`:""}</div>
+      ${x.note?`<div class="muted small">📌 ${esc(x.note)}</div>`:""}${x.img?`<div class="muted small">📷 ${esc(x.img)}</div>`:""}
+      ${bl.length?`<div class="small" style="color:#A64B24;font-weight:700">⚠️ Falta preencher: ${esc(bl.join(", "))}</div>`:""}
+      <details style="margin-top:6px"><summary class="small">Ver mensagem</summary><div class="small" style="margin-top:6px;white-space:pre-wrap;line-height:1.5">${esc(x.text)}</div></details>
+      <div class="pills" style="margin-top:8px;flex-wrap:wrap!important">${x.ch.map(c=>{ const s=(x.sent||{})[c]; return `<button class="pill ${s?"on":""}" style="padding:6px 12px" aria-pressed="${!!s}" title="Marcar como enviada" onclick="gmToggle(${x.id},'${c}')">${s?"✓":"○"} ${GM_CH[c]}${s?` · ${dateBR(s).slice(0,5)}`:""}</button>`; }).join("")}</div></div>
+    <div class="av-act" style="flex-wrap:wrap">${x.ch.includes("privado")?`<button class="btn small primary" onclick="gmPrivate(${x.id})">👤 Por aluno</button>`:""}${x.ch.some(c=>c!=="privado")?`<button class="btn small primary" onclick="gmCopy(${x.id},this)">📋 Copiar</button>`:""}${x.ch.includes("grupo")?`<button class="btn small" onclick="gmWpp(${x.id})">WhatsApp</button>`:""}<button class="btn small" title="Usar de novo" aria-label="Usar de novo" onclick="openGM(${x.id},true)">🔁</button><button class="btn small" title="Editar" aria-label="Editar" onclick="openGM(${x.id})">✏️</button></div>
+  </div>`;
+}
+function gmHTML(){
+  const P=gmPend(), S=gmList().filter(gmDone).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.id-a.id); let last=null;
+  return `<div class="card"><div class="toolbar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">💬 A enviar <span class="pill-count">${P.length}</span></h3><button class="btn primary" onclick="openGM()">+ Nova mensagem</button></div>
+    <div class="muted small" style="margin:4px 0 6px">Em ordem de envio. Depois de mandar, toque no canal (Grupo, Privado ou Beaky) para marcar como enviada.</div>
+    ${P.map(x=>{ const h=x.date!==last?`<div style="font-weight:800;margin-top:16px">${gmDay(x.date)}</div>`:""; last=x.date; return h+gmCard(x); }).join("")||`<div class="empty-state">${STAR_SVG}<div>Tudo enviado.</div></div>`}
+    ${S.length?`<details style="margin-top:16px"><summary class="small">Enviadas (${S.length})</summary>${S.map(x=>`<div class="muted small" style="margin-top:10px">${gmDay(x.date)}</div>${gmCard(x)}`).join("")}</details>`:""}
+  </div>`;
+}
+function gmToggle(id,c){ gmEdit(); const x=gmFind(id); if(!x) return; x.sent=x.sent||{}; if(x.sent[c]) delete x.sent[c]; else x.sent[c]=todayISO(); gmSave(); }
+function gmReady(x){ const b=gmBlank(x); return !b.length||confirm("Esta mensagem ainda tem campos para preencher: "+b.join(", ")+".\n\nContinuar mesmo assim?"); }
+function gmCopy(id,btn){ const x=gmFind(id); if(x&&gmReady(x)) copyText(x.text,btn); }
+function gmWpp(id){ const x=gmFind(id); if(x&&gmReady(x)) window.open("https://wa.me/?text="+encodeURIComponent(x.text),"_blank"); }
+function gmFor(x,n){ return x.text.replace(/\[nome\]/gi,()=>n.trim().split(/\s+/)[0]); }
+function gmNames(){ return allMemberNames().filter(x=>x.active).map(x=>x.n); }
+function gmPrivate(id){
+  const x=gmFind(id); if(!x) return; const N=gmNames(), st=x.sentTo||{};
+  showModal(`<div class="modalhead"><h2>${esc(x.title)}</h2><button class="btn" onclick="closeModal()">Fechar</button></div>
+  <div class="muted small">A mensagem já sai com o primeiro nome. Marque ✓ depois de enviar. <b>${N.filter(n=>st[n]).length} de ${N.length}</b> enviadas.</div>
+  ${N.map((n,i)=>`<div class="av-item" style="align-items:center;flex-wrap:wrap"><div class="main"><b>${esc(n)}</b></div><div class="av-act"><button class="btn small" onclick="gmPriv(${id},${i},'copy',this)">📋 Copiar</button><button class="btn small" onclick="gmPriv(${id},${i},'wpp')">WhatsApp</button><button class="btn small ${st[n]?"primary":""}" aria-label="Marcar como enviada" onclick="gmPriv(${id},${i},'ok')">${st[n]?"✓":"○"}</button></div></div>`).join("")||`<div class="muted">Nenhum aluno ativo.</div>`}`);
+}
+function gmPriv(id,i,act,btn){
+  let x=gmFind(id); const n=gmNames()[i]; if(!x||!n) return;
+  if(act==="copy"){ copyText(gmFor(x,n),btn); return; }
+  if(act==="wpp"){ const ph=String(memberPhone(n)||"").replace(/\D/g,"").replace(/^55(?=\d{10,11}$)/,""); window.open(`https://wa.me/${ph?"55"+ph:""}?text=${encodeURIComponent(gmFor(x,n))}`,"_blank"); return; }
+  gmEdit(); x=gmFind(id); x.sentTo=x.sentTo||{}; if(x.sentTo[n]) delete x.sentTo[n]; else x.sentTo[n]=todayISO();
+  x.sent=x.sent||{}; if(gmNames().every(k=>x.sentTo[k])) x.sent.privado=todayISO(); else delete x.sent.privado;
+  const y=modal.scrollTop; gmSave(); gmPrivate(id); modal.scrollTop=y;
+}
+function openGM(id,again){
+  const x=id?gmFind(id):{title:"",date:todayISO(),ch:["grupo"],img:"",note:"",text:""}; if(!x) return; const nid=again?0:(id||0);
+  showModal(`<div class="modalhead"><h2>${nid?"Editar mensagem":again?"Usar de novo":"Nova mensagem"}</h2><button class="btn" onclick="closeModal()">Fechar</button></div>
+  <div class="formgrid">
+    <div><label>Título</label><input id="gmT" value="${esc(x.title)}" placeholder="Ex.: Feriado de Carnaval"></div>
+    <div><label>Data de envio</label><input type="date" id="gmD" value="${esc(again?todayISO():x.date||"")}"></div>
+    <div class="full"><label>Onde enviar</label><div class="toolbar">${Object.keys(GM_CH).map(c=>`<label class="homework-check"><input type="checkbox" class="gmC" value="${c}" ${x.ch.includes(c)?"checked":""}><span>${GM_CH[c]}</span></label>`).join("")}</div></div>
+    <div class="full"><label>Mensagem</label><textarea id="gmX" rows="14">${esc(x.text)}</textarea><div class="muted small">Use [nome] nas mensagens do privado para o primeiro nome do aluno.</div></div>
+    <div><label>Foto ou print (opcional)</label><input id="gmI" value="${esc(x.img||"")}"></div>
+    <div><label>Lembrete para mim (opcional)</label><input id="gmN" value="${esc(x.note||"")}"></div>
+  </div>
+  <div class="toolbar" style="justify-content:space-between;margin-top:12px">${nid?`<button class="btn danger" onclick="delGM(${nid})">Excluir</button>`:"<span></span>"}<button class="btn primary" onclick="saveGM(${nid})">Salvar</button></div>`);
+}
+function saveGM(id){
+  const t=gmT.value.trim(), text=gmX.value.trim(), ch=[...document.querySelectorAll(".gmC:checked")].map(e=>e.value);
+  if(!t||!text||!ch.length){ alert("Preencha o título, a mensagem e onde enviar."); return; }
+  const o={title:t,date:gmD.value,ch,img:gmI.value.trim(),note:gmN.value.trim(),text}, L=gmEdit();
+  if(id) Object.assign(L.find(x=>x.id===id),o); else L.push({id:Date.now(),sent:{},...o});
+  closeModal(); gmSave();
+}
+function delGM(id){ if(!confirm("Excluir esta mensagem?")) return; DB.groupMsgs=gmEdit().filter(x=>x.id!==id); closeModal(); gmSave(); }
+
 function renderAvisos(){
   const box=document.getElementById("avisos"); if(!box||!box.classList.contains("active")) return;
   hubExtraInit();
+  if(AV_UI.tab==="msgs"){ box.innerHTML=avTabs()+gmHTML(); return; }
   const ativos=avisosAtivos(), arq=(DB.avisos||[]).filter(a=>a.done||(a.until&&a.until<todayISO()));
   const bdays=upcomingBirthdays(60);
   const withB=DB.students.reduce((a,s)=>a+groupMembers(s).filter(n=>(s.memberInfo||{})[n]?.birthday).length,0), totalM=DB.students.reduce((a,s)=>a+groupMembers(s).length,0);
-  box.innerHTML=`
+  box.innerHTML=avTabs()+`
   <div class="grid">
     <div class="card span8"><div class="toolbar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">📣 Avisos ativos <span class="pill-count">${ativos.length}</span></h3><button class="btn primary" onclick="openAviso()">+ Novo aviso</button></div>
       <div class="muted small" style="margin:4px 0 10px">Recados, feriados, lembretes e comunicados. Os avisos ativos aparecem no Início.</div>
@@ -5638,6 +5715,7 @@ function autoPendencias(){
   if(rep) out.push({ic:"🔄",t:`${rep} reposição(ões) pendente(s)`,go:"makeups"});
   const late=lateCount(); if(late) out.push({ic:"💰",t:`${late} mensalidade(s) atrasada(s)`,go:"finance",hot:true});
   const ld=leadsDueToday().length; if(ld) out.push({ic:"🎯",t:`${ld} lead(s) com ação para hoje`,go:"leads"});
+  const gm=isTeam()||isSpace()?0:gmPend().filter(x=>x.date&&x.date<=todayISO()).length; if(gm) out.push({ic:"💬",t:`${gm} mensagem(ns) para enviar aos alunos`,go:"__gm"});
   const y="2027", st=contractStats(y), started=(DB.contracts||[]).some(c=>c.year===y);
   if(st.sent) out.push({ic:"📑",t:`${st.sent} contrato(s) ${y} aguardando assinatura`,go:"contratos"});
   else if(started&&st.pend) out.push({ic:"📑",t:`${st.pend} contrato(s) ${y} a renovar`,go:"contratos"});
@@ -6279,7 +6357,7 @@ function renderPendencias(){
       ${list.map(p=>pendRow(p)).join("")||`<div class="empty-state">${STAR_SVG}<div>${PEND_UI.view==="feitas"?"Nada concluído ainda.":"Nenhuma pendência aberta. ✨"}</div></div>`}
     </div>
     ${isTeam()?"":`<div class="card span4"><h3>⚡ Pendências automáticas</h3><div class="muted small" style="margin:-4px 0 10px">O Studio encontra sozinho o que está faltando.</div>
-      ${auto.map(x=>`<div class="auto-item ${x.hot?"hot":""}" onclick="${x.go==='__incomplete'?'openIncomplete()':`go('${x.go}')`}"><span>${x.ic}</span><b>${esc(x.t)}</b><span class="go">→</span></div>`).join("")||`<div class="muted small">Tudo em dia ✨</div>`}
+      ${auto.map(x=>`<div class="auto-item ${x.hot?"hot":""}" onclick="${x.go==='__gm'?'gmGo()':x.go==='__incomplete'?'openIncomplete()':`go('${x.go}')`}"><span>${x.ic}</span><b>${esc(x.t)}</b><span class="go">→</span></div>`).join("")||`<div class="muted small">Tudo em dia ✨</div>`}
     </div>`}
   </div>`;
 }
