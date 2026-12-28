@@ -6516,7 +6516,7 @@ function renderContratos(){
   <div class="notice small" style="margin-top:12px">Para pegar o link: no Google Drive, clique com o botão direito no contrato → <b>Compartilhar → Copiar link</b> e cole na linha do aluno. O link abre direto no Drive (só para quem tem acesso).</div>`}`;
 }
 /* ---------- Contratos › Rematrícula 2027 (arte + mensagem) ---------- */
-const REM_DAYS=[{d:"segunda",dt:"11/01",img:"/rematricula-2027/volta-segunda.jpg?v=2"},{d:"terça",dt:"12/01",img:"/rematricula-2027/volta-terca.jpg?v=2"},{d:"quarta",dt:"13/01",img:"/rematricula-2027/volta-quarta.jpg?v=2"},{d:"quinta",dt:"14/01",img:"/rematricula-2027/volta-quinta.jpg?v=2"}];
+const REM_DAYS=[{d:"segunda",dt:"11/01",img:"/rematricula-2027/volta-segunda.jpg?v=3"},{d:"terça",dt:"12/01",img:"/rematricula-2027/volta-terca.jpg?v=3"},{d:"quarta",dt:"13/01",img:"/rematricula-2027/volta-quarta.jpg?v=3"},{d:"quinta",dt:"14/01",img:"/rematricula-2027/volta-quinta.jpg?v=3"}];
 function ctTabsHTML(){ const t=CT_UI.tab; return `<div class="pills" style="margin:14px 0 4px"><button class="pill ${t==="lista"?"on":""}" onclick="CT_UI.tab='lista';renderContratos()">📋 Contratos</button><button class="pill ${t==="rem"?"on":""}" onclick="CT_UI.tab='rem';renderContratos()">🎨 Rematrícula 2027 · arte + mensagem</button></div>`; }
 function remMsg(name,di){
   const first=(name||"").trim().split(" ")[0]||"[Nome]", D=REM_DAYS[di]||REM_DAYS[0];
