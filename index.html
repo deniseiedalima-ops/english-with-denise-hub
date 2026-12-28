@@ -3325,6 +3325,15 @@ function updateMemberFields(){
       : `<b>${count} alunas</b> serão registradas individualmente dentro desta turma. A frequência poderá ser marcada separadamente para cada uma.`;
   }
 }
+/* Mais de um dia de aula: cada dia extra vira um horário da mesma turma (mesmo nome, mesmos alunos) */
+const WEEKDAYS_PT=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
+function extraDaysHTML(pfx,label){ return `<div class="full"><div id="${pfx}Extra"></div><button type="button" class="btn small" style="margin-top:2px" onclick="addExtraDayRow('${pfx}')">+ ${label||"Adicionar outro dia de aula"}</button></div>`; }
+function addExtraDayRow(pfx,day,time){ const box=document.getElementById(pfx+"Extra"); if(!box) return; const n=box.children.length; if(n>=6) return;
+  const row=document.createElement("div"); row.className="extra-day"; row.style.cssText="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-bottom:8px";
+  row.innerHTML=`<div><label>Dia ${n+2}</label><select class="xDay">${WEEKDAYS_PT.map(d=>`<option ${d===day?"selected":""}>${d}</option>`).join("")}</select></div><div><label>Horário</label><input class="xTime" value="${esc(time||"")}" placeholder="Ex.: 18:00–19:00"></div><button type="button" class="btn small" title="Remover este dia" onclick="this.parentNode.remove()">✕</button>`;
+  box.appendChild(row); row.querySelector("select").focus(); }
+function readExtraDays(pfx){ return [...document.querySelectorAll(`#${pfx}Extra .extra-day`)].map(r=>({day:r.querySelector(".xDay").value,time:r.querySelector(".xTime").value.trim()})); }
+function cloneForDay(src,day,time){ const c=JSON.parse(JSON.stringify(src)); c.day=day; c.time=time; delete c.id; return c; }
 function openAddStudent(){
   showModal(`<div class="modalhead"><div><h2>Novo aluno / nova turma</h2><div class="muted">Cadastre uma pessoa ou uma turma com os nomes individuais de cada aluno.</div></div><button class="btn" onclick="closeModal()">Fechar</button></div>
   <div class="formgrid">
@@ -3334,6 +3343,7 @@ function openAddStudent(){
     <div class="full"><label>Alunos da turma</label><div id="memberFields" class="member-fields"></div></div>
     <div><label>Dia</label><select id="aDay">${["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"].map(d=>`<option>${d}</option>`).join("")}</select></div>
     <div><label>Horário</label><input id="aTime" placeholder="Ex.: 18:00–19:00"></div>
+    ${extraDaysHTML("a")}
     <div class="full"><label>Link do Google Meet (opcional)</label><input id="aMeet" placeholder="https://meet.google.com/abc-defg-hij"></div>
     <div class="full"><label>Última aula (opcional)</label><input id="aLast" placeholder="Ex.: 2A — Talk about jobs"></div>
     <div class="full"><label>Observação da turma (opcional)</label><textarea id="aNotes" placeholder="Ex.: turma nova / aula personalizada / observações gerais"></textarea></div>
@@ -3366,9 +3376,14 @@ function addStudent(){
     notes:aNotes.value.trim(),
     meet
   };
-  DB.students.push(ns);
+  const extra=readExtraDays("a");
+  if(extra.some(x=>!x.time)){alert("Preencha o horário de cada dia de aula.");return;}
+  const all=[ns,...extra.map(x=>cloneForDay(ns,x.day,x.time))];
+  const keys=new Set(); if(all.some(x=>{const k=x.day+"|"+x.time; if(keys.has(k)) return true; keys.add(k); return false;})){alert("Tem dois dias com o mesmo dia e horário.");return;}
+  all.forEach(x=>DB.students.push(x));
   save();closeModal();renderAll();
-  Cloud.enqueue("upsertStudent",{student:ns,key:studentKey(ns)});
+  all.forEach(x=>Cloud.enqueue("upsertStudent",{student:x,key:studentKey(x)}));
+  if(all.length>1) toast?.(`${name}: ${all.length} dias de aula cadastrados`);
 }
 
 function openEditStudent(index){
@@ -3383,6 +3398,8 @@ function openEditStudent(index){
     <div class="full"><label>Link do Google Meet</label><input id="eMeet" value="${esc(s.meet||"")}" placeholder="https://meet.google.com/abc-defg-hij"></div>
     <div class="full"><label>Última aula</label><input id="eLast" value="${esc(s.last||"")}" placeholder="Última aula realizada"></div>
     <div class="full"><label>Observações</label><textarea id="eNotes">${esc(s.notes||"")}</textarea></div>
+    ${(()=>{ const others=DB.students.map((x,i)=>({x,i})).filter(o=>o.i!==index&&o.x.name===s.name); return others.length?`<div class="full"><label>Outros dias desta turma</label><div style="display:flex;gap:6px;flex-wrap:wrap">${others.map(o=>`<button type="button" class="btn small" title="Editar este dia" onclick="closeModal();openEditStudent(${o.i})">📅 ${esc(o.x.day)} ${esc(o.x.time||"")}</button>`).join("")}</div></div>`:""; })()}
+    ${extraDaysHTML("e","Adicionar mais um dia de aula")}
   </div>
   <div class="toolbar" style="justify-content:space-between;margin-top:14px"><button class="btn" onclick="closeModal();openDeactivateStudent(${index})">⏸️ Marcar como inativo</button><button class="btn primary" onclick="saveEditedStudent(${index})">Salvar alterações</button></div>`);
 }
@@ -3398,8 +3415,14 @@ function saveEditedStudent(index){
   s.level=document.getElementById("eLevel").value;
   s.last=document.getElementById("eLast").value.trim();
   s.notes=document.getElementById("eNotes").value.trim();
+  const extra=readExtraDays("e");
+  if(extra.some(x=>!x.time)){alert("Preencha o horário de cada dia novo.");return;}
+  const dup=extra.find(x=>DB.students.some(y=>y.name===s.name&&y.day===x.day&&y.time===x.time)); if(dup){alert(`${s.name} já tem aula ${dup.day} ${dup.time}.`);return;}
+  const added=extra.map(x=>cloneForDay(s,x.day,x.time)); added.forEach(x=>DB.students.push(x));
   save(); closeModal(); renderAll();
   Cloud.enqueue("upsertStudent",{student:s,key:studentKey(s),oldKey});
+  added.forEach(x=>Cloud.enqueue("upsertStudent",{student:x,key:studentKey(x)}));
+  if(added.length) toast?.(`${added.length} dia(s) de aula adicionado(s)`);
 }
 
 function openAddWarmup(){
