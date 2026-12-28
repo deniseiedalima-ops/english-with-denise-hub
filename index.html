@@ -6460,7 +6460,7 @@ var CT_UI={year:"2027",q:"",tab:"lista",remName:"",remDay:0};
 /* Alunos que entraram depois de out/2026: contrato atual ainda vale, ficam fora da rematrícula 2027 */
 const REM_SKIP_2027=["yara","bianca","amanda","bruna","janaina"];
 /* Sem o reajuste de +R$5 em março */
-const REM_NOREAJ_2027=["fernanda","laura"];
+const REM_NOREAJ_2027=[]; /* sem reajuste em 2027 para ninguém */
 function remFirst(n){ return (n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().split(/\s+/)[0]; }
 function remNoReaj(n){ return REM_NOREAJ_2027.includes(remFirst(n)); }
 function remImg(D,n){ return remNoReaj(n)?D.img.replace(".jpg","-sem-reajuste.jpg"):D.img; }
@@ -6525,7 +6525,7 @@ function renderContratos(){
   <div class="notice small" style="margin-top:12px">Para pegar o link: no Google Drive, clique com o botão direito no contrato → <b>Compartilhar → Copiar link</b> e cole na linha do aluno. O link abre direto no Drive (só para quem tem acesso).</div>`}`;
 }
 /* ---------- Contratos › Rematrícula 2027 (arte + mensagem) ---------- */
-const REM_DAYS=[{d:"segunda",dt:"11/01",img:"/rematricula-2027/volta-segunda.jpg?v=5"},{d:"terça",dt:"12/01",img:"/rematricula-2027/volta-terca.jpg?v=5"},{d:"quarta",dt:"13/01",img:"/rematricula-2027/volta-quarta.jpg?v=5"},{d:"quinta",dt:"14/01",img:"/rematricula-2027/volta-quinta.jpg?v=5"}];
+const REM_DAYS=[{d:"segunda",dt:"11/01",img:"/rematricula-2027/volta-segunda.jpg?v=6"},{d:"terça",dt:"12/01",img:"/rematricula-2027/volta-terca.jpg?v=6"},{d:"quarta",dt:"13/01",img:"/rematricula-2027/volta-quarta.jpg?v=6"},{d:"quinta",dt:"14/01",img:"/rematricula-2027/volta-quinta.jpg?v=6"}];
 function ctTabsHTML(){ const t=CT_UI.tab; return `<div class="pills" style="margin:14px 0 4px"><button class="pill ${t==="lista"?"on":""}" onclick="CT_UI.tab='lista';renderContratos()">📋 Contratos</button><button class="pill ${t==="rem"?"on":""}" onclick="CT_UI.tab='rem';renderContratos()">🎨 Rematrícula 2027 · arte + mensagem</button></div>`; }
 function remMsg(name,di){
   const first=(name||"").trim().split(" ")[0]||"[Nome]", D=REM_DAYS[di]||REM_DAYS[0];
@@ -6537,7 +6537,7 @@ A nossa renovação é por mais 6 meses, e olha só o que vem por aí: além de 
 
 Nossas aulas voltam na ${D.d}, ${D.dt}! Enquanto isso, curta seu descanso assistindo a muitos filmes e ouvindo muita música em inglês hahaha
 
-${remNoReaj(name)?"":"Ahhhh, e um aviso importante: *a partir de março,* a mensalidade terá um *reajuste de mais R$ 5,00.*\n\n"}Me confirma se tudo isso faz sentido pra você, assim posso te enviar o contrato novinho para você assinar e me mandar de volta! :)`;
+Me confirma se tudo isso faz sentido pra você, assim posso te enviar o contrato novinho para você assinar e me mandar de volta! :)`;
 }
 function remHTML(){
   const names=allMemberNames().filter(x=>x.active&&!remSkip2027(x.n)).map(x=>x.n).sort((a,b)=>a.localeCompare(b));
