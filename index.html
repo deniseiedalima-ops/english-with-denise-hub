@@ -3386,10 +3386,47 @@ function addStudent(){
   if(all.length>1) toast?.(`${name}: ${all.length} dias de aula cadastrados`);
 }
 
+/* Renomear aluno(s): troca o nome em todo o Studio (todos os dias da turma, diários, financeiro, contratos, reposições, notas...) */
+function renameEverywhere(map){ // map: {nomeAntigo: nomeNovo}
+  const olds=Object.keys(map).filter(k=>k&&map[k]&&k!==map[k]); if(!olds.length) return 0; let n=0;
+  const fix=str=>{ if(typeof str!=="string") return str; if(map[str]&&map[str]!==str){ n++; return map[str]; }
+    if(str.includes("|")){ const parts=str.split("|"); let ch=false; const np=parts.map(x=>{ if(map[x]&&map[x]!==x){ ch=true; return map[x]; } return x; }); if(ch){ n++; return np.join("|"); } }
+    return str; };
+  const walk=o=>{ if(Array.isArray(o)){ for(let i=0;i<o.length;i++){ if(typeof o[i]==="string") o[i]=fix(o[i]); else if(o[i]&&typeof o[i]==="object") walk(o[i]); } return; }
+    for(const k of Object.keys(o)){ let v=o[k]; if(typeof v==="string") v=fix(v); else if(v&&typeof v==="object") walk(v);
+      const nk=fix(k); if(nk!==k){ if(o[nk]&&typeof o[nk]==="object"&&v&&typeof v==="object"&&!Array.isArray(v)) o[nk]={...v,...o[nk]}; else o[nk]=v; delete o[k]; } else o[k]=v; } };
+  for(const key of Object.keys(DB)){ if(key==="site") continue; const v=DB[key]; if(typeof v==="string") DB[key]=fix(v); else if(v&&typeof v==="object") walk(v); }
+  return n; }
+function saveRename(index){
+  const s=DB.students[index]; if(!s) return;
+  const oldMembers=groupMembers(s), inputs=[...document.querySelectorAll(".eName")];
+  const newMembers=inputs.map(x=>x.value.trim());
+  if(newMembers.some(x=>!x)){ alert("O nome não pode ficar vazio."); return; }
+  if(new Set(newMembers.map(x=>x.toLowerCase())).size!==newMembers.length){ alert("Dois alunos ficaram com o mesmo nome."); return; }
+  const map={}; oldMembers.forEach((o,i)=>{ if(newMembers[i]&&newMembers[i]!==o) map[o]=newMembers[i]; });
+  if(!Object.keys(map).length){ alert("Nenhum nome foi alterado."); return; }
+  const clash=Object.values(map).find(nm=>allMemberNames().some(x=>x.n===nm)&&!oldMembers.includes(nm));
+  if(clash&&!confirm(`Já existe um(a) aluno(a) chamado(a) "${clash}" no Studio. Continuar mesmo assim? (os registros vão se juntar)`)) return;
+  const oldName=s.name, newName=Array.isArray(s.members)&&s.members.length>1?newMembers.join(" + "):(oldMembers.length>1?newMembers.join(" + "):newMembers[0]);
+  if(oldName!==newName) map[oldName]=newName;
+  const before=DB.students.map(x=>studentKey(x));
+  const recBefore=new Set((DB.records||[]).map(r=>JSON.stringify(r)));
+  renameEverywhere(map);
+  DB.students.forEach((x,i)=>{ if(Array.isArray(x.members)&&x.members.length) x.name=x.members.length>1?x.members.join(" + "):x.members[0]; });
+  save(); closeModal(); renderAll();
+  DB.students.forEach((x,i)=>{ const k=studentKey(x); if(before[i]&&before[i]!==k) Cloud.enqueue("upsertStudent",{student:x,key:k,oldKey:before[i]}); });
+  (DB.records||[]).forEach(r=>{ if(!recBefore.has(JSON.stringify(r))) Cloud.enqueue("upsertRecord",{record:r}); });
+  toast?.(`Nome atualizado em todo o Studio: ${Object.entries(map).filter(([o])=>o!==oldName||oldMembers.length===1).map(([o,n])=>o+" → "+n).join(", ")||oldName+" → "+newName}`);
+}
 function openEditStudent(index){
   const s=DB.students[index];
   if(!s)return;
   showModal(`<div class="modalhead"><div><h2>Editar aluno / turma</h2><div class="muted">${esc(s.name)}</div></div><button class="btn" onclick="closeModal()">Fechar</button></div>
+  <div class="full site-item" style="background:#FFF8F1;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px">
+    <label style="margin:0 0 6px;display:block">✏️ ${groupMembers(s).length>1?"Nomes dos alunos":"Nome do aluno"}</label>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">${groupMembers(s).map(n=>`<input class="eName" value="${esc(n)}" placeholder="Nome">`).join("")}</div>
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap"><span class="muted small">Troca o nome em todos os dias da turma, diários, financeiro, contratos e reposições.</span><button type="button" class="btn small primary" onclick="saveRename(${index})">Salvar nome</button></div>
+  </div>
   <div class="formgrid">
     <div><label>Dia da semana</label><select id="eDay">${["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"].map(d=>`<option ${s.day===d?"selected":""}>${d}</option>`).join("")}</select></div>
     <div><label>Horário</label><input id="eTime" value="${esc(s.time||"")}" placeholder="Ex.: 18:00–19:00"></div>
