@@ -6457,10 +6457,13 @@ function delPend(id){ if(!confirm("Excluir esta pendência?")) return; DB.penden
 /* ---------- Contratos ---------- */
 const CT_STATUS=["⏳ A renovar","📤 Enviado","✍️ Assinado","🚫 Não renova"];
 var CT_UI={year:"2027",q:"",tab:"lista",remName:"",remDay:0};
+/* Alunos que entraram depois de out/2026: contrato atual ainda vale, ficam fora da rematrícula 2027 */
+const REM_SKIP_2027=["yara","bianca","amanda","glenda","bruna","janaina"];
+function remSkip2027(n){ const f=(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().split(/\s+/)[0]; return REM_SKIP_2027.includes(f); }
 function contractRows(year){
-  const recs=(DB.contracts||[]).filter(c=>c.year===year);
+  const recs=(DB.contracts||[]).filter(c=>c.year===year&&!(year==="2027"&&remSkip2027(c.name)));
   const rows=recs.map(c=>({...c,_rec:true}));
-  if(year==="2027"||year===String(new Date().getFullYear()+1)) allMemberNames().filter(x=>x.active).forEach(x=>{ if(!rows.some(r=>r.name===x.n)) rows.push({id:0,year,name:x.n,status:"⏳ A renovar",url:"",_rec:false}); });
+  if(year==="2027"||year===String(new Date().getFullYear()+1)) allMemberNames().filter(x=>x.active&&!(year==="2027"&&remSkip2027(x.n))).forEach(x=>{ if(!rows.some(r=>r.name===x.n)) rows.push({id:0,year,name:x.n,status:"⏳ A renovar",url:"",_rec:false}); });
   return rows.sort((a,b)=>a.name.localeCompare(b.name));
 }
 function contractStats(year){
@@ -6499,6 +6502,7 @@ function renderContratos(){
       <div class="muted small" style="margin-top:4px">Dica: crie a subpasta <b>2027</b> no Drive e cole o link dela aqui.</div></div>
   </div>
   ${ctTabsHTML()}
+  ${y==="2027"||CT_UI.tab==="rem"?`<div class="notice small" style="margin-top:10px">Fora da rematrícula 2027: <b>Yara, Bianca, Amanda, Glenda, Bruna e Janaína</b>. Entraram depois de outubro e ainda não completaram 6 meses, então o contrato atual continua valendo.</div>`:""}
   ${CT_UI.tab==="rem"?remHTML():`<div class="toolbar" style="justify-content:space-between;margin:14px 0 8px">
     <div class="pills">${years.map(x=>`<button class="pill ${x===y?"on":""}" onclick="CT_UI.year='${esc(x)}';renderContratos()">${esc(x)}</button>`).join("")}<button class="pill" onclick="newContractYear()">+ período</button></div>
     <div class="toolbar"><input placeholder="Buscar aluno…" value="${esc(CT_UI.q)}" oninput="CT_UI.q=this.value;clearTimeout(window.__ctq);window.__ctq=setTimeout(()=>{renderContratos();const i=document.querySelector('#contratos .toolbar input[placeholder^=Buscar]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" style="max-width:220px"><button class="btn" onclick="openAddContract()">+ Contrato de outro aluno</button></div>
@@ -6533,7 +6537,7 @@ Ahhhh, e um aviso importante: *a partir de março,* a mensalidade terá um *reaj
 Me confirma se tudo isso faz sentido pra você, assim posso te enviar o contrato novinho para você assinar e me mandar de volta! :)`;
 }
 function remHTML(){
-  const names=allMemberNames().filter(x=>x.active).map(x=>x.n).sort((a,b)=>a.localeCompare(b));
+  const names=allMemberNames().filter(x=>x.active&&!remSkip2027(x.n)).map(x=>x.n).sort((a,b)=>a.localeCompare(b));
   const di=CT_UI.remDay||0, D=REM_DAYS[di], nm=CT_UI.remName;
   return `<div class="card" style="margin-top:10px">
     <div class="eyebrow">Rematrícula 2027</div>
