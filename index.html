@@ -6458,7 +6458,12 @@ function delPend(id){ if(!confirm("Excluir esta pendência?")) return; DB.penden
 const CT_STATUS=["⏳ A renovar","📤 Enviado","✍️ Assinado","🚫 Não renova"];
 var CT_UI={year:"2027",q:"",tab:"lista",remName:"",remDay:0};
 /* Alunos que entraram depois de out/2026: contrato atual ainda vale, ficam fora da rematrícula 2027 */
-const REM_SKIP_2027=["yara","bianca","amanda","glenda","bruna","janaina"];
+const REM_SKIP_2027=["yara","bianca","amanda","bruna","janaina"];
+/* Sem o reajuste de +R$5 em março */
+const REM_NOREAJ_2027=["fernanda","laura"];
+function remFirst(n){ return (n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().split(/\s+/)[0]; }
+function remNoReaj(n){ return REM_NOREAJ_2027.includes(remFirst(n)); }
+function remImg(D,n){ return remNoReaj(n)?D.img.replace(".jpg","-sem-reajuste.jpg"):D.img; }
 function remSkip2027(n){ const f=(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().split(/\s+/)[0]; return REM_SKIP_2027.includes(f); }
 function contractRows(year){
   const recs=(DB.contracts||[]).filter(c=>c.year===year&&!(year==="2027"&&remSkip2027(c.name)));
@@ -6502,7 +6507,7 @@ function renderContratos(){
       <div class="muted small" style="margin-top:4px">Dica: crie a subpasta <b>2027</b> no Drive e cole o link dela aqui.</div></div>
   </div>
   ${ctTabsHTML()}
-  ${y==="2027"||CT_UI.tab==="rem"?`<div class="notice small" style="margin-top:10px">Fora da rematrícula 2027: <b>Yara, Bianca, Amanda, Glenda, Bruna e Janaína</b>. Entraram depois de outubro e ainda não completaram 6 meses, então o contrato atual continua valendo.</div>`:""}
+  ${y==="2027"||CT_UI.tab==="rem"?`<div class="notice small" style="margin-top:10px">Fora da rematrícula 2027: <b>Yara, Bianca, Amanda, Bruna e Janaína</b>. Entraram depois de outubro e ainda não completaram 6 meses, então o contrato atual continua valendo.</div>`:""}
   ${CT_UI.tab==="rem"?remHTML():`<div class="toolbar" style="justify-content:space-between;margin:14px 0 8px">
     <div class="pills">${years.map(x=>`<button class="pill ${x===y?"on":""}" onclick="CT_UI.year='${esc(x)}';renderContratos()">${esc(x)}</button>`).join("")}<button class="pill" onclick="newContractYear()">+ período</button></div>
     <div class="toolbar"><input placeholder="Buscar aluno…" value="${esc(CT_UI.q)}" oninput="CT_UI.q=this.value;clearTimeout(window.__ctq);window.__ctq=setTimeout(()=>{renderContratos();const i=document.querySelector('#contratos .toolbar input[placeholder^=Buscar]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" style="max-width:220px"><button class="btn" onclick="openAddContract()">+ Contrato de outro aluno</button></div>
@@ -6532,9 +6537,7 @@ A nossa renovação é por mais 6 meses, e olha só o que vem por aí: além de 
 
 Nossas aulas voltam na ${D.d}, ${D.dt}! Enquanto isso, curta seu descanso assistindo a muitos filmes e ouvindo muita música em inglês hahaha
 
-Ahhhh, e um aviso importante: *a partir de março,* a mensalidade terá um *reajuste de mais R$ 5,00.*
-
-Me confirma se tudo isso faz sentido pra você, assim posso te enviar o contrato novinho para você assinar e me mandar de volta! :)`;
+${remNoReaj(name)?"":"Ahhhh, e um aviso importante: *a partir de março,* a mensalidade terá um *reajuste de mais R$ 5,00.*\n\n"}Me confirma se tudo isso faz sentido pra você, assim posso te enviar o contrato novinho para você assinar e me mandar de volta! :)`;
 }
 function remHTML(){
   const names=allMemberNames().filter(x=>x.active&&!remSkip2027(x.n)).map(x=>x.n).sort((a,b)=>a.localeCompare(b));
@@ -6548,8 +6551,8 @@ function remHTML(){
       <div><label>Volta na</label><div class="pills">${REM_DAYS.map((x,i)=>`<button class="pill ${i===di?"on":""}" onclick="CT_UI.remDay=${i};renderContratos()">${x.d} ${x.dt}</button>`).join("")}</div></div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin-top:16px;align-items:start">
-      <div><img src="${D.img}" alt="Arte: o que vem por aí em 2027, voltamos na ${D.d}, ${D.dt}" style="width:100%;border-radius:12px;border:1px solid #eee;display:block">
-        <div class="toolbar" style="margin-top:8px"><a class="btn" style="text-decoration:none" href="${D.img}" download="EWD 2027 - volta ${D.d}.jpg">⬇️ Baixar imagem</a></div></div>
+      <div><img src="${remImg(D,nm)}" alt="Arte: o que vem por aí em 2027, voltamos na ${D.d}, ${D.dt}" style="width:100%;border-radius:12px;border:1px solid #eee;display:block">
+        <div class="toolbar" style="margin-top:8px"><a class="btn" style="text-decoration:none" href="${remImg(D,nm)}" download="EWD 2027 - volta ${D.d}.jpg">⬇️ Baixar imagem</a></div></div>
       <div><label style="font-weight:800">Mensagem</label>
         <textarea id="remMsg" style="width:100%;min-height:330px;margin-top:6px;font:inherit;line-height:1.45">${esc(remMsg(nm,di))}</textarea>
         <div class="toolbar" style="margin-top:8px;flex-wrap:wrap">
@@ -6565,7 +6568,7 @@ function remHTML(){
 function remWhats(){ const t=document.getElementById("remMsg").value, nm=CT_UI.remName; window.open(waLink(nm?memberPhone(nm):"",t),"_blank"); if(nm){ const c=ctGet("2027",nm); if(c.status==="⏳ A renovar"){ c.status="📤 Enviado"; c.sentAt=todayISO(); save(); } } }
 async function remShare(){
   const t=document.getElementById("remMsg").value, D=REM_DAYS[CT_UI.remDay||0];
-  try{ const blob=await (await fetch(D.img)).blob(); const file=new File([blob],`EWD 2027 - volta ${D.d}.jpg`,{type:"image/jpeg"});
+  try{ const blob=await (await fetch(remImg(D,CT_UI.remName))).blob(); const file=new File([blob],`EWD 2027 - volta ${D.d}.jpg`,{type:"image/jpeg"});
     if(navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.clipboard?.writeText(t); }catch(e){} await navigator.share({files:[file],text:t}); return; } }catch(e){ if(e&&e.name==="AbortError") return; }
   copyText(t); alert("Mensagem copiada. Baixe a imagem e anexe no WhatsApp junto com a mensagem."); }
 function ctEditLink(y,n){ const c=ctGet(y,n); const v=prompt("Link do contrato no Drive:",c.url||""); if(v===null) return; ctSet(y,n,"url",v.trim()); }
