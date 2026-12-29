@@ -38,6 +38,14 @@ h1{font-size:26px;margin:0 0 12px}h2{font-size:21px;margin:0 0 10px}
 .opt.on{background:var(--sel);border-color:var(--acc)}.opt.on .dot{border-color:var(--acc)}.opt.on .dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc)}
 .gap{border:1px solid #999;border-radius:4px;padding:10px 12px;font-size:17px;width:100%;max-width:360px}
 .qimg{display:block;max-width:100%;max-height:260px;border:1px solid var(--line);border-radius:4px;margin:0 0 14px}
+.words{display:flex;flex-wrap:wrap;gap:10px}
+.word{border:1px solid var(--line);background:#fff;border-radius:22px;padding:9px 18px;font-size:17px;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
+.word::before{content:"";width:16px;height:16px;border-radius:4px;border:2px solid #888;flex:none}
+.word.on{background:var(--sel);border-color:var(--acc);font-weight:700}.word.on::before{background:var(--acc);border-color:var(--acc)}
+.ctext{line-height:2.2;font-size:17.5px}.cw{white-space:nowrap}
+.cg{border:0;border-bottom:2px solid #888;background:var(--soft);font-family:"Courier New",monospace;font-size:17px;letter-spacing:.06em;padding:0 2px;margin:0 1px 0 0;height:1.5em;line-height:1.5em;vertical-align:baseline;border-radius:3px 3px 0 0}
+.cg:focus{border-bottom-color:var(--acc);background:var(--acc2)}
+.dta{width:100%;min-height:90px;border:1px solid #999;border-radius:4px;padding:10px 12px;font-size:17px;resize:vertical}
 .muted{color:var(--mute)}.small{font-size:14px}
 .btn{border:0;border-radius:4px;padding:11px 22px;font-weight:700;cursor:pointer;background:var(--bar);color:#fff;min-height:44px}
 .btn.l{background:#fff;color:var(--bar);border:1px solid var(--bar)}.btn:disabled{opacity:.45;cursor:not-allowed}
@@ -121,7 +129,19 @@ function build(){
 
 /* áudio: MP3 da Denise ou voz do navegador; no máximo 3 vezes */
 let playing=false, audioEl=null;
-function voices(){const v=(speechSynthesis.getVoices()||[]).filter(x=>/^en(-|_)US/i.test(x.lang));return {f:v.find(x=>/female|samantha|zira|aria|jenny|google us english/i.test(x.name))||v[0],m:v.find(x=>/(^|\W)(male|david|guy|alex|daniel|fred|eric)/i.test(x.name)&&!/female/i.test(x.name))||v[1]||v[0]}}
+/* escolhe a voz mais natural do aparelho: Natural/Online (Edge), Google US English (Chrome), Enhanced/Premium (Safari/iPhone) */
+let VOX=null;
+function voices(){ if(VOX) return VOX;
+  const all=(speechSynthesis.getVoices()||[]), us=all.filter(x=>/^en(-|_)US/i.test(x.lang)), en=all.filter(x=>/^en/i.test(x.lang));
+  const score=v=>{const n=v.name; let s=0;
+    if(/natural|neural/i.test(n)) s+=50; if(/online/i.test(n)) s+=20; if(/premium|enhanced/i.test(n)) s+=40;
+    if(/^google us english$/i.test(n)) s+=35; if(/^google/i.test(n)) s+=10; if(/^en(-|_)US/i.test(v.lang)) s+=15;
+    if(/compact|espeak|novelty|whisper|bad news|bells|boing|bubbles|cellos|jester|organ|trinoids|zarvox|albert|fred|junior|ralph|kathy/i.test(n)) s-=100; return s};
+  const F=/female|aria|jenny|ava|emma|michelle|samantha|allison|susan|zira|google us english|sonia|libby|joanna|salli|nicole/i, M=/(^|\W)(male|guy|andrew|brian|christopher|eric|roger|steffan|davis|tony|jason|ryan|thomas|evan|tom|aaron|david|mark|daniel|alex)(\W|$)/i;
+  const pool=us.length?us:en, best=list=>list.slice().sort((a,b)=>score(b)-score(a))[0];
+  const f=best(pool.filter(v=>F.test(v.name)&&!/male\b/i.test(v.name.replace(/female/i,""))))||best(pool), m=best(pool.filter(v=>M.test(v.name)&&!/female/i.test(v.name)))||best(en.filter(v=>/male/i.test(v.name)&&!/female/i.test(v.name)));
+  if(all.length) VOX={f,m:m||f,same:!m}; return VOX||{f:null,m:null,same:true}; }
+try{ speechSynthesis.onvoiceschanged=()=>{VOX=null;voices()} }catch(e){}
 function playsLeft(p){return 3-(st.plays[p.id]||0)}
 function playAudio(p,onDone,onProg){
   if(playing||playsLeft(p)<=0) return; playing=true; st.plays[p.id]=(st.plays[p.id]||0)+1; save();
@@ -129,7 +149,7 @@ function playAudio(p,onDone,onProg){
   if(p.audio){ audioEl=new Audio(p.audio); audioEl.ontimeupdate=()=>onProg&&audioEl.duration&&onProg(audioEl.currentTime/audioEl.duration); audioEl.onended=end; audioEl.onerror=end; audioEl.play().catch(end); return; }
   const V=voices(), lines=p.script||[]; let i=0;
   const next=()=>{ if(i>=lines.length) return end();
-    const l=lines[i++]; const u=new SpeechSynthesisUtterance(l.text); u.lang="en-US"; u.rate=.9; const vv=l.v==="m"?V.m:V.f; if(vv)u.voice=vv; if(l.v==="m"&&V.m===V.f)u.pitch=.7;
+    const l=lines[i++]; const u=new SpeechSynthesisUtterance(l.text); const vv=l.v==="m"?V.m:V.f; if(vv){u.voice=vv;u.lang=vv.lang}else u.lang="en-US"; u.rate=(vv&&/natural|neural|online|premium|enhanced/i.test(vv.name))?.95:.88; if(l.v==="m"&&V.same)u.pitch=.75;
     u.onend=()=>{onProg&&onProg(i/lines.length);setTimeout(next,350)}; u.onerror=()=>{onProg&&onProg(i/lines.length);setTimeout(next,100)}; speechSynthesis.speak(u) };
   try{speechSynthesis.cancel()}catch(e){} next();
 }
@@ -158,8 +178,25 @@ $("#bNext").onclick=()=>{ const x=SCREENS[st.idx];
   if(x.k==="intro"){ const n=(($("#nm")||{}).value||"").trim()||st.name; if(!PREV&&n.length<2){ $("#nm")&&$("#nm").focus(); return } st.name=n||"Preview"; save(); }
   if(x.k==="review") return submit(); go(st.idx+1); };
 
-function optsHTML(it){const v=st.answers[it.id];return it.t==="mc"?`<div class="opts">${it.o.map((o,j)=>`<button class="opt ${String(v)===String(j)?"on":""}" data-j="${j}"><span class="dot"></span><span>${esc(o)}</span></button>`).join("")}</div>`:`<input class="gap" value="${esc(v||"")}" placeholder="Type your answer" autocomplete="off">`}
-function bindQ(it,box){box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{st.answers[it.id]=b.dataset.j;save();box.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x===b))});const g=box.querySelector(".gap");if(g)g.oninput=()=>{st.answers[it.id]=g.value;save()}}
+const ansArr=id=>{try{const v=JSON.parse(st.answers[id]||"[]");return Array.isArray(v)?v:[]}catch(e){return []}};
+function optsHTML(it){const v=st.answers[it.id];
+  if(it.t==="mc") return `<div class="opts">${it.o.map((o,j)=>`<button class="opt ${String(v)===String(j)?"on":""}" data-j="${j}"><span class="dot"></span><span>${esc(o)}</span></button>`).join("")}</div>`;
+  if(it.t==="real"){const sel=ansArr(it.id).map(Number);return `<div class="words">${it.o.map((w,j)=>`<button class="word ${sel.includes(j)?"on":""}" data-j="${j}">${esc(w)}</button>`).join("")}</div><p class="muted small" style="margin-top:12px">Click only the words that exist in English.</p>`}
+  if(it.t==="fill"||it.t==="complete"){const typed=ansArr(it.id);let g=-1,html="";
+    it.segs.forEach((x,i)=>{ if(typeof x==="string"){ const nx=it.segs[i+1]; if(nx&&typeof nx!=="string"){ const m=x.match(/^([\s\S]*?)(\S*)$/); html+=esc(m[1])+`<span class="cw">`+esc(m[2]); } else html+=esc(x); return; }
+      g++; html+=`<input class="cg" data-g="${g}" maxlength="${x.n}" style="width:${(x.n*0.72+0.5).toFixed(2)}em" value="${esc(typed[g]||"")}" placeholder="${"_".repeat(x.n)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="missing letters ${g+1}"></span>`; });
+    return `<div class="ctext">${html}</div>`}
+  if(it.t==="dict") return `<div class="play" style="justify-content:flex-start;margin-bottom:14px"><button class="btn" id="dp">▶ Play</button><span class="plays" id="dpl"></span></div><textarea class="dta" id="dt" placeholder="Type what you hear" autocomplete="off" spellcheck="false">${esc(v||"")}</textarea>`;
+  return `<input class="gap" value="${esc(v||"")}" placeholder="Type your answer" autocomplete="off">`}
+function bindQ(it,box){
+  box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{st.answers[it.id]=b.dataset.j;save();box.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x===b))});
+  box.querySelectorAll(".word").forEach(b=>b.onclick=()=>{b.classList.toggle("on");st.answers[it.id]=JSON.stringify([...box.querySelectorAll(".word.on")].map(x=>+x.dataset.j));save()});
+  const cgs=[...box.querySelectorAll(".cg")]; cgs.forEach((c,i)=>{c.oninput=()=>{st.answers[it.id]=JSON.stringify(cgs.map(x=>x.value));save();if(c.value.length>=+c.maxLength&&cgs[i+1])cgs[i+1].focus()}});
+  const dt=box.querySelector("#dt"); if(dt){ dt.oninput=()=>{st.answers[it.id]=dt.value;save()};
+    const ap={id:it.id,audio:it.audio,script:[{v:"f",text:it.say||""}]};
+    const upd=()=>{if(!$("#dpl"))return;const n=playsLeft(ap);$("#dpl").textContent=n>0?`Plays left: ${n} of 3`:"You have used all 3 plays.";$("#dp").disabled=n<=0||playing};upd();
+    $("#dp").onclick=()=>{playAudio(ap,upd);upd()}; }
+  const g=box.querySelector(".gap");if(g)g.oninput=()=>{st.answers[it.id]=g.value;save()}}
 
 function render(){
   const x=SCREENS[st.idx]; $("#tTitle").textContent=TEST.title;
