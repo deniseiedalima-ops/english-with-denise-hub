@@ -4162,7 +4162,7 @@ function sitePublicData(){
   const fixWa=u=>String(u||"").replace(/(wa\.me\/)(\d{10,11})(?=\D|$)/,(m,a,n)=>a+"55"+n);
   s.links.forEach(l=>l.url=fixWa(l.url));
   s.products.forEach(p=>{ p.url=fixWa(p.url); (p.popupLinks||[]).forEach(x=>x.url=fixWa(x.url)); });
-  const w=DB.site.links.find(l=>l.type==="whatsapp"&&l.url&&l.visible!==false);
+  const w=DB.site.links.find(l=>l.type==="whatsapp"&&l.url&&l.visible!==false)||DB.site.links.find(l=>l.type==="whatsapp"&&l.url);
   const waBase=w?fixWa(siteLinkUrl({...w,message:""}).split("?")[0]):"";
   (s.sections||[]).forEach(x=>{
     if(x.kind==="enroll"){
