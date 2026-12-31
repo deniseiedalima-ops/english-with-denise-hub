@@ -4447,7 +4447,7 @@ function openSiteSection(id){
   </div>`;
   if(x.kind==="teachers") body=`<div class="formgrid">
     ${F("Título da seção","title","escolha com quem estudar",true)}
-    ${T("Frase de abertura (opcional)","intro",2,"Valores mensais para novos alunos. Incluem planejamento, materiais e acompanhamento. A mensalidade é fixa, inclusive em meses com cinco aulas.")}
+    ${T("Texto sobre os valores — aparece depois dos cards (opcional)","intro",2,"Valores mensais para novos alunos. Incluem planejamento, materiais e acompanhamento. A mensalidade é fixa, inclusive em meses com cinco aulas.")}
     ${(x.teachers||[]).map((t,k)=>{ const A=(f,ph,lab)=>`<div><label>${lab}</label><input value="${esc(t[f]||"")}" placeholder="${esc(ph)}" oninput="teacherSet('${id}','${t.id}','${f}',this.value)"></div>`, TA=(f,ph,lab,r=2)=>`<div class="full"><label>${lab}</label><textarea rows="${r}" placeholder="${esc(ph)}" oninput="teacherSet('${id}','${t.id}','${f}',this.value)">${esc(t[f]||"")}</textarea></div>`;
       return `<div class="full site-item" style="border-left:6px solid ${{lime:"#cfdc7c",lilac:"#b9a5dc",peach:"#efb98f",cream:"#e3d6c3"}[t.color||"lime"]}">
       <div class="site-item-row"><b style="flex:1">${k+1}. ${esc(t.name||"Professor")}</b><select style="max-width:130px" onchange="teacherSet('${id}','${t.id}','color',this.value,true)">${[["lime","🟢 Verde-limão"],["lilac","🟣 Lilás"],["peach","🟠 Pêssego"],["cream","⚪ Creme"]].map(([v,l])=>`<option value="${v}" ${(t.color||"lime")===v?"selected":""}>${l}</option>`).join("")}</select><button class="btn small" onclick="teacherSet('${id}','${t.id}','up')">↑</button><button class="btn small danger" onclick="teacherSet('${id}','${t.id}','del')">✕</button></div>
