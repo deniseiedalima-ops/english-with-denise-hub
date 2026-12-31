@@ -3908,7 +3908,9 @@ function howBand(id,bid,field,value){
   if(field==="del"){ x.band.splice(i,1); siteChanged(false); openSiteSection(id); return; }
   x.band[i][field]=value; siteChanged(false);
 }
-function teachersDefault(){ return {id:"sec_teachers",kind:"teachers",visible:true,title:"escolha com quem estudar",navLabel:"Professores",intro:"",
+function teachersDefault(){ return {id:"sec_teachers",kind:"teachers",visible:true,title:"escolha com quem estudar",navLabel:"Professores",
+  intro:"Valores mensais para novos alunos. Incluem planejamento, materiais e acompanhamento. A mensalidade é fixa, inclusive em meses com cinco aulas.",
+  closing:"ainda não sabe qual escolher? eu te ajudo na conversa inicial.",closingBtn:"conversar comigo",closingMsg:"Oi, Denise! Ainda não sei com quem estudar, pode me ajudar? ✨",
   waMsg:"Oi, Denise! Quero saber das aulas {prof} ✨",
   teachers:[
    {id:"tc1",color:"lime",kicker:"Inglês com acompanhamento de perto",name:"com a Denise",intro:"Aulas em dupla ou trio, com colegas do mesmo nível, plano personalizado e acompanhamento diretamente comigo.",
@@ -4168,7 +4170,7 @@ function sitePublicData(){
       x.ctaUrl=form||(waBase?waBase+"?text="+encodeURIComponent(x.waMsg||"Oi, Denise! Quero fazer minha pré-inscrição ✨"):"");
       (x.slots||[]).forEach(t=>{ t.url=form||(waBase?waBase+"?text="+encodeURIComponent(String(x.slotMsg||"").replace(/\{dia\}/g,(t.day||"").toLowerCase()).replace(/\{horario\}/g,t.time||"")):""); });
     }
-    if(x.kind==="teachers"){ (x.teachers||[]).forEach(t=>{ t.url=(waBase&&x.waMsg)?waBase+"?text="+encodeURIComponent(String(x.waMsg).replace(/\{prof\}/g,t.name||"")):""; }); }
+    if(x.kind==="teachers"){ x.closingUrl=waBase?waBase+"?text="+encodeURIComponent(x.closingMsg||"Oi, Denise! Ainda não sei com quem estudar, pode me ajudar? ✨"):""; (x.teachers||[]).forEach(t=>{ t.url=(waBase&&x.waMsg)?waBase+"?text="+encodeURIComponent(String(x.waMsg).replace(/\{prof\}/g,t.name||"")):""; }); }
     if(x.kind==="exams"){ const msg=n=>String(x.waMsg||"Oi, Denise! Quero me preparar para o {teste} ✨").replace(/\{teste\}/g,n||"teste de proficiência");
       (x.tests||[]).forEach(t=>{ t.url=waBase?waBase+"?text="+encodeURIComponent(msg(t.name)):""; });
       x.btnUrl=waBase?waBase+"?text="+encodeURIComponent(msg("teste de proficiência")):""; }
@@ -4445,7 +4447,7 @@ function openSiteSection(id){
   </div>`;
   if(x.kind==="teachers") body=`<div class="formgrid">
     ${F("Título da seção","title","escolha com quem estudar",true)}
-    ${T("Frase de abertura (opcional)","intro",2)}
+    ${T("Frase de abertura (opcional)","intro",2,"Valores mensais para novos alunos. Incluem planejamento, materiais e acompanhamento. A mensalidade é fixa, inclusive em meses com cinco aulas.")}
     ${(x.teachers||[]).map((t,k)=>{ const A=(f,ph,lab)=>`<div><label>${lab}</label><input value="${esc(t[f]||"")}" placeholder="${esc(ph)}" oninput="teacherSet('${id}','${t.id}','${f}',this.value)"></div>`, TA=(f,ph,lab,r=2)=>`<div class="full"><label>${lab}</label><textarea rows="${r}" placeholder="${esc(ph)}" oninput="teacherSet('${id}','${t.id}','${f}',this.value)">${esc(t[f]||"")}</textarea></div>`;
       return `<div class="full site-item" style="border-left:6px solid ${{lime:"#cfdc7c",lilac:"#b9a5dc",peach:"#efb98f",cream:"#e3d6c3"}[t.color||"lime"]}">
       <div class="site-item-row"><b style="flex:1">${k+1}. ${esc(t.name||"Professor")}</b><select style="max-width:130px" onchange="teacherSet('${id}','${t.id}','color',this.value,true)">${[["lime","🟢 Verde-limão"],["lilac","🟣 Lilás"],["peach","🟠 Pêssego"],["cream","⚪ Creme"]].map(([v,l])=>`<option value="${v}" ${(t.color||"lime")===v?"selected":""}>${l}</option>`).join("")}</select><button class="btn small" onclick="teacherSet('${id}','${t.id}','up')">↑</button><button class="btn small danger" onclick="teacherSet('${id}','${t.id}','del')">✕</button></div>
@@ -4458,6 +4460,9 @@ function openSiteSection(id){
         ${TA("note","Ex.: Abro poucas vagas por vez…","Observação no rodapé do card")}
       </div></div>`; }).join("")}
     <div class="full"><button class="btn small" onclick="teacherSet('${id}','','add')">+ Professor</button></div>
+    ${F("Frase no final da seção (opcional)","closing","ainda não sabe qual escolher? eu te ajudo na conversa inicial.",true)}
+    ${F("Texto do botão da frase final","closingBtn","conversar comigo")}
+    <div><label>Mensagem do WhatsApp desse botão</label><input value="${esc(x.closingMsg||"")}" placeholder="Oi, Denise! Ainda não sei com quem estudar, pode me ajudar? ✨" oninput="secSet('${id}','closingMsg',this.value)"></div>
     <div class="full"><label>Mensagem do WhatsApp ao clicar no card</label><input value="${esc(x.waMsg||"")}" placeholder="Oi, Denise! Quero saber das aulas {prof} ✨" oninput="secSet('${id}','waMsg',this.value)"><div class="muted small" style="margin-top:3px">{prof} vira o nome em destaque do card (ex.: “com a Liayna”). Vazio = cards sem botão.</div></div>
   </div>`;
   if(x.kind==="exams") body=`<div class="formgrid">

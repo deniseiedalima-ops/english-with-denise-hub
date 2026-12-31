@@ -236,6 +236,9 @@ button.cta{border:0;cursor:pointer;font-family:var(--font)}
 .tch-note{margin:0;font-size:15px;line-height:1.6}
 .tch-btn{margin-top:auto;align-self:flex-start;transform:translateY(18px);display:inline-flex;gap:6px;background:#26363a;color:#fff;text-decoration:none;font-weight:800;font-size:14.5px;padding:12px 20px;border-radius:999px}
 .tch-btn:hover{background:#000}
+.tch-close{margin-top:clamp(26px,4vw,40px);background:#2f241f;color:#fff;border-radius:28px;padding:clamp(22px,3.4vw,34px) clamp(24px,4vw,44px);display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.tch-close p{margin:0;font-family:var(--font);font-size:clamp(20px,2.4vw,26px);letter-spacing:-.02em;line-height:1.25}
+.tch-close .tch-btn{margin:0;transform:none;background:#f2ece2;color:#2f241f}.tch-close .tch-btn:hover{background:#fff}
 /* Preparatório para testes */
 .exams{color:#2e2a33;padding:0 clamp(4px,2vw,12px)}
 .ex-tests{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:4px 0 clamp(30px,4vw,44px)}
@@ -607,6 +610,7 @@ function teachersHTML(x){
         ${t.note?`<div class="tch-sep"></div><p class="tch-note">${esc(t.note)}</p>`:""}
         ${u?`<a class="tch-btn" href="${esc(u)}" target="_blank" rel="noopener">💬 quero saber mais</a>`:""}
       </article>`; }).join("")}</div>
+    ${x.closing?`<div class="tch-close"><p>${esc(x.closing)}</p>${safeUrl(x.closingUrl)?`<a class="tch-btn" href="${esc(safeUrl(x.closingUrl))}" target="_blank" rel="noopener">💬 ${esc(x.closingBtn||"conversar comigo")}</a>`:""}</div>`:""}
   </section>`;
 }
 function examsHTML(x){
