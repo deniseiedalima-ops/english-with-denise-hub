@@ -216,6 +216,26 @@ button.cta{border:0;cursor:pointer;font-family:var(--font)}
 .tk-unit{font:12.5px 'Special Elite',monospace;letter-spacing:.16em;text-transform:uppercase;color:#4a443d;margin-top:6px;max-width:130px}
 .pass-hand{text-align:right;font:500 clamp(28px,4.6vw,40px) 'Caveat',cursive;margin-top:22px;transform:rotate(-2deg)}
 @media(max-width:640px){.ticket{grid-template-columns:1fr}.tk-stub{border-left:0;border-top:3px dotted #6b6358;flex-direction:row;gap:10px;flex-wrap:wrap}.tk-unit{max-width:none}}
+/* Professores e valores */
+.tch{color:#26363a}
+.tch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:clamp(16px,2.4vw,28px);align-items:stretch}
+.tch-card{border-radius:30px;padding:clamp(28px,4vw,44px) clamp(24px,3.6vw,40px);display:flex;flex-direction:column;background:#e8efb8}
+.tch-card.c-lilac{background:#d6c9ea}.tch-card.c-peach{background:#f6dcc8}.tch-card.c-cream{background:#efe7da}
+.tch-k{font-weight:800;font-size:13px;letter-spacing:.09em;text-transform:uppercase;margin-bottom:14px}
+.tch-name{font-family:var(--font);font-weight:800;font-size:clamp(32px,4vw,44px);letter-spacing:-.04em;line-height:1.05;margin:0 0 18px}
+.tch-intro{font-size:clamp(16px,1.6vw,17.5px);line-height:1.65;margin:0 0 20px}
+.tch-list{margin:0 0 8px;padding-left:20px;display:grid;gap:12px}.tch-list li{font-size:16px;line-height:1.6}
+.tch-sep{border-top:1px solid #26363a33;margin:24px 0}
+.tch-q{display:block;font-size:17px;margin-bottom:10px}
+.tch-who{margin:0;font-size:16.5px;line-height:1.65}
+.tch-prices{margin-top:28px;display:grid;gap:20px}
+.tch-pr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.tch-pr>span:first-child{font-size:15.5px}
+.tch-pr b{font-family:var(--font);font-size:clamp(30px,3.6vw,40px);font-weight:800;letter-spacing:-.045em}
+.tch-pr small{font-size:15px;margin-left:2px}
+.tch-note{margin:0;font-size:15px;line-height:1.6}
+.tch-btn{margin-top:auto;align-self:flex-start;transform:translateY(18px);display:inline-flex;gap:6px;background:#26363a;color:#fff;text-decoration:none;font-weight:800;font-size:14.5px;padding:12px 20px;border-radius:999px}
+.tch-btn:hover{background:#000}
 /* Preparatório para testes */
 .exams{color:#2e2a33;padding:0 clamp(4px,2vw,12px)}
 .ex-tests{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:4px 0 clamp(30px,4vw,44px)}
@@ -431,13 +451,14 @@ function render(site){
     events:(x)=>eventsHTML(x),
     how:(x)=>howHTML(x),
     exams:(x)=>examsHTML(x),
+    teachers:(x)=>teachersHTML(x),
     about:(x)=>(x.title||x.box||x.more)?`<section class="about" id="sobre-mim">${x.photo?`<img class="about-ph" src="${esc(x.photo)}" alt="" style="object-position:${esc(x.photoPos||"50% 50%")}">`:""}<div style="${x.photo?"":"grid-column:1/-1;max-width:760px"}">${x.title?`<h2>${esc(x.title)}</h2>`:""}${x.box?`<div class="about-box">${esc(x.box)}</div>`:""}${x.more?`<p class="about-more">${esc(x.more)}</p>`:""}</div></section>`:"",
     message:(x)=>{if(!x.title&&!x.body) return ""; const t=TONES[x.tone]||TONES.lilas; return `<section><div class="msg" style="--mbg:${t[0]};--mfg:${t[1]}">${x.emoji?`<div class="msg-emoji">${esc(x.emoji)}</div>`:""}<div class="msg-main">${x.title?`<h3>${esc(x.title)}</h3>`:""}${x.body?`<p>${esc(x.body)}</p>`:""}</div>${x.btnLabel&&safeUrl(x.btnUrl)?`<a class="msg-btn" href="${esc(safeUrl(x.btnUrl))}" target="_blank" rel="noopener">${esc(x.btnLabel)} →</a>`:""}</div></section>`;}
   };
   const used=new Set();
   const built=sections.map(x=>{
     let html=(R[x.kind]||(()=>""))(x); if(!html||!html.trim()) return null;
-    const auto={exams:"Testes",about:"Sobre mim",enroll:"Aulas",how:"Como funciona",products:site.productsTitle||"Produtos",testimonials:"Depoimentos",contact:"Contato",events:"Eventos"}[x.kind];
+    const auto={teachers:"Professores",exams:"Testes",about:"Sobre mim",enroll:"Aulas",how:"Como funciona",products:site.productsTitle||"Produtos",testimonials:"Depoimentos",contact:"Contato",events:"Eventos"}[x.kind];
     let label=String(x.navLabel||auto||x.title||"").trim();
     if(x.kind==="events"&&x.title&&!x.navLabel) label=x.title;
     label=label.charAt(0).toUpperCase()+label.slice(1);
@@ -567,6 +588,25 @@ function howHTML(x){
     ${st.length?`<ol class="how-steps">${st.map((t,k)=>`<li class="how-step"><span class="how-n">${String(k+1).padStart(2,"0")}</span>${t.title?`<b>${esc(t.title)}</b>`:""}${t.text?`<p>${esc(t.text)}</p>`:""}${String(t.extra||"").trim()?`<ul class="how-extra">${String(t.extra).split("\n").map(l=>l.trim()).filter(Boolean).map(l=>`<li>${esc(l.replace(/^[+•✦-]\s*/,""))}</li>`).join("")}</ul>`:""}</li>`).join("")}</ol>`:""}
     ${x.bandTitle&&x.bandStyle==="cards"?bandCardsHTML(x,band):x.bandTitle?`<div class="how-band"><div>${x.bandKicker?`<div class="hb-k">${esc(x.bandKicker)}</div>`:""}<div class="hb-t">${esc(x.bandTitle)}</div></div>${band.length?`<div class="hb-items">${band.map(t=>`<p>${t.lead?`<b>${esc(t.lead)}</b> `:""}${esc(t.text||"")}</p>`).join("")}</div>`:""}</div>`:""}
     ${(x.btnLabel||(x.moreOn&&safeUrl(x.moreHref)))?`<div class="how-ctas">${x.btnLabel?`<a class="ev-btn" href="#pre-inscricao" onclick="return goSec(event,'pre-inscricao')">${esc(x.btnLabel)}</a>`:""}${x.moreOn&&safeUrl(x.moreHref)?`<a class="ev-btn how-more" href="${esc(safeUrl(x.moreHref))}" target="_blank" rel="noopener">${(x.moreMode||"wa")==="wa"?"💬 ":""}${esc(x.moreLabel||"Saber mais")}</a>`:""}</div>`:""}
+  </section>`;
+}
+function teachersHTML(x){
+  const list=(x.teachers||[]).filter(t=>t.name); if(!list.length) return "";
+  const money=v=>{ const n=Number(String(v).replace(/\./g,"").replace(",",".")); return isNaN(n)||!String(v).trim()?esc(v):"R$ "+n.toLocaleString("pt-BR",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2}); };
+  return `<section class="tch" id="professores">
+    ${x.title?`<h2 class="ev-title">${esc(x.title)}</h2>`:""}
+    ${x.intro?`<p class="how-intro">${esc(x.intro)}</p>`:""}
+    <div class="tch-grid">${list.map(t=>{ const bl=String(t.bullets||"").split("\n").map(l=>l.trim()).filter(Boolean), pr=(t.prices||[]).filter(p=>String(p.value||"").trim()), u=safeUrl(t.url);
+      return `<article class="tch-card c-${esc(t.color||"lime")}">
+        ${t.kicker?`<div class="tch-k">${esc(t.kicker)}</div>`:""}
+        <h3 class="tch-name">${esc(t.name)}</h3>
+        ${t.intro?`<p class="tch-intro">${esc(t.intro)}</p>`:""}
+        ${bl.length?`<ul class="tch-list">${bl.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:""}
+        ${t.who?`<div class="tch-sep"></div>${t.whoTitle?`<b class="tch-q">${esc(t.whoTitle)}</b>`:""}<p class="tch-who">${esc(t.who)}</p>`:""}
+        ${pr.length?`<div class="tch-prices">${pr.map(p=>`<div class="tch-pr"><span>${esc(p.label||"")}</span><span><b>${money(p.value)}</b>${p.suffix?`<small>${esc(p.suffix)}</small>`:""}</span></div>`).join("")}</div>`:""}
+        ${t.note?`<div class="tch-sep"></div><p class="tch-note">${esc(t.note)}</p>`:""}
+        ${u?`<a class="tch-btn" href="${esc(u)}" target="_blank" rel="noopener">💬 quero saber mais</a>`:""}
+      </article>`; }).join("")}</div>
   </section>`;
 }
 function examsHTML(x){

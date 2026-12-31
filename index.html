@@ -3867,7 +3867,7 @@ const SITE_PRODUCTS=[
 ];
 const SITE_FONTS=[["nunito","Nunito","Nunito"],["quicksand","Quicksand","Quicksand"],["fredoka","Fredoka","Fredoka"],["varela","Varela Round","Varela Round"],["mplus","M PLUS Rounded 1c","M PLUS Rounded"]];
 const SITE_DEFAULT_SECTIONS=[{id:"sec_products",kind:"products",visible:true},{id:"sec_testimonials",kind:"testimonials",visible:true},{id:"sec_contact",kind:"contact",visible:true,title:"Fale comigo",sub:"Me chama em qualquer um desses canais 💜"}];
-const SECTION_KINDS={exams:"🎯 Preparatório para testes",about:"👋 Sobre mim (foto + texto)",enroll:"📝 Pré-inscrição",feature:"✨ Produto em destaque",pricing:"💬 Serviço com preços",events:"📸 Eventos (fotos + texto)",how:"🧭 Como funciona (passo a passo)",products:"🛍️ Produtos",testimonials:"🎥 Depoimentos",contact:"💬 Fale comigo (contatos)",text:"📝 Texto",links:"🔗 Lista de links",message:"📣 Mensagem em destaque"};
+const SECTION_KINDS={teachers:"👩‍🏫 Professores e valores",exams:"🎯 Preparatório para testes",about:"👋 Sobre mim (foto + texto)",enroll:"📝 Pré-inscrição",feature:"✨ Produto em destaque",pricing:"💬 Serviço com preços",events:"📸 Eventos (fotos + texto)",how:"🧭 Como funciona (passo a passo)",products:"🛍️ Produtos",testimonials:"🎥 Depoimentos",contact:"💬 Fale comigo (contatos)",text:"📝 Texto",links:"🔗 Lista de links",message:"📣 Mensagem em destaque"};
 function enrollDefault(){ return {id:"sec_enroll",kind:"enroll",visible:true,brand:"English with Denise",label:"PRÉ-INSCRIÇÃO",title:"vagas abertas para o",titleEm:"1º semestre",startLabel:"começando em",startHi:"janeiro de 2027",slotsTitle:"Sugestão de horários",
   slots:[{id:"s1",day:"Segunda-feira",time:"12h–13h",note:""},{id:"s2",day:"Quarta-feira",time:"11h–12h",note:""},{id:"s3",day:"Quinta-feira",time:"15h–16h",note:""}],
   photo:"/pre-foto.jpg",caption:"see you in class?",showInfo:true,showPass:true,
@@ -3908,6 +3908,26 @@ function howBand(id,bid,field,value){
   if(field==="del"){ x.band.splice(i,1); siteChanged(false); openSiteSection(id); return; }
   x.band[i][field]=value; siteChanged(false);
 }
+function teachersDefault(){ return {id:"sec_teachers",kind:"teachers",visible:true,title:"escolha com quem estudar",navLabel:"Professores",intro:"",
+  waMsg:"Oi, Denise! Quero saber das aulas {prof} ✨",
+  teachers:[
+   {id:"tc1",color:"lime",kicker:"Inglês com acompanhamento de perto",name:"com a Denise",intro:"Aulas em dupla ou trio, com colegas do mesmo nível, plano personalizado e acompanhamento diretamente comigo.",
+    bullets:"Quem quer aprender com uma rotina leve e constante.\nAlunos do A1 ao B2 que querem ganhar segurança para falar.\nQuem quer viver o inglês também fora da aula, com o Culture Club.",
+    whoTitle:"Quem cuida do teu aprendizado?",who:"Aulas, planejamento personalizado e acompanhamento diretamente comigo, a partir dos teus objetivos e da tua rotina.",
+    prices:[{id:"p1",label:"1 aula por semana · em dupla ou trio",value:"295",suffix:"/mês por aluno"}],note:"Por enquanto, só turmas em dupla ou trio (aulas individuais em breve). Abro poucas vagas por vez, três vezes por ano."},
+   {id:"tc2",color:"lilac",kicker:"",name:"com a Liayna",intro:"",bullets:"",whoTitle:"Quem cuida do teu aprendizado?",who:"Aulas com professora parceira do meu time. Eu preparo o plano de aulas e acompanho a tua evolução.",prices:[{id:"p1",label:"1 aula por semana",value:"",suffix:"/mês"}],note:""},
+   {id:"tc3",color:"peach",kicker:"",name:"com o Jeremy",intro:"",bullets:"",whoTitle:"Quem cuida do teu aprendizado?",who:"Aulas com professor parceiro do meu time. Eu preparo o plano de aulas e acompanho a tua evolução.",prices:[{id:"p1",label:"1 aula por semana",value:"",suffix:"/mês"}],note:""}]}; }
+function teacherSet(id,tid,field,value,re){ const x=DB.site.sections.find(y=>y.id===id); if(!x) return; x.teachers=x.teachers||[];
+  if(field==="add"){ x.teachers.push({id:"tc"+Date.now(),color:["lime","lilac","peach"][x.teachers.length%3],kicker:"",name:"com ",intro:"",bullets:"",whoTitle:"Quem cuida do teu aprendizado?",who:"",prices:[{id:"p1",label:"1 aula por semana",value:"",suffix:"/mês"}],note:""}); siteChanged(false); openSiteSection(id); return; }
+  const i=x.teachers.findIndex(t=>t.id===tid); if(i<0) return;
+  if(field==="del"){ if(!confirm("Remover este professor da página?")) return; x.teachers.splice(i,1); siteChanged(false); openSiteSection(id); return; }
+  if(field==="up"){ if(i>0) [x.teachers[i-1],x.teachers[i]]=[x.teachers[i],x.teachers[i-1]]; siteChanged(false); openSiteSection(id); return; }
+  x.teachers[i][field]=value; siteChanged(false); if(re) openSiteSection(id); }
+function teacherPrice(id,tid,pid,field,value){ const x=DB.site.sections.find(y=>y.id===id); const t=x&&(x.teachers||[]).find(z=>z.id===tid); if(!t) return; t.prices=t.prices||[];
+  if(field==="add"){ t.prices.push({id:"p"+Date.now(),label:"2 aulas por semana",value:"",suffix:"/mês"}); siteChanged(false); openSiteSection(id); return; }
+  const i=t.prices.findIndex(p=>p.id===pid); if(i<0) return;
+  if(field==="del"){ t.prices.splice(i,1); siteChanged(false); openSiteSection(id); return; }
+  t.prices[i][field]=value; siteChanged(false); }
 function examsDefault(){ return {id:"sec_exams",kind:"exams",visible:true,title:"preparatório para testes",navLabel:"Testes",
   intro:"Vai fazer um teste de proficiência? A gente monta juntos o caminho até a nota que você precisa.",
   tests:[{id:"t1",name:"TEAP",desc:"Proficiência para mestrado, doutorado e concursos."},{id:"t2",name:"Duolingo English Test",desc:"Online, aceito por universidades no mundo todo."},{id:"t3",name:"TOEFL iBT",desc:"Para intercâmbio, graduação e pós no exterior."}],
@@ -4148,6 +4168,7 @@ function sitePublicData(){
       x.ctaUrl=form||(waBase?waBase+"?text="+encodeURIComponent(x.waMsg||"Oi, Denise! Quero fazer minha pré-inscrição ✨"):"");
       (x.slots||[]).forEach(t=>{ t.url=form||(waBase?waBase+"?text="+encodeURIComponent(String(x.slotMsg||"").replace(/\{dia\}/g,(t.day||"").toLowerCase()).replace(/\{horario\}/g,t.time||"")):""); });
     }
+    if(x.kind==="teachers"){ (x.teachers||[]).forEach(t=>{ t.url=(waBase&&x.waMsg)?waBase+"?text="+encodeURIComponent(String(x.waMsg).replace(/\{prof\}/g,t.name||"")):""; }); }
     if(x.kind==="exams"){ const msg=n=>String(x.waMsg||"Oi, Denise! Quero me preparar para o {teste} ✨").replace(/\{teste\}/g,n||"teste de proficiência");
       (x.tests||[]).forEach(t=>{ t.url=waBase?waBase+"?text="+encodeURIComponent(msg(t.name)):""; });
       x.btnUrl=waBase?waBase+"?text="+encodeURIComponent(msg("teste de proficiência")):""; }
@@ -4251,10 +4272,10 @@ function renderSite(){
       <div class="card"><h3 style="margin:0 0 4px">🧩 Seções da página</h3>
         <div class="muted small" style="margin-bottom:10px">A ordem aqui é a ordem na página. Crie blocos novos quando quiser.</div>
         ${s.sections.map((x,k)=>`<div class="prod-row ${x.visible===false?"off":""}" onclick="openSiteSection('${x.id}')">
-          <div class="main" style="flex:1;min-width:0"><b>${esc(SECTION_KINDS[x.kind]||x.kind)}</b>${["text","links","message","feature","pricing","events","how","about","exams"].includes(x.kind)||x.kind==="contact"?`<div class="meta">${esc(x.title||"(sem título)")}${x.visible===false?" · oculta":""}</div>`:x.kind==="enroll"?`<div class="meta">${esc([x.titleEm,x.startHi].filter(Boolean).join(" · "))} · ${(x.slots||[]).length} horário(s)</div>`:""}</div>
+          <div class="main" style="flex:1;min-width:0"><b>${esc(SECTION_KINDS[x.kind]||x.kind)}</b>${["text","links","message","feature","pricing","events","how","about","exams","teachers"].includes(x.kind)||x.kind==="contact"?`<div class="meta">${esc(x.title||"(sem título)")}${x.visible===false?" · oculta":""}</div>`:x.kind==="enroll"?`<div class="meta">${esc([x.titleEm,x.startHi].filter(Boolean).join(" · "))} · ${(x.slots||[]).length} horário(s)</div>`:""}</div>
           <div class="mini-actions" onclick="event.stopPropagation()"><button class="btn small" onclick="siteMove('sections','${x.id}',-1)" ${k?"":"disabled"}>↑</button><button class="btn small" onclick="siteMove('sections','${x.id}',1)" ${k<s.sections.length-1?"":"disabled"}>↓</button><button class="btn small" title="${x.visible===false?"Mostrar":"Ocultar"}" onclick="siteListSet('sections','${x.id}','visible',${x.visible===false});renderSite()">${x.visible===false?"🙈":"👁️"}</button>${["text","links","message"].includes(x.kind)?`<button class="btn small danger" onclick="siteRemove('sections','${x.id}')">✕</button>`:""}</div>
         </div>`).join("")}
-        <div class="toolbar" style="margin-top:6px"><button class="btn small" onclick="siteAddSection('text')">+ Texto</button><button class="btn small" onclick="siteAddSection('links')">+ Lista de links</button><button class="btn small" onclick="siteAddSection('message')">+ Mensagem em destaque</button><button class="btn small" onclick="siteAddSection('enroll')">+ Pré-inscrição</button><button class="btn small" onclick="siteAddSection('feature')">+ Produto em destaque</button><button class="btn small" onclick="siteAddSection('pricing')">+ Serviço com preços</button><button class="btn small" onclick="siteAddSection('events')">+ Eventos</button><button class="btn small" onclick="siteAddSection('how')">+ Como funciona</button><button class="btn small" onclick="siteAddSection('exams')">+ Preparatório para testes</button><button class="btn small" onclick="siteAddSection('about')">+ Sobre mim</button></div>
+        <div class="toolbar" style="margin-top:6px"><button class="btn small" onclick="siteAddSection('text')">+ Texto</button><button class="btn small" onclick="siteAddSection('links')">+ Lista de links</button><button class="btn small" onclick="siteAddSection('message')">+ Mensagem em destaque</button><button class="btn small" onclick="siteAddSection('enroll')">+ Pré-inscrição</button><button class="btn small" onclick="siteAddSection('feature')">+ Produto em destaque</button><button class="btn small" onclick="siteAddSection('pricing')">+ Serviço com preços</button><button class="btn small" onclick="siteAddSection('events')">+ Eventos</button><button class="btn small" onclick="siteAddSection('how')">+ Como funciona</button><button class="btn small" onclick="siteAddSection('exams')">+ Preparatório para testes</button><button class="btn small" onclick="siteAddSection('teachers')">+ Professores e valores</button><button class="btn small" onclick="siteAddSection('about')">+ Sobre mim</button></div>
       </div>
 
       <div class="card"><div class="toolbar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🔗 Botões de contato</h3><button class="btn small" onclick="siteAddLink()">+ Botão</button></div>
@@ -4324,6 +4345,7 @@ function siteAddSection(kind){
   if(kind==="about"){ Object.assign(base,{title:"Oi! Eu sou a Denise.",photo:"",box:"",more:""}); }
   if(kind==="how"){ Object.assign(base,howDefault(),{id:base.id}); }
   if(kind==="exams"){ Object.assign(base,examsDefault(),{id:base.id}); }
+  if(kind==="teachers"){ Object.assign(base,teachersDefault(),{id:base.id}); }
   if(kind==="events"){ Object.assign(base,eventsDefault(),{id:base.id}); }
   if(kind==="pricing"){ Object.assign(base,pricingDefault(),{id:base.id,visible:true,title:"novo serviço"}); }
   if(kind==="feature") Object.assign(base,{tone:"lilas",kicker:"Novo",title:"Novo produto",tagline:"",body:"",bullets:"",badge:"",btnLabel:"Quero participar",btnUrl:""});
@@ -4420,6 +4442,23 @@ function openSiteSection(id){
     ${F("Linha pequena (maiúsculas)","bandKicker","O aprendizado continua entre as aulas",true)}${F("Frase grande","bandTitle","Seu inglês tem acompanhamento de perto.",true)}
     <div class="full"><label class="homework-check"><input type="checkbox" ${x.bandStyle==="cards"?"checked":""} onchange="secSet('${id}','bandStyle',this.checked?'cards':'');openSiteSection('${id}')"><span>Mostrar os itens como cartões (nome, frase curta, informações e selo)</span></label></div>
     <div class="full"><label>${x.bandStyle==="cards"?"Cartões":"Itens da direita (começo em negrito + texto)"}</label>${(x.band||[]).map(t=>`<div class="site-item" style="margin-bottom:8px"><div class="site-item-row">${x.bandStyle==="cards"?`<input value="${esc(t.kicker||"")}" placeholder="Linha pequena (ex.: Clube de cultura)" style="max-width:220px" oninput="howBand('${id}','${t.id}','kicker',this.value)">`:""}<input value="${esc(t.lead||"")}" placeholder="${x.bandStyle==="cards"?"Nome (ex.: Culture Club)":"Começo em negrito"}" oninput="howBand('${id}','${t.id}','lead',this.value)"><button class="btn small danger" onclick="howBand('${id}','${t.id}','del')">✕</button></div><textarea rows="2" style="margin-top:6px" placeholder="${x.bandStyle==="cards"?"Frase curta":"Texto"}" oninput="howBand('${id}','${t.id}','text',this.value)">${esc(t.text||"")}</textarea>${x.bandStyle==="cards"?`<textarea rows="3" style="margin-top:6px" placeholder="Informações, uma por linha — Rótulo: texto (ex.: Onde: online, pelo Google Meet)" oninput="howBand('${id}','${t.id}','facts',this.value)">${esc(t.facts||"")}</textarea><div class="site-item-row" style="margin-top:6px"><input value="${esc(t.badge||"")}" placeholder="Selo (ex.: Alunos: 2 sessões grátis/mês)" oninput="howBand('${id}','${t.id}','badge',this.value)"><select style="max-width:130px" onchange="howBand('${id}','${t.id}','tone',this.value)">${[["lilas","Lilás"],["pessego","Pêssego"]].map(([k,l])=>`<option value="${k}" ${(t.tone||"lilas")===k?"selected":""}>${l}</option>`).join("")}</select></div>`:""}</div>`).join("")}<button class="btn small" onclick="howBand('${id}',null,'add')">+ ${x.bandStyle==="cards"?"Cartão":"Item"}</button></div>
+  </div>`;
+  if(x.kind==="teachers") body=`<div class="formgrid">
+    ${F("Título da seção","title","escolha com quem estudar",true)}
+    ${T("Frase de abertura (opcional)","intro",2)}
+    ${(x.teachers||[]).map((t,k)=>{ const A=(f,ph,lab)=>`<div><label>${lab}</label><input value="${esc(t[f]||"")}" placeholder="${esc(ph)}" oninput="teacherSet('${id}','${t.id}','${f}',this.value)"></div>`, TA=(f,ph,lab,r=2)=>`<div class="full"><label>${lab}</label><textarea rows="${r}" placeholder="${esc(ph)}" oninput="teacherSet('${id}','${t.id}','${f}',this.value)">${esc(t[f]||"")}</textarea></div>`;
+      return `<div class="full site-item" style="border-left:6px solid ${{lime:"#cfdc7c",lilac:"#b9a5dc",peach:"#efb98f",cream:"#e3d6c3"}[t.color||"lime"]}">
+      <div class="site-item-row"><b style="flex:1">${k+1}. ${esc(t.name||"Professor")}</b><select style="max-width:130px" onchange="teacherSet('${id}','${t.id}','color',this.value,true)">${[["lime","🟢 Verde-limão"],["lilac","🟣 Lilás"],["peach","🟠 Pêssego"],["cream","⚪ Creme"]].map(([v,l])=>`<option value="${v}" ${(t.color||"lime")===v?"selected":""}>${l}</option>`).join("")}</select><button class="btn small" onclick="teacherSet('${id}','${t.id}','up')">↑</button><button class="btn small danger" onclick="teacherSet('${id}','${t.id}','del')">✕</button></div>
+      <div class="formgrid" style="margin-top:8px">
+        ${A("kicker","Ex.: INGLÊS PARA O DIA A DIA E VIAGENS","Foco (aparece em maiúsculas)")}${A("name","com a Liayna","Nome em destaque")}
+        ${TA("intro","Para quem é, em uma frase","Frase de apresentação")}
+        ${TA("bullets","Um item por linha","Para quem é (um por linha)",3)}
+        ${A("whoTitle","Quem cuida do teu aprendizado?","Pergunta")}${TA("who","Como funcionam as aulas e o acompanhamento","Resposta")}
+        <div class="full"><label>Valores</label>${(t.prices||[]).map(p=>`<div class="site-item-row" style="margin-bottom:6px"><input value="${esc(p.label||"")}" placeholder="1 aula por semana" oninput="teacherPrice('${id}','${t.id}','${p.id}','label',this.value)"><input style="max-width:110px" value="${esc(p.value||"")}" placeholder="R$ (ex.: 295)" oninput="teacherPrice('${id}','${t.id}','${p.id}','value',this.value)"><input style="max-width:90px" value="${esc(p.suffix??"/mês")}" placeholder="/mês" oninput="teacherPrice('${id}','${t.id}','${p.id}','suffix',this.value)"><button class="btn small danger" onclick="teacherPrice('${id}','${t.id}','${p.id}','del')">✕</button></div>`).join("")}<button class="btn small" onclick="teacherPrice('${id}','${t.id}','','add')">+ valor</button><div class="muted small" style="margin-top:3px">Valor vazio = a linha não aparece na página.</div></div>
+        ${TA("note","Ex.: Abro poucas vagas por vez…","Observação no rodapé do card")}
+      </div></div>`; }).join("")}
+    <div class="full"><button class="btn small" onclick="teacherSet('${id}','','add')">+ Professor</button></div>
+    <div class="full"><label>Mensagem do WhatsApp ao clicar no card</label><input value="${esc(x.waMsg||"")}" placeholder="Oi, Denise! Quero saber das aulas {prof} ✨" oninput="secSet('${id}','waMsg',this.value)"><div class="muted small" style="margin-top:3px">{prof} vira o nome em destaque do card (ex.: “com a Liayna”). Vazio = cards sem botão.</div></div>
   </div>`;
   if(x.kind==="exams") body=`<div class="formgrid">
     ${F("Título","title","preparatório para testes",true)}
