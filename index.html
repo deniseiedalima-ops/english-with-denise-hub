@@ -6160,10 +6160,11 @@ function renderCulture(){
   const done=ss.filter(s=>Object.keys(s.att||{}).length).length;
   const totP=Object.values(st).reduce((a,x)=>a+x.p+x.mid,0);
   CC_UI.tab=isTeam()?"sessoes":(CC_UI.tab||"sessoes");
-  const ccTabs=isTeam()?"":`<div class="tabs cc-tabs"><button class="${CC_UI.tab==="sessoes"?"on":""}" onclick="CC_UI.tab='sessoes';renderCulture()">📅 Sessões</button><button class="${CC_UI.tab==="convites"?"on":""}" onclick="CC_UI.tab='convites';renderCulture()">🎟️ Convites dos alunos</button><button class="${CC_UI.tab==="mensagem"?"on":""}" onclick="CC_UI.tab='mensagem';renderCulture()">💬 Mensagem de confirmação</button></div>`;
+  const ccTabs=isTeam()?"":`<div class="tabs cc-tabs"><button class="${CC_UI.tab==="sessoes"?"on":""}" onclick="CC_UI.tab='sessoes';renderCulture()">📅 Sessões</button><button class="${CC_UI.tab==="convites"?"on":""}" onclick="CC_UI.tab='convites';renderCulture()">🎟️ Convites dos alunos</button><button class="${CC_UI.tab==="mensagem"?"on":""}" onclick="CC_UI.tab='mensagem';renderCulture()">💬 Mensagem de confirmação</button><button class="${CC_UI.tab==="inscricoes"?"on":""}" onclick="CC_UI.tab='inscricoes';renderCulture()">🔗 Link de inscrição</button></div>`;
   if(CC_UI.tab==="vendas"||CC_UI.tab==="cupons") CC_UI.tab="convites";
   if(CC_UI.tab==="convites"){ box.innerHTML=ccTabs+convitesTab(); return; }
   if(CC_UI.tab==="mensagem"){ box.innerHTML=ccTabs+mensagemTab(); return; }
+  if(CC_UI.tab==="inscricoes"&&!isTeam()){ box.innerHTML=ccTabs+inscricoesTab(); return; }
   box.innerHTML=ccTabs+`
   <div class="page-head"><div class="muted small">Sessões do mês (${c.perMonth} por mês), presença e notas de cada participante. Sincroniza entre você e ${esc(teamName())}.${monthISO()<c.start?` <span class="chip" style="background:#e7ddf3;color:#4b3a6b">começa em ${esc(monthLabel(c.start).toLowerCase())}</span>`:""} <span class="muted small">Início: <input type="month" value="${c.start}" style="width:auto;padding:2px 6px;display:inline-block" onchange="if(this.value){ccData().start=this.value;CC_UI.month='';ccSave()}"></span></div>
     <div class="toolbar" style="align-items:center"><button class="btn small" ${m<=c.start?"disabled":""} onclick="CC_UI.month=addMonths(CC_UI.month,-1);renderCulture()">‹</button><b style="min-width:150px;text-align:center">${monthLabel(m)}</b><button class="btn small" onclick="CC_UI.month=addMonths(CC_UI.month,1);renderCulture()">›</button></div></div>
@@ -6271,6 +6272,90 @@ function cvCancel(id){
   cv.status=st; cv.cancelTs=new Date().toISOString(); cvSyncAtt(cv); save(); renderCulture();
 }
 function cvDel(id){ if(!confirm("Apagar este registro de convite? (Use só se foi registrado por engano.)")) return; const cv=cvList().find(c=>c.id===id); if(cv){ cv.status="cancelou"; cvSyncAtt(cv); } DB.ccConvites=cvList().filter(c=>c.id!==id); save(); renderCulture(); }
+/* ---------- Culture Club → Link de inscrição (só a dona; fica em DB.ccVenda, que a equipe não lê nem grava) ----------
+   A página pública /culture lê /api/culture: sessões da aba Sessões (mês atual e o seguinte) + estes ajustes. */
+const CCV_TERMOS=[
+  {t:"Onde",d:"as sessões acontecem no Google Meet, com o acompanhamento de uma professora."},
+  {t:"Vaga",d:"a vaga fica garantida depois que o pagamento é confirmado pelo WhatsApp. Sessões gratuitas de alunos EWD também precisam ser confirmadas."},
+  {t:"Link",d:"o convite chega no e-mail informado. O link é pessoal e pode ser repassado para outra pessoa, desde que o aviso seja feito até 1 hora antes do início da sessão."},
+  {t:"Entrada",d:"o nome ou o e-mail usado no Meet precisa ser o mesmo do cadastro. Caso contrário, a entrada não é autorizada. Se algum imprevisto acontecer, entre em contato pelo WhatsApp."},
+  {t:"Faltas",d:"quem não puder ir deve avisar pelo WhatsApp até 1 hora antes do início da sessão, para tentar a troca por outra sessão do mesmo mês. Sem aviso, a sessão conta como usada."},
+  {t:"Cancelamento",d:"se uma sessão for cancelada pelo Culture Club, o participante escolhe entre outra data ou o reembolso em até 48 horas."},
+  {t:"Câmera e microfone",d:"são opcionais. Ninguém é obrigado a falar ou aparecer."},
+  {t:"Convivência",d:"o clube é um espaço acolhedor. Comportamentos considerados suspeitos não serão tolerados."},
+  {t:"Uso de imagem",d:"prints e fotos da sessão só são postados com autorização. Quem não autorizar pode participar do mesmo jeito."},
+  {t:"Dados",d:"nome, e-mail e telefone são usados só para organizar as sessões e para o contato sobre o clube."}
+];
+function ccvData(){
+  const v=DB.ccVenda=DB.ccVenda||{};
+  if(v.aberto==null) v.aberto=true;
+  if(v.precoSessao==null) v.precoSessao=20;
+  if(v.precoCombo==null) v.precoCombo=60;
+  if(v.gratisAluno==null) v.gratisAluno=2;
+  if(v.whatsapp==null) v.whatsapp="";
+  if(!v.intro) v.intro="Uma pausa na semana para assistir a uma boa história em inglês, com áudio e legenda, sem prova e sem pressa. Preencha o formulário abaixo para participar!";
+  if(!v.imagemTexto) v.imagemTexto="Prints e fotos da sessão em que eu apareça podem ser postados no Instagram e na comunidade do English with Denise.";
+  if(!Array.isArray(v.termos)) v.termos=CCV_TERMOS.map(x=>({id:"t"+Math.random().toString(36).slice(2,8),...x}));
+  return v;
+}
+function ccvUrl(){ return location.origin+"/culture"; }
+function ccvSiteWa(){ const w=(DB.site&&DB.site.links||[]).find(l=>l.type==="whatsapp"&&l.url); if(!w) return ""; const u=siteLinkUrl({...w,message:""}); const m=u.match(/wa\.me\/(\d+)/); return m?m[1]:""; }
+function ccvSet(f,v){ const d=ccvData(); d[f]=v; save(); }
+function ccvTerm(id,f,v){ const t=ccvData().termos.find(x=>x.id===id); if(t){ t[f]=v; save(); } }
+function ccvTermAdd(){ ccvData().termos.push({id:"t"+Date.now().toString(36),t:"",d:""}); save(); renderCulture(); }
+function ccvTermDel(id){ if(!confirm("Remover este combinado?")) return; const d=ccvData(); d.termos=d.termos.filter(x=>x.id!==id); save(); renderCulture(); }
+function ccvTermMove(id,k){ const a=ccvData().termos, i=a.findIndex(x=>x.id===id), j=i+k; if(i<0||j<0||j>=a.length) return; [a[i],a[j]]=[a[j],a[i]]; save(); renderCulture(); }
+function ccvTermReset(){ if(!confirm("Voltar os combinados para o texto padrão?")) return; delete ccvData().termos; ccvData(); save(); renderCulture(); }
+function ccvCopy(){ navigator.clipboard.writeText(ccvUrl()).then(()=>alert("Link copiado!")).catch(()=>prompt("Copie o link:",ccvUrl())); }
+function ccvAddToSite(){
+  if(!DB.site){ alert("A página de links ainda não foi criada."); return; }
+  const url=ccvUrl(); let l=DB.site.links.find(x=>x.url===url);
+  if(!l){ l={id:"l_cc_"+Date.now().toString(36),type:"outro",label:"Culture Club: inscrições",url,visible:true}; DB.site.links.push(l); } else l.visible=true;
+  save(); alert("Pronto! O link está na sua página de links. Você pode mudar o texto ou esconder em Página de links."); renderCulture();
+}
+function inscricoesTab(){
+  const v=ccvData(), c=ccData(), base=monthISO()<c.start?c.start:monthISO(), meses=[base,addMonths(base,1)];
+  const siteWa=ccvSiteWa(), naPagina=!!(DB.site&&DB.site.links.some(x=>x.url===ccvUrl()&&x.visible!==false));
+  const sess=m=>{ const ss=ccSessions(m); return ss.length?ss.map((s,i)=>`<li><b>${esc(s.title||("Sessão "+(s.num||i+1)))}</b> <span class="muted small">${esc([s.detail||s.type,s.date?new Date(s.date+"T12:00").toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"})+(s.time?" · "+s.time:""):"data a confirmar"].filter(Boolean).join(" · "))}</span></li>`).join(""):`<li class="muted small">${c.perMonth} sessões "a confirmar" (o mês ainda não foi aberto na aba Sessões)</li>`; };
+  return `
+  <div class="page-head"><div class="muted small">A página onde a pessoa escolhe as sessões e manda tudo para o seu WhatsApp. Só você vê esta aba.</div></div>
+  <div class="card" style="margin-bottom:14px">
+    <h3 style="margin:0 0 8px">🔗 Link da página</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><code style="background:#f4eefa;padding:8px 12px;border-radius:10px">${esc(ccvUrl())}</code>
+      <button class="btn small" onclick="ccvCopy()">Copiar link</button><a class="btn small" href="/culture" target="_blank">Abrir página</a>
+      <button class="btn small ${naPagina?"":"primary"}" onclick="ccvAddToSite()">${naPagina?"✓ Está na página de links":"Colocar na página de links"}</button></div>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap"><input id="ccvAberto" type="checkbox" style="width:18px;height:18px;flex:none" ${v.aberto!==false?"checked":""} onchange="ccvSet('aberto',this.checked)"><b style="cursor:pointer" onclick="document.getElementById('ccvAberto').click()">Inscrições abertas</b><span class="muted small">Desmarcado, a página avisa que as inscrições estão fechadas.</span></div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <h3 style="margin:0 0 8px">💰 Valores e WhatsApp</h3>
+    <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+      <div><label>1 sessão (R$)</label><input type="number" min="0" value="${esc(v.precoSessao)}" onchange="ccvSet('precoSessao',+this.value)"></div>
+      <div><label>Combo do mês: todas as sessões (R$)</label><input type="number" min="0" value="${esc(v.precoCombo)}" onchange="ccvSet('precoCombo',+this.value)"></div>
+      <div><label>Sessões grátis por mês (aluno EWD)</label><input type="number" min="0" value="${esc(v.gratisAluno)}" onchange="ccvSet('gratisAluno',+this.value)"></div>
+      <div><label>WhatsApp que recebe (com DDD)</label><input value="${esc(v.whatsapp)}" placeholder="${siteWa?"usa o da página de links: "+siteWa:"ex.: 85 99999-8888"}" onchange="ccvSet('whatsapp',this.value.trim());renderCulture()"></div>
+    </div>
+    <div class="muted small" style="margin-top:8px">${v.whatsapp?"":siteWa?`Vazio: as mensagens vão para o WhatsApp da sua página de links (${esc(siteWa)}).`:"⚠️ Sem número: coloque o seu WhatsApp aqui ou na Página de links."} Quem marca todas as sessões do mês ganha o combo automaticamente, se sair mais barato.</div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <h3 style="margin:0 0 8px">📅 Sessões que aparecem na página</h3>
+    <div class="muted small" style="margin-bottom:8px">Vêm da aba Sessões: sempre o mês atual e o seguinte. Título, tipo, data e horário de lá aparecem aqui (o link do Meet nunca vai para a página).</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">${meses.map(m=>`<div><b>${esc(monthLabel(m))}</b><ul style="margin:6px 0 0;padding-left:18px">${sess(m)}</ul></div>`).join("")}</div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <h3 style="margin:0 0 8px">✍️ Textos</h3>
+    <label>Texto de abertura</label><textarea rows="3" onchange="ccvSet('intro',this.value)">${esc(v.intro)}</textarea>
+    <label style="margin-top:10px;display:block">Autorização de uso de imagem (quadradinho opcional)</label><textarea rows="2" onchange="ccvSet('imagemTexto',this.value)">${esc(v.imagemTexto)}</textarea>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">📜 Combinados do Culture Club</h3><div><button class="btn small" onclick="ccvTermAdd()">+ Combinado</button> <button class="btn small" onclick="ccvTermReset()">Voltar ao padrão</button></div></div>
+    <div class="muted small" style="margin:6px 0 10px">A pessoa precisa marcar "Li e aceito os combinados" para enviar.</div>
+    ${v.termos.map((t,i)=>`<div style="display:grid;grid-template-columns:160px 1fr auto;gap:8px;align-items:start;margin-bottom:8px">
+      <input value="${esc(t.t)}" placeholder="Título" style="font-weight:700" onchange="ccvTerm('${t.id}','t',this.value)">
+      <textarea rows="2" placeholder="Texto" onchange="ccvTerm('${t.id}','d',this.value)">${esc(t.d)}</textarea>
+      <div style="display:flex;gap:4px"><button class="btn small" ${i===0?"disabled":""} onclick="ccvTermMove('${t.id}',-1)">↑</button><button class="btn small" ${i===v.termos.length-1?"disabled":""} onclick="ccvTermMove('${t.id}',1)">↓</button><button class="btn small" onclick="ccvTermDel('${t.id}')">✕</button></div>
+    </div>`).join("")}
+  </div>`;
+}
 function convitesTab(){
   const m=CC_UI.month, c=ccData(), cfg=cvCfg(), ss=ccSessions(m), list=cvList().filter(x=>x.month===m);
   const alunos=allMemberNames().filter(x=>x.active).map(x=>x.n);

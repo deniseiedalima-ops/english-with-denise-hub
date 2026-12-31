@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Culture Club · inscrição</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Quicksand:wght@500;700&family=Fraunces:ital@1&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg">
+<style>
+  :root{
+    --papel:#F3EDE2; --pessego:#F3DFCC; --lavanda:#DED5EA; --lilas:#B19CD9;
+    --tinta-lilas:#5E4A8C; --tinta:#2A2420; --laranja:#E0893A; --terracota:#A64B24;
+    --grafite:#6B625A; --branco:#fff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:"Quicksand",system-ui,sans-serif;font-weight:500;color:var(--tinta);
+    background:var(--papel);
+    background-image:radial-gradient(circle at 12% 8%, rgba(222,213,234,.7), transparent 40%),
+                     radial-gradient(circle at 92% 30%, rgba(243,223,204,.8), transparent 45%);
+    min-height:100vh;padding:28px 18px calc(120px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:520px;margin:0 auto}
+  header{text-align:center;margin-bottom:26px}
+  .brand{font-family:"Fredoka",sans-serif;font-weight:600;font-size:15px;color:var(--tinta-lilas);letter-spacing:.02em}
+  .brand span{color:var(--laranja)}
+  .tag{display:inline-block;font-family:"Special Elite",monospace;font-size:12px;letter-spacing:.12em;
+       text-transform:uppercase;color:var(--terracota);margin:18px 0 6px}
+  h1{font-family:"Fredoka",sans-serif;font-weight:600;font-size:44px;line-height:1;color:var(--tinta-lilas)}
+  h1 em{font-family:"Fraunces",serif;font-style:italic;font-weight:400;color:var(--laranja)}
+  .lead{margin-top:12px;font-size:16px;line-height:1.45;color:var(--grafite)}
+  .card{background:var(--branco);border-radius:22px;padding:20px 18px;margin-bottom:16px;
+        box-shadow:0 1px 0 rgba(42,36,32,.06),0 8px 24px -16px rgba(94,74,140,.35)}
+  .step{font-family:"Special Elite",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--lilas)}
+  h2{font-family:"Fredoka",sans-serif;font-weight:600;font-size:21px;color:var(--tinta);margin:4px 0 14px}
+  label.field{display:block}
+  input[type=text],input[type=email]{width:100%;font:inherit;font-size:17px;padding:14px 16px;border-radius:14px;
+       border:1.5px solid var(--lavanda);background:var(--papel);color:var(--tinta);outline:none}
+  input[type=text]:focus,input[type=email]:focus{border-color:var(--lilas);background:#fff}
+  .opts{display:grid;gap:10px}
+  .opts.two{grid-template-columns:1fr 1fr}
+  .opt{position:relative;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;
+       border:1.5px solid var(--lavanda);background:#fff;cursor:pointer;transition:.15s;-webkit-tap-highlight-color:transparent}
+  .opt input{position:absolute;opacity:0;pointer-events:none}
+  .opt .dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--lilas);display:grid;place-items:center}
+  .opt.check .dot{border-radius:7px}
+  .opt .dot::after{content:"";width:10px;height:10px;border-radius:inherit;background:transparent;transition:.15s}
+  .opt.on{border-color:var(--tinta-lilas);background:var(--lavanda)}
+  .opt.on .dot{border-color:var(--tinta-lilas)}
+  .opt.on .dot::after{background:var(--tinta-lilas)}
+  .opt .txt{flex:1;min-width:0}
+  .opt b{display:block;font-weight:700;font-size:16px}
+  .opt small{display:block;font-size:13.5px;color:var(--grafite);margin-top:2px;line-height:1.35}
+  .opt .price{font-family:"Fredoka",sans-serif;font-weight:600;font-size:17px;color:var(--laranja);white-space:nowrap}
+  .opt.disabled{opacity:.45;pointer-events:none}
+  .note{font-size:14px;line-height:1.45;color:var(--tinta-lilas);background:var(--lavanda);border-radius:14px;padding:12px 14px;margin-top:12px}
+  .hidden{display:none}
+  .summary{background:var(--tinta-lilas);color:#fff}
+  .summary .step{color:var(--pessego)}
+  .summary h2{color:#fff}
+  .summary ul{list-style:none;display:grid;gap:8px;font-size:15.5px}
+  .summary li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed rgba(255,255,255,.25);padding-bottom:8px}
+  .summary li span:last-child{text-align:right;font-weight:700}
+  .total{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px}
+  .total b{font-family:"Fredoka",sans-serif;font-weight:600;font-size:30px;color:var(--pessego)}
+  .empty{font-size:15px;opacity:.8}
+  .bar{position:fixed;left:0;right:0;bottom:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom));
+       background:linear-gradient(to top, var(--papel) 70%, rgba(243,237,226,0))}
+  .bar button{display:block;width:100%;max-width:520px;margin:0 auto;font-family:"Fredoka",sans-serif;font-weight:600;
+       font-size:18px;color:#fff;background:var(--laranja);border:0;border-radius:18px;padding:17px;cursor:pointer;
+       box-shadow:0 10px 24px -12px rgba(166,75,36,.7);-webkit-tap-highlight-color:transparent}
+  .bar button:disabled{background:#d8cfc4;box-shadow:none;cursor:not-allowed}
+  .hint{text-align:center;font-size:13px;color:var(--grafite);margin-top:6px}
+  details.termos{background:var(--papel);border-radius:14px;padding:12px 14px}
+  details.termos summary{font-weight:700;color:var(--tinta-lilas);cursor:pointer}
+  details.termos ol{margin:10px 0 2px 18px;display:grid;gap:8px;font-size:14px;line-height:1.45;color:var(--tinta)}
+  .sub{font-size:14.5px;line-height:1.45;color:var(--grafite);margin:-6px 0 14px}
+  .tabs{display:flex;gap:8px;margin-bottom:12px}
+  .tab{flex:1;font:inherit;font-weight:700;font-size:15px;padding:11px 8px;border-radius:999px;border:1.5px solid var(--lavanda);
+       background:#fff;color:var(--tinta-lilas);cursor:pointer;-webkit-tap-highlight-color:transparent;text-transform:capitalize}
+  .tab.on{background:var(--tinta-lilas);border-color:var(--tinta-lilas);color:#fff}
+  .tab .n{display:inline-block;min-width:20px;margin-left:6px;padding:1px 6px;border-radius:999px;background:var(--laranja);color:#fff;font-size:12px}
+  .all{display:block;width:100%;margin-top:12px;font:inherit;font-weight:700;font-size:15px;padding:13px;border-radius:14px;
+       border:1.5px dashed var(--laranja);background:var(--pessego);color:var(--terracota);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .note.combo{background:var(--pessego);color:var(--terracota);font-weight:700}
+  .summary li.mes{border-bottom:0;padding-bottom:0;margin-top:6px;font-family:"Special Elite",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--pessego)}
+  footer{text-align:center;font-family:"Special Elite",monospace;font-size:11px;letter-spacing:.14em;color:var(--grafite);margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" style="visibility:hidden">
+  <header>
+    <div class="brand">english with denise <span>✦</span></div>
+    <div class="tag" id="tagMes">inscrições abertas</div>
+    <h1>Culture <em>Club</em></h1>
+    <p class="lead" id="intro"></p>
+  </header>
+
+  <section class="card">
+    <div class="step">passo 1</div>
+    <h2>Seus dados</h2>
+    <label class="field"><input type="text" id="nome" placeholder="Seu nome" autocomplete="name"></label>
+    <label class="field" style="margin-top:10px"><input type="email" id="email" placeholder="Seu e-mail" autocomplete="email" inputmode="email"></label>
+    <p class="sub" style="margin:10px 0 0">É por ele que chega o convite da sessão, com o link.</p>
+  </section>
+
+  <section class="card">
+    <div class="step">passo 2</div>
+    <h2>Você é aluno do English with Denise?</h2>
+    <div class="opts two" id="perfil">
+      <label class="opt" data-v="aluno"><input type="radio" name="perfil"><span class="dot"></span><span class="txt"><b>Sim, sou</b></span></label>
+      <label class="opt" data-v="publico"><input type="radio" name="perfil"><span class="dot"></span><span class="txt"><b>Ainda não</b></span></label>
+    </div>
+    <div class="note hidden" id="notaAluno">Aluno EWD tem 2 sessões gratuitas por mês. Se quiser ir a mais, as extras saem por R$ 20 cada.</div>
+  </section>
+
+  <section class="card hidden" id="cardSessoes">
+    <div class="step">passo 3</div>
+    <h2>Escolha as suas sessões</h2>
+    <p class="sub" id="subPreco"></p>
+    <div class="tabs" id="tabs"></div>
+    <div class="opts" id="sessoes"></div>
+    <button class="all" id="todas" type="button">Quero todas as sessões do mês</button>
+    <div class="note combo hidden" id="notaCombo"></div>
+  </section>
+
+  <section class="card hidden" id="cardTermos">
+    <div class="step">passo 4</div>
+    <h2>Combinados do Culture Club</h2>
+    <details class="termos">
+      <summary>Ler os combinados</summary>
+      <ol id="termos"></ol>
+    </details>
+    <div class="opts" style="margin-top:12px">
+      <label class="opt check" id="okTermos"><input type="checkbox"><span class="dot"></span><span class="txt"><b>Li e aceito os combinados</b><small>Obrigatório para participar</small></span></label>
+      <label class="opt check" id="okImagem"><input type="checkbox"><span class="dot"></span><span class="txt"><b>Autorizo o uso da minha imagem</b><small id="imgTxt"></small></span></label>
+    </div>
+  </section>
+
+  <section class="card summary">
+    <div class="step">resumo</div>
+    <h2>Falta pouco para concluir seu agendamento no Culture Club!</h2>
+    <div id="resumo"><p class="empty">Escolha as opções acima para ver o resumo.</p></div>
+  </section>
+
+  <footer>dedication · hard work · culture</footer>
+</div>
+<div class="wrap hidden" id="aviso" style="text-align:center;padding-top:60px"><div class="brand">english with denise <span>✦</span></div><h1 style="margin-top:20px">Culture <em>Club</em></h1><p class="lead" id="avisoTxt"></p>
+</div>
+
+<div class="bar">
+  <button id="enviar" disabled>Realizar o pagamento</button>
+  <div class="hint" id="hint">Preencha seu nome e escolha o ingresso</div>
+</div>
+
+<script>
+let CONFIG=null;
+async function boot(){
+  try{
+    const r=await fetch("/api/culture",{cache:"no-store"}); const j=await r.json(); CONFIG=j.cc;
+  }catch(e){ CONFIG=null; }
+  if(!CONFIG){ return aviso("Não foi possível carregar as sessões agora. Tente de novo em alguns minutos."); }
+  if(!CONFIG.aberto){ return aviso("As inscrições estão fechadas no momento. Acompanhe o Instagram do English with Denise para saber quando abrem de novo."); }
+  CONFIG.precoCombo=CONFIG.precoCombo; CONFIG.gratisAlunoPorMes=CONFIG.gratisAluno;
+  const m={}; CONFIG.meses.forEach(x=>m[x.mes]=x.sessoes); CONFIG.meses=m;
+  document.getElementById("intro").textContent=CONFIG.intro;
+  document.getElementById("imgTxt").textContent=CONFIG.imagemTexto;
+  const esc0=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+  document.getElementById("termos").innerHTML=CONFIG.termos.map(t=>`<li>${t.t?`<b>${esc0(t.t)}:</b> `:""}${esc0(t.d)}</li>`).join("");
+  document.getElementById("notaAluno").textContent=`Aluno EWD tem ${CONFIG.gratisAluno} sessões gratuitas por mês. Se quiser ir a mais, as extras saem por R$ ${CONFIG.precoSessao} cada.`;
+  document.getElementById("subPreco").textContent=`1 sessão: R$ ${CONFIG.precoSessao}. Escolheu todas as sessões do mês? Vira combo e sai por R$ ${CONFIG.precoCombo}.`;
+  start();
+  document.getElementById("app").style.visibility="visible";
+}
+function aviso(t){ document.getElementById("app").remove(); document.querySelector(".bar").remove(); const a=document.getElementById("aviso"); a.classList.remove("hidden"); document.getElementById("avisoTxt").textContent=t; }
+function start(){
+const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const nomeMes = k => MESES[+k.slice(5,7)-1];
+const hoje = new Date();
+const atual = `${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,"0")}`;
+const chaves = Object.keys(CONFIG.meses).sort();
+
+const state = { perfil:null, mes:chaves[0], sel:new Set(), termos:false, imagem:false };
+const $ = s => document.querySelector(s);
+var brl = n => n === 0 ? "grátis" : "R$ " + n.toLocaleString("pt-BR");
+const esc = t => String(t).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+function contaMes(k){
+  const lista = CONFIG.meses[k];
+  const sel = lista.filter(x => state.sel.has(x.id));
+  if(!sel.length) return null;
+  const aluno = state.perfil === "aluno";
+  const linhas = sel.map((x,i) => [x, aluno && i < CONFIG.gratisAlunoPorMes ? 0 : CONFIG.precoSessao]);
+  const avulso = linhas.reduce((a,l)=>a+l[1],0);
+  const todas = sel.length === lista.length;
+  const combo = todas && CONFIG.precoCombo < avulso;
+  return { k, linhas, total: combo ? CONFIG.precoCombo : avulso, combo };
+}
+function contas(){ return chaves.map(contaMes).filter(Boolean); }
+
+function render(){
+  document.querySelectorAll("#perfil .opt").forEach(o=>o.classList.toggle("on", o.dataset.v===state.perfil));
+  $("#notaAluno").classList.toggle("hidden", state.perfil!=="aluno");
+  $("#cardSessoes").classList.toggle("hidden", !state.perfil);
+  $("#cardTermos").classList.toggle("hidden", !state.perfil);
+  $("#okTermos").classList.toggle("on", state.termos);
+  $("#okImagem").classList.toggle("on", state.imagem);
+
+  // abas dos meses
+  const tabs = $("#tabs"); tabs.innerHTML = "";
+  chaves.forEach(k=>{
+    const n = CONFIG.meses[k].filter(x=>state.sel.has(x.id)).length;
+    const b = document.createElement("button");
+    b.type="button"; b.className = "tab" + (k===state.mes?" on":"");
+    b.innerHTML = nomeMes(k) + (n ? `<span class="n">${n}</span>` : "");
+    b.onclick = ()=>{ state.mes = k; render(); };
+    tabs.appendChild(b);
+  });
+  tabs.style.display = chaves.length > 1 ? "flex" : "none";
+
+  // sessões do mês aberto
+  const box = $("#sessoes"); box.innerHTML = "";
+  const lista = CONFIG.meses[state.mes] || [];
+  lista.forEach(x=>{
+    const el = document.createElement("label");
+    el.className = "opt check" + (state.sel.has(x.id) ? " on":"");
+    el.innerHTML = `<input type="checkbox"><span class="dot"></span><span class="txt"><b>${esc(x.titulo)}</b><small>${esc([x.detalhe,x.data].filter(Boolean).join(" · "))}</small></span><span class="price">R$ ${CONFIG.precoSessao}</span>`;
+    el.addEventListener("click", e=>{ e.preventDefault(); state.sel.has(x.id) ? state.sel.delete(x.id) : state.sel.add(x.id); render(); });
+    box.appendChild(el);
+  });
+  const todasMarcadas = lista.length && lista.every(x=>state.sel.has(x.id));
+  $("#todas").textContent = todasMarcadas ? "Desmarcar todas as sessões" : `Quero todas as sessões de ${nomeMes(state.mes)}`;
+  const c = contaMes(state.mes);
+  const nc = $("#notaCombo");
+  if(c && c.combo){ nc.textContent = `Combo aplicado: todas as sessões de ${nomeMes(state.mes)} por R$ ${CONFIG.precoCombo}.`; nc.classList.remove("hidden"); }
+  else nc.classList.add("hidden");
+
+  // resumo
+  const cs = contas(); const total = cs.reduce((a,c)=>a+c.total,0);
+  const r = $("#resumo"); const nome = $("#nome").value.trim();
+  if(!cs.length){ r.innerHTML = `<p class="empty">Escolha as opções acima para ver o resumo.</p>`; }
+  else {
+    r.innerHTML = `<ul>
+      ${nome ? `<li><span>Nome</span><span>${esc(nome)}</span></li>` : ""}
+      ${$("#email").value.trim() ? `<li><span>E-mail</span><span>${esc($("#email").value.trim())}</span></li>` : ""}
+      <li><span>Perfil</span><span>${state.perfil==="aluno"?"Aluno EWD":"Público geral"}</span></li>
+      ${cs.map(c => `<li class="mes"><span>${nomeMes(c.k)}${c.combo?" · combo":""}</span><span></span></li>` +
+        (c.combo
+          ? `<li><span>Combo do mês (todas as sessões)</span><span>${brl(c.total)}</span></li>`
+          : c.linhas.map(l=>`<li><span>${esc(l[0].titulo)} (${esc(l[0].data)})</span><span>${brl(l[1])}</span></li>`).join(""))
+      ).join("")}
+    </ul><div class="total"><span>Total</span><b>${total===0?"gratuito":brl(total)}</b></div>`;
+  }
+  const falta = pronto();
+  $("#enviar").disabled = !!falta;
+  $("#enviar").textContent = (cs.length && total === 0) ? "Confirmar agendamento" : "Realizar o pagamento";
+  $("#hint").textContent = falta || "Você vai para o WhatsApp com tudo o que escolheu";
+}
+
+const emailOk = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("#email").value.trim());
+function pronto(){
+  if(!$("#nome").value.trim()) return "Preencha seu nome";
+  if(!state.perfil) return "Diga se você é aluno EWD";
+  if(!state.sel.size) return "Escolha pelo menos uma sessão";
+  if(!emailOk()) return "Preencha um e-mail válido";
+  if(!state.termos) return "Aceite os combinados do clube";
+  return "";
+}
+
+document.querySelectorAll("#perfil .opt").forEach(o=>o.addEventListener("click", e=>{
+  e.preventDefault(); state.perfil=o.dataset.v; render();
+}));
+$("#nome").addEventListener("input", render);
+$("#email").addEventListener("input", render);
+$("#okTermos").addEventListener("click", e=>{ e.preventDefault(); state.termos=!state.termos; render(); });
+$("#okImagem").addEventListener("click", e=>{ e.preventDefault(); state.imagem=!state.imagem; render(); });
+$("#todas").addEventListener("click", ()=>{
+  const lista = CONFIG.meses[state.mes];
+  const todas = lista.every(x=>state.sel.has(x.id));
+  lista.forEach(x => todas ? state.sel.delete(x.id) : state.sel.add(x.id));
+  render();
+});
+
+$("#enviar").addEventListener("click", ()=>{
+  if(pronto()) return;
+  const cs = contas(); const total = cs.reduce((a,c)=>a+c.total,0);
+  const linhas = [];
+  cs.forEach(c=>{
+    linhas.push("", `${nomeMes(c.k)[0].toUpperCase()+nomeMes(c.k).slice(1)}${c.combo ? " (combo do mês, " + brl(c.total) + ")" : ""}:`);
+    c.linhas.forEach(l => linhas.push(`- ${l[0].titulo} (${l[0].data})${c.combo ? "" : ": " + brl(l[1])}`));
+  });
+  const msg = [
+    `Oi, Denise! Quero participar do Culture Club :)`,
+    ``,
+    `Nome: ${$("#nome").value.trim()}`,
+    `E-mail: ${$("#email").value.trim()}`,
+    `Perfil: ${state.perfil==="aluno"?"aluno EWD":"público geral"}`,
+    ...linhas,
+    ``,
+    `Total: ${total===0?"gratuito":brl(total)}`,
+    ``,
+    `Combinados do clube: aceitos`,
+    `Uso de imagem: ${state.imagem ? "autorizo" : "não autorizo"}`
+  ].join("\n");
+  const url = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
+  window.open(url, "_blank") || (location.href = url);
+});
+
+render();
+}
+boot();
+</script>
+</body>
+</html>
