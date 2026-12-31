@@ -3910,7 +3910,7 @@ function howBand(id,bid,field,value){
 }
 function teachersDefault(){ return {id:"sec_teachers",kind:"teachers",visible:true,title:"escolha com quem estudar",navLabel:"Professores",
   intro:"Valores mensais para novos alunos. Incluem planejamento, materiais e acompanhamento. A mensalidade é fixa, inclusive em meses com cinco aulas.",
-  closing:"ainda não sabe qual escolher? eu te ajudo na conversa inicial.",closingBtn:"conversar comigo",closingMsg:"Oi, Denise! Ainda não sei com quem estudar, pode me ajudar? ✨",
+  closing:"ainda não sabe qual escolher? eu te ajudo na conversa inicial.",closingBtn:"quero ter aulas",closingMsg:"Oi, Denise! Quero ter aulas ✨",
   waMsg:"Oi, Denise! Quero saber das aulas {prof} ✨",
   teachers:[
    {id:"tc1",color:"lime",kicker:"Inglês com acompanhamento de perto",name:"com a Denise",intro:"Aulas em dupla ou trio, com colegas do mesmo nível, plano personalizado e acompanhamento diretamente comigo.",
@@ -4172,7 +4172,7 @@ function sitePublicData(){
       x.ctaUrl=form||(waBase?waBase+"?text="+encodeURIComponent(x.waMsg||"Oi, Denise! Quero fazer minha pré-inscrição ✨"):"");
       (x.slots||[]).forEach(t=>{ t.url=form||(waBase?waBase+"?text="+encodeURIComponent(String(x.slotMsg||"").replace(/\{dia\}/g,(t.day||"").toLowerCase()).replace(/\{horario\}/g,t.time||"")):""); });
     }
-    if(x.kind==="teachers"){ x.closingUrl=waBase?waBase+"?text="+encodeURIComponent(x.closingMsg||"Oi, Denise! Ainda não sei com quem estudar, pode me ajudar? ✨"):""; (x.teachers||[]).forEach(t=>{ t.url=(waBase&&x.waMsg)?waBase+"?text="+encodeURIComponent(String(x.waMsg).replace(/\{prof\}/g,t.name||"")):""; }); }
+    if(x.kind==="teachers"){ x.closingUrl=waBase?waBase+"?text="+encodeURIComponent(x.closingMsg||"Oi, Denise! Quero ter aulas ✨"):""; (x.teachers||[]).forEach(t=>{ t.url=(waBase&&x.waMsg)?waBase+"?text="+encodeURIComponent(String(x.waMsg).replace(/\{prof\}/g,t.name||"")):""; }); }
     if(x.kind==="exams"){ const msg=n=>String(x.waMsg||"Oi, Denise! Quero me preparar para o {teste} ✨").replace(/\{teste\}/g,n||"teste de proficiência");
       (x.tests||[]).forEach(t=>{ t.url=waBase?waBase+"?text="+encodeURIComponent(msg(t.name)):""; });
       x.btnUrl=waBase?waBase+"?text="+encodeURIComponent(msg("teste de proficiência")):""; }
@@ -4463,10 +4463,10 @@ function openSiteSection(id){
       </div></div>`; }).join("")}
     <div class="full"><button class="btn small" onclick="teacherSet('${id}','','add')">+ Professor</button></div>
     ${F("Frase no final da seção (opcional)","closing","ainda não sabe qual escolher? eu te ajudo na conversa inicial.",true)}
-    ${F("Texto do botão da frase final","closingBtn","conversar comigo")}
+    ${F("Texto do botão (abre o seu WhatsApp)","closingBtn","quero ter aulas")}
     <div class="full" style="background:#EAF6EC;border-radius:12px;padding:10px 12px"><label>📱 Seu número de WhatsApp (para os botões abrirem a conversa com você)</label><input value="${esc(DB.site.waNumber||"")}" placeholder="Ex.: 99 98888-7777" oninput="siteSet('waNumber',this.value)"><div class="muted small" style="margin-top:3px">${DB.site.links.some(l=>l.type==="whatsapp"&&l.url)?"Você já tem um link de WhatsApp em Links — ele é usado primeiro.":"Não achei um link do tipo WhatsApp em Links, então os botões usam este número."} Vale para todos os botões de WhatsApp da página.</div></div>
-    <div><label>Mensagem do WhatsApp desse botão</label><input value="${esc(x.closingMsg||"")}" placeholder="Oi, Denise! Ainda não sei com quem estudar, pode me ajudar? ✨" oninput="secSet('${id}','closingMsg',this.value)"></div>
-    <div class="full"><label>Mensagem do WhatsApp ao clicar no card</label><input value="${esc(x.waMsg||"")}" placeholder="Oi, Denise! Quero saber das aulas {prof} ✨" oninput="secSet('${id}','waMsg',this.value)"><div class="muted small" style="margin-top:3px">{prof} vira o nome em destaque do card (ex.: “com a Liayna”). Vazio = cards sem botão.</div></div>
+    <div><label>Mensagem do WhatsApp desse botão</label><input value="${esc(x.closingMsg||"")}" placeholder="Oi, Denise! Quero ter aulas ✨" oninput="secSet('${id}','closingMsg',this.value)"></div>
+
   </div>`;
   if(x.kind==="exams") body=`<div class="formgrid">
     ${F("Título","title","preparatório para testes",true)}

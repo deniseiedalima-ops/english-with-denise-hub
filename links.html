@@ -608,10 +608,9 @@ function teachersHTML(x){
         ${t.who?`<div class="tch-sep"></div>${t.whoTitle?`<b class="tch-q">${esc(t.whoTitle)}</b>`:""}<p class="tch-who">${esc(t.who)}</p>`:""}
         ${pr.length?`<div class="tch-prices">${pr.map(p=>`<div class="tch-pr"><span>${esc(p.label||"")}</span><span><b>${money(p.value)}</b>${p.suffix?`<small>${esc(p.suffix)}</small>`:""}</span></div>`).join("")}</div>`:""}
         ${t.note?`<div class="tch-sep"></div><p class="tch-note">${esc(t.note)}</p>`:""}
-        ${u?`<a class="tch-btn" href="${esc(u)}" target="_blank" rel="noopener">💬 quero saber mais</a>`:""}
       </article>`; }).join("")}</div>
     ${x.intro?`<p class="tch-after">${esc(x.intro)}</p>`:""}
-    ${x.closing?`<div class="tch-close"><p>${esc(x.closing)}</p>${safeUrl(x.closingUrl)?`<a class="ev-btn" href="${esc(safeUrl(x.closingUrl))}" target="_blank" rel="noopener">${esc(x.closingBtn||"conversar comigo")}</a>`:`<a class="ev-btn" href="#contato" onclick="return goSec(event,document.getElementById('pre-inscricao')?'pre-inscricao':'contato')">${esc(x.closingBtn||"conversar comigo")}</a>`}</div>`:""}
+    ${x.closing?`<div class="tch-close"><p>${esc(x.closing)}</p>${safeUrl(x.closingUrl)?`<a class="ev-btn" href="${esc(safeUrl(x.closingUrl))}" target="_blank" rel="noopener">${esc(x.closingBtn||"quero ter aulas")}</a>`:`<a class="ev-btn" href="#contato" onclick="return goSec(event,document.getElementById('pre-inscricao')?'pre-inscricao':'contato')">${esc(x.closingBtn||"quero ter aulas")}</a>`}</div>`:""}
   </section>`;
 }
 function examsHTML(x){
