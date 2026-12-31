@@ -2651,7 +2651,7 @@ function syncMerge(local,remote,st){
     const rCh=first||rt>st.baseLocal-120000;
     if(!rCh) return;
     conflicts++;                                       // os dois mexeram → junta tudo
-    const m=rt>lt?unionMerge(R,L):unionMerge(L,R);
+    const m=(k==="site")?deepClone(rt>=lt?R:L):(rt>lt?unionMerge(R,L):unionMerge(L,R));   // página de links: vale a versão editada por último (juntar misturava textos antigos)
     if(JSON.stringify(m)!==JSON.stringify(L)){ out[k]=m; changedLocal=true; }
     out._kts[k]=Date.now();
   });
@@ -2800,7 +2800,7 @@ var Cloud = {
     if(isTeam()){ const base=ensureGroupData(deepClone(INITIAL)); ["finance","leads","contracts","cancellations","wrappeds","certificates","ideas","projects","avisos","notas"].forEach(k=>{ if(Array.isArray(base[k])) base[k]=[]; }); base.payments={}; delete base.cashflow; delete base.site; data={...base,...data}; }
     const d=applyCurriculum(ensureGroupData(data));
     d.weeklyPlanning=d.weeklyPlanning||{}; d.meetingNotes=d.meetingNotes||[]; d.ideas=d.ideas||[];
-    DB=d; save(DB,{touch:false}); __keySig=keySigs(DB); renderAll();
+    DB=d; save(DB,{touch:false}); __keySig=keySigs(DB); __siteBase=null; renderAll();
   },
   async applyRemote(remote){ const d=deepClone(remote); this.applyMerged(d); },
   async push(){
@@ -3943,9 +3943,6 @@ function featureDefaults(){ return [
    body:"O Open Doors é um encontro com quem abriu portas com o inglês: pessoas que alavancaram a carreira, trabalham remoto, fizeram intercâmbio ou foram morar em outro país. Elas contam como foi o caminho, o que o idioma mudou na vida delas e respondem às suas perguntas, de pertinho. É aberto a todos os públicos — você não precisa ser aluno para participar.",
    bullets:"Convidados com histórias reais\nCarreira, trabalho remoto, intercâmbio e vida fora\nAberto a todos os públicos",badge:"Alunos EWD têm cupom de desconto",btnLabel:"Quero participar",btnUrl:""}]; }
 function ensureSite(){
-  if(DB.site && Array.isArray(DB.site.sections) && !DB.site.examsMig){ DB.site.examsMig=1;
-    if(!DB.site.sections.some(x=>x.kind==="exams")){ const ex=examsDefault(); const h=DB.site.sections.findIndex(x=>x.kind==="how"), c=DB.site.sections.findIndex(x=>x.kind==="contact");
-      const at=h>=0?h+1:(c>=0?c:DB.site.sections.length); DB.site.sections.splice(at,0,ex); try{ save(DB,{touch:false}); }catch(e){} } }
   if(DB.site && !DB.site.popupMigrated){
     const g=(DB.site.products||[]).find(p=>p.id==="p_guided");
     if(g && !g.mode){ g.mode="popup"; g.popupTitle=g.popupTitle||"Guided Immersion in English"; g.popupText=g.popupText||"Primeiro descubra a série ideal para você e depois escolha o seu material 💛";
@@ -4067,7 +4064,21 @@ function ensureSite(){
   };
   save(DB,{touch:false});
 }
-function siteChanged(rerender){ save(); sitePreview(); if(rerender) renderSite(); }
+/* Versões anteriores da página de links (só textos e ordem; as fotos ficam as atuais) */
+function siteStrip(v){ if(typeof v==="string") return (v.startsWith("data:")&&v.length>400)?"__img__":v; if(Array.isArray(v)) return v.map(siteStrip); if(v&&typeof v==="object"){ const o={}; for(const k in v) o[k]=siteStrip(v[k]); return o; } return v; }
+function siteUnstrip(v,cur){ if(v==="__img__") return cur; if(Array.isArray(v)) return v.map((x,i)=>{ const c=Array.isArray(cur)?(x&&x.id?cur.find(y=>y&&y.id===x.id):cur[i]):undefined; return siteUnstrip(x,c); }); if(v&&typeof v==="object"){ const o={}; for(const k in v) o[k]=siteUnstrip(v[k],cur&&cur[k]); return o; } return v; }
+var __siteBase=null;   // estado da página logo antes da edição atual
+function siteSnapshotVersion(force){ if(!DB.site) return; DB.siteVersions=Array.isArray(DB.siteVersions)?DB.siteVersions:[];
+  const last=DB.siteVersions[0], now=Date.now(); const copy=force?siteStrip(deepClone(DB.site)):(__siteBase||null); if(!copy) return; delete copy.examsMig;
+  if(last&&JSON.stringify(last.site)===JSON.stringify(copy)) return;
+  if(!force&&last&&now-last.at<15*60*1000) return;
+  DB.siteVersions.unshift({at:now,site:copy}); DB.siteVersions=DB.siteVersions.slice(0,12); }
+function siteChanged(rerender){ siteSnapshotVersion(false); __siteBase=siteStrip(deepClone(DB.site)); save(); sitePreview(); if(rerender) renderSite(); }
+function openSiteVersions(){ const v=(DB.siteVersions||[]);
+  showModal(`<div class="modalhead"><div><h2>🕘 Versões anteriores da página</h2><div class="muted">O Studio guarda uma cópia dos textos antes de cada rodada de edição (até 12). Restaurar troca os textos e a ordem das seções; as fotos continuam as atuais.</div></div><button class="btn" onclick="closeModal()">Fechar</button></div>
+  ${v.length?v.map((x,i)=>{ const secs=(x.site.sections||[]).filter(y=>y.visible!==false).length; return `<div class="site-item" style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px"><div><b>${new Date(x.at).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}</b><div class="muted small">${esc((x.site.bio||x.site.headline||x.site.name||"").slice(0,90))} · ${secs} seções · ${(x.site.links||[]).length} links</div></div><button class="btn small primary" onclick="restoreSiteVersion(${i})">Restaurar</button></div>`; }).join(""):`<div class="muted">Ainda não há versões guardadas. A partir de agora, cada rodada de edição guarda uma cópia aqui.</div>`}`); }
+function restoreSiteVersion(i){ const v=(DB.siteVersions||[])[i]; if(!v) return; if(!confirm("Restaurar os textos desta versão? A versão atual também fica guardada aqui, para voltar se precisar.")) return;
+  siteSnapshotVersion(true); const cur=DB.site; DB.site=siteUnstrip(deepClone(v.site),cur); DB.site.examsMig=1; save(); closeModal(); renderSite(); sitePreview(); toast?.("Versão restaurada — clique em 🚀 Publicar agora para colocar no ar"); }
 function siteSet(field,value){ DB.site[field]=value; siteChanged(false); }
 function siteListSet(list,id,field,value){ const it=DB.site[list].find(x=>x.id===id); if(it){ it[field]=value; siteChanged(false); } }
 function siteMove(list,id,dir){ const a=DB.site[list]; const i=a.findIndex(x=>x.id===id), j=i+dir; if(i<0||j<0||j>=a.length) return; [a[i],a[j]]=[a[j],a[i]]; siteChanged(true); }
@@ -4179,6 +4190,7 @@ function siteImage(input,target,id,maxW){
 }
 
 function renderSite(){
+  if(DB.site&&!__siteBase) __siteBase=siteStrip(deepClone(DB.site));
   const box=document.getElementById("site"); if(!box || !box.classList.contains("active")) return;
   ensureSite();
   const s=DB.site;
@@ -4191,6 +4203,7 @@ function renderSite(){
       <button class="btn" onclick="copySiteUrl()">📋 Copiar link</button>
       ${location.origin.startsWith("http")?`<a class="btn" href="/links" target="_blank" rel="noopener">↗ Abrir página</a>`:""}
       <label class="btn" style="margin:0"><input type="checkbox" ${s.published!==false?"checked":""} onchange="siteSet('published',this.checked);renderSite()" style="width:auto;margin-right:6px">Página no ar</label>
+      <button class="btn" onclick="openSiteVersions()">🕘 Versões anteriores</button>
       <button class="btn primary" id="sitePublishBtn" onclick="sitePublishNow()">🚀 Publicar agora</button>
     </div>
   </div>
