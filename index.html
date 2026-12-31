@@ -4163,7 +4163,9 @@ function sitePublicData(){
   s.links.forEach(l=>l.url=fixWa(l.url));
   s.products.forEach(p=>{ p.url=fixWa(p.url); (p.popupLinks||[]).forEach(x=>x.url=fixWa(x.url)); });
   const w=DB.site.links.find(l=>l.type==="whatsapp"&&l.url&&l.visible!==false)||DB.site.links.find(l=>l.type==="whatsapp"&&l.url);
-  const waBase=w?fixWa(siteLinkUrl({...w,message:""}).split("?")[0]):"";
+  let waBase=w?fixWa(siteLinkUrl({...w,message:""}).split("?")[0]):"";
+  if(!waBase){ const any=DB.site.links.find(l=>/wa\.me\/\d|api\.whatsapp\.com\/send\?phone=\d/.test(l.url||"")); if(any){ const m=String(any.url).match(/wa\.me\/(\d+)|phone=(\d+)/); if(m) waBase=fixWa("https://wa.me/"+(m[1]||m[2])); } }
+  if(!waBase&&String(DB.site.waNumber||"").replace(/\D/g,"").length>=10) waBase=siteLinkUrl({type:"whatsapp",url:DB.site.waNumber,message:""});
   (s.sections||[]).forEach(x=>{
     if(x.kind==="enroll"){
       const form=String(x.formUrl||"").trim();
@@ -4462,6 +4464,7 @@ function openSiteSection(id){
     <div class="full"><button class="btn small" onclick="teacherSet('${id}','','add')">+ Professor</button></div>
     ${F("Frase no final da seção (opcional)","closing","ainda não sabe qual escolher? eu te ajudo na conversa inicial.",true)}
     ${F("Texto do botão da frase final","closingBtn","conversar comigo")}
+    <div class="full" style="background:#EAF6EC;border-radius:12px;padding:10px 12px"><label>📱 Seu número de WhatsApp (para os botões abrirem a conversa com você)</label><input value="${esc(DB.site.waNumber||"")}" placeholder="Ex.: 99 98888-7777" oninput="siteSet('waNumber',this.value)"><div class="muted small" style="margin-top:3px">${DB.site.links.some(l=>l.type==="whatsapp"&&l.url)?"Você já tem um link de WhatsApp em Links — ele é usado primeiro.":"Não achei um link do tipo WhatsApp em Links, então os botões usam este número."} Vale para todos os botões de WhatsApp da página.</div></div>
     <div><label>Mensagem do WhatsApp desse botão</label><input value="${esc(x.closingMsg||"")}" placeholder="Oi, Denise! Ainda não sei com quem estudar, pode me ajudar? ✨" oninput="secSet('${id}','closingMsg',this.value)"></div>
     <div class="full"><label>Mensagem do WhatsApp ao clicar no card</label><input value="${esc(x.waMsg||"")}" placeholder="Oi, Denise! Quero saber das aulas {prof} ✨" oninput="secSet('${id}','waMsg',this.value)"><div class="muted small" style="margin-top:3px">{prof} vira o nome em destaque do card (ex.: “com a Liayna”). Vazio = cards sem botão.</div></div>
   </div>`;
