@@ -3884,6 +3884,15 @@ function pricingDefault(){ return {id:"sec_speaking",kind:"pricing",visible:fals
   plansTitle:"Valores e duração",btnLabel:"Quero agendar",
   plans:[{id:"p1",name:"60 min",price:"R$ 100",unit:"por sessão",desc:"Prática geral, conversação e preparação pontual.",tone:"pessego"},
          {id:"p2",name:"90 min",price:"R$ 140",unit:"por sessão",desc:"Entrevistas, apresentações, simulações mais longas e feedback detalhado.",tone:"lilas"}]}; }
+/* Texto oficial do "Como funciona" (dez/2026): do primeiro oi à primeira aula */
+const HOW_OFFICIAL={kicker:"como começar",title:"do primeiro oi à *primeira aula*",intro:"",steps:[
+  {id:"o1",title:"me conta sobre você",text:"preencha o formulário ou converse diretamente comigo para estabelecermos os objetivos, os horários e o nível em que vamos começar"},
+  {id:"o2",title:"um plano claro",text:"com o teste de nivelamento e seus objetivos, preparo um plano personalizado, tudo registrado em contrato"},
+  {id:"o3",title:"inglês na sua rotina",text:"1 aula por semana, de 1h, ao vivo pelo Google Meet, com material semanal e app de estudos",extra:"Culture Club: 2 sessões por mês já inclusas para alunos EWD, com séries, filmes e documentários em inglês (a partir de março)\nquer mais? sessões extras do Culture Club com preço de aluno\ncupom de desconto em todos os Open Doors"},
+  {id:"o4",title:"acompanhamento",text:"avaliações de conhecimento constantes e feedbacks pra gente acompanhar seu crescimento e sua desenvoltura no inglês"}]};
+function howApplyOfficial(id){ const x=DB.site.sections.find(y=>y.id===id); if(!x) return;
+  if(!confirm("Trocar o título e os passos desta seção pelo texto oficial “do primeiro oi à primeira aula”?\n\nA versão atual fica guardada em 🕘 Versões anteriores.")) return;
+  siteSnapshotVersion(true); Object.assign(x,deepClone(HOW_OFFICIAL)); siteChanged(false); openSiteSection(id); toast?.("Texto oficial aplicado — confira a prévia e clique em 🚀 Publicar agora"); }
 const HOW_STEPS_V2=[{id:"h1",title:"Me conta sobre você",text:"Você faz a pré-inscrição pelo WhatsApp e me conta seu nível, seus objetivos e os horários que funcionam pra você."},
   {id:"h2",title:"Teste de nivelamento",text:"Fazemos um teste de nível para eu entender de onde você está partindo e o que precisa ganhar força."},
   {id:"h3",title:"Sua turminha",text:"Você entra numa turma de 2 a 4 alunos do mesmo nível. Tudo o que combinamos fica registrado em contrato."},
@@ -3891,7 +3900,7 @@ const HOW_STEPS_V2=[{id:"h1",title:"Me conta sobre você",text:"Você faz a pré
 const HOW_BAND_V2={bandKicker:"O aprendizado continua entre as aulas",bandTitle:"Seu inglês tem acompanhamento de perto.",
   band:[{id:"b1",lead:"App de estudos.",text:"Materiais, atividades e gravações no app para você praticar durante a semana."},
         {id:"b2",lead:"Culture Club e Open Doors.",text:"Sessões extras com séries, filmes, livros e conversas com convidados para viver o inglês fora da aula."}]};
-function howDefault(){ return {id:"sec_how",kind:"how",visible:true,title:"como funciona",intro:"",steps:deepClone(HOW_STEPS_V2),...deepClone(HOW_BAND_V2),btnLabel:""}; }
+function howDefault(){ return {id:"sec_how",kind:"how",visible:true,...deepClone(HOW_OFFICIAL),...deepClone(HOW_BAND_V2),btnLabel:""}; }
 function howBand(id,bid,field,value){
   const x=DB.site.sections.find(y=>y.id===id); if(!x) return; x.band=x.band||[];
   if(field==="add"){ x.band.push({id:"b"+Date.now(),lead:"",text:""}); siteChanged(false); openSiteSection(id); return; }
@@ -4395,7 +4404,9 @@ function openSiteSection(id){
     ${T("Texto abaixo do quadro (opcional)","more",3)}
   </div>`;
   if(x.kind==="how") body=`<div class="formgrid">
-    ${F("Título","title","como funciona")}${F("Texto do botão no final (leva para Aulas; vazio = sem botão)","btnLabel","quero ter aulas")}
+    <div class="full" style="display:flex;justify-content:space-between;gap:10px;align-items:center;background:#F4EFFB;border-radius:12px;padding:10px 12px;flex-wrap:wrap"><span class="small"><b>Texto oficial:</b> “do primeiro oi à primeira aula” — 4 passos + adendos do Culture Club</span><button class="btn small primary" onclick="howApplyOfficial('${id}')">✨ Usar o texto oficial</button></div>
+    ${F("Etiqueta acima do título (opcional)","kicker","como começar")}
+    ${F("Título — coloque *entre asteriscos* a parte em itálico","title","do primeiro oi à *primeira aula*")}${F("Texto do botão no final (leva para Aulas; vazio = sem botão)","btnLabel","quero ter aulas")}
     <div class="full site-item" style="background:#FFF8F1"><label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" style="width:auto" ${x.moreOn?"checked":""} onchange="secSet('${id}','moreOn',this.checked);renderSite()"> <b>Botão “Saber mais” no final</b></label>
       ${x.moreOn?`<div class="formgrid" style="margin-top:8px">
         <div><label>Texto do botão</label><input value="${esc(x.moreLabel||"")}" placeholder="Saber mais" oninput="secSet('${id}','moreLabel',this.value)"></div>
@@ -4404,7 +4415,7 @@ function openSiteSection(id){
         :`<div class="full"><label>Mensagem que já vai escrita no WhatsApp</label><input value="${esc(x.moreMsg||"")}" placeholder="Oi, Denise! Quero saber mais sobre as aulas ✨" oninput="secSet('${id}','moreMsg',this.value)"><div class="muted small" style="margin-top:3px">Usa o número do link de WhatsApp cadastrado em Links${DB.site.links.some(l=>l.type==="whatsapp"&&l.url)?"":" — <b>cadastre o seu WhatsApp em Links</b>"}.</div></div>`}
       </div>`:""}</div>
     ${T("Frase de abertura","intro",2)}
-    <div class="full"><label>👣 Passos (numerados automaticamente)</label>${(x.steps||[]).map((t,k)=>`<div class="site-item" style="margin-bottom:8px"><div class="site-item-row"><b style="min-width:24px">${k+1}.</b><input value="${esc(t.title||"")}" placeholder="Título do passo" oninput="howStep('${id}','${t.id}','title',this.value)"><button class="btn small" onclick="howStep('${id}','${t.id}','up')">↑</button><button class="btn small danger" onclick="howStep('${id}','${t.id}','del')">✕</button></div><textarea rows="2" style="margin-top:6px" placeholder="Explicação" oninput="howStep('${id}','${t.id}','text',this.value)">${esc(t.text||"")}</textarea></div>`).join("")}<button class="btn small" onclick="howStep('${id}',null,'add')">+ Passo</button></div>
+    <div class="full"><label>👣 Passos (numerados automaticamente)</label>${(x.steps||[]).map((t,k)=>`<div class="site-item" style="margin-bottom:8px"><div class="site-item-row"><b style="min-width:24px">${k+1}.</b><input value="${esc(t.title||"")}" placeholder="Título do passo" oninput="howStep('${id}','${t.id}','title',this.value)"><button class="btn small" onclick="howStep('${id}','${t.id}','up')">↑</button><button class="btn small danger" onclick="howStep('${id}','${t.id}','del')">✕</button></div><textarea rows="2" style="margin-top:6px" placeholder="Explicação" oninput="howStep('${id}','${t.id}','text',this.value)">${esc(t.text||"")}</textarea><textarea rows="2" style="margin-top:6px;background:#f7f3fc" placeholder="Adendos (opcional, um por linha) — aparecem num quadrinho lilás com ✦" oninput="howStep('${id}','${t.id}','extra',this.value)">${esc(t.extra||"")}</textarea></div>`).join("")}<button class="btn small" onclick="howStep('${id}',null,'add')">+ Passo</button></div>
     <div class="full" style="border-top:1px solid #f0e2d6;padding-top:12px"><label>🟫 Faixa escura embaixo (deixe o título vazio para não mostrar)</label></div>
     ${F("Linha pequena (maiúsculas)","bandKicker","O aprendizado continua entre as aulas",true)}${F("Frase grande","bandTitle","Seu inglês tem acompanhamento de perto.",true)}
     <div class="full"><label class="homework-check"><input type="checkbox" ${x.bandStyle==="cards"?"checked":""} onchange="secSet('${id}','bandStyle',this.checked?'cards':'');openSiteSection('${id}')"><span>Mostrar os itens como cartões (nome, frase curta, informações e selo)</span></label></div>

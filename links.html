@@ -226,6 +226,11 @@ a.ex-test:hover{transform:translateY(-3px);box-shadow:0 10px 24px #2e2a3314}
 .ex-go{margin-top:auto;padding-top:8px;font-weight:800;font-size:14px;color:#7a3d17}
 .ex-note{display:inline-flex;align-items:center;gap:6px;background:#2f241f;color:#fff;font-weight:700;font-size:14.5px;padding:11px 18px;border-radius:999px}
 /* Como funciona */
+.how-kick{display:inline-block;background:#211e1b;color:#f2ece2;font:15px 'Special Elite',monospace;letter-spacing:.18em;text-transform:uppercase;padding:7px 14px;margin:0 0 18px}
+.how-em{font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:400;color:#a4482a;letter-spacing:-.01em}
+.how-extra{list-style:none;margin:12px 0 0;padding:12px 14px;background:#f3edf9;border-radius:14px;display:grid;gap:6px}
+.how-extra li{position:relative;padding-left:20px;font-size:14.5px;line-height:1.55;color:#4b3a6b}
+.how-extra li::before{content:"✦";position:absolute;left:0;top:0;color:#d9822b}
 .how-ctas{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .how-ctas .ev-btn{margin-top:0}
 .how{color:#2e2a33;padding:0 clamp(4px,2vw,12px)}
@@ -252,7 +257,8 @@ a.ex-test:hover{transform:translateY(-3px);box-shadow:0 10px 24px #2e2a3314}
 .hbc-f{font-size:14.5px;line-height:2;color:#f1e8e2;border-top:1px solid #ffffff22;padding-top:10px}
 .hbc-f span{color:var(--tc);font-weight:700}
 .hbc-b{align-self:flex-start;margin-top:14px;background:var(--tc);color:var(--td);font-size:13px;font-weight:800;padding:6px 14px;border-radius:999px}
-@media(max-width:700px){.how-steps{grid-template-columns:1fr;gap:22px}.how-step{display:grid;grid-template-columns:56px 1fr;column-gap:16px}.how-n{grid-row:span 2;margin:0}.how-band{grid-template-columns:1fr}}
+@media(max-width:700px){.how-steps{grid-template-columns:1fr;gap:22px}.how-step{display:grid;grid-template-columns:56px 1fr;column-gap:16px}.how-n{grid-row:span 3;margin:0}
+.how-extra{grid-column:2}.how-band{grid-template-columns:1fr}}
 /* Eventos (fotos + texto) */
 .events{color:#2e2a33;padding:0 clamp(4px,2vw,12px)}
 .ev-title{font-family:var(--font);font-weight:400;font-size:clamp(40px,7.5vw,72px);line-height:1;letter-spacing:-.035em;margin:0 0 26px}
@@ -553,10 +559,12 @@ function bandCardsHTML(x,band){
 function howHTML(x){
   const st=(x.steps||[]).filter(t=>t.title||t.text), band=(x.band||[]).filter(t=>t.lead||t.text);
   if(!st.length&&!x.bandTitle) return "";
+  const ttl=esc(x.title||"").replace(/\*([^*]+)\*/g,'<em class="how-em">$1</em>');
   return `<section class="how" id="como-funciona">
-    ${x.title?`<h2 class="ev-title">${esc(x.title)}</h2>`:""}
+    ${x.kicker?`<div class="how-kick">${esc(x.kicker)}</div>`:""}
+    ${x.title?`<h2 class="ev-title">${ttl}</h2>`:""}
     ${x.intro?`<p class="how-intro">${esc(x.intro)}</p>`:""}
-    ${st.length?`<ol class="how-steps">${st.map((t,k)=>`<li class="how-step"><span class="how-n">${String(k+1).padStart(2,"0")}</span>${t.title?`<b>${esc(t.title)}</b>`:""}${t.text?`<p>${esc(t.text)}</p>`:""}</li>`).join("")}</ol>`:""}
+    ${st.length?`<ol class="how-steps">${st.map((t,k)=>`<li class="how-step"><span class="how-n">${String(k+1).padStart(2,"0")}</span>${t.title?`<b>${esc(t.title)}</b>`:""}${t.text?`<p>${esc(t.text)}</p>`:""}${String(t.extra||"").trim()?`<ul class="how-extra">${String(t.extra).split("\n").map(l=>l.trim()).filter(Boolean).map(l=>`<li>${esc(l.replace(/^[+•✦-]\s*/,""))}</li>`).join("")}</ul>`:""}</li>`).join("")}</ol>`:""}
     ${x.bandTitle&&x.bandStyle==="cards"?bandCardsHTML(x,band):x.bandTitle?`<div class="how-band"><div>${x.bandKicker?`<div class="hb-k">${esc(x.bandKicker)}</div>`:""}<div class="hb-t">${esc(x.bandTitle)}</div></div>${band.length?`<div class="hb-items">${band.map(t=>`<p>${t.lead?`<b>${esc(t.lead)}</b> `:""}${esc(t.text||"")}</p>`).join("")}</div>`:""}</div>`:""}
     ${(x.btnLabel||(x.moreOn&&safeUrl(x.moreHref)))?`<div class="how-ctas">${x.btnLabel?`<a class="ev-btn" href="#pre-inscricao" onclick="return goSec(event,'pre-inscricao')">${esc(x.btnLabel)}</a>`:""}${x.moreOn&&safeUrl(x.moreHref)?`<a class="ev-btn how-more" href="${esc(safeUrl(x.moreHref))}" target="_blank" rel="noopener">${(x.moreMode||"wa")==="wa"?"💬 ":""}${esc(x.moreLabel||"Saber mais")}</a>`:""}</div>`:""}
   </section>`;
